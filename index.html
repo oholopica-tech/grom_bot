@@ -87,12 +87,86 @@
   .modal-sub { font-size: 12px; color: #708499; margin-bottom: 14px; }
   .modal-close { width: 100%; background: #2b5278; border: none; border-radius: 12px; padding: 12px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
 
-  /* ФОРМА ВХОДА */
-  #login-overlay { position: fixed; inset: 0; background: #17212b; z-index: 9999; padding: 20px; display: none; flex-direction: column; justify-content: center; }
+  /* ====== ЗИМНЯЯ ФОРМА ВХОДА ====== */
+  #snow-canvas { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
+  #login-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(180deg, #0f1b2a 0%, #17212b 60%, #1c2a3a 100%);
+    display: none; flex-direction: column; justify-content: center; align-items: center;
+    padding: 20px; overflow: hidden;
+  }
   #login-overlay.show { display: flex; }
-  .login-input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #2b3a4a; background: #232e3c; color: #fff; font-size: 16px; margin-bottom: 10px; outline: none; }
-  .login-btn { width: 100%; padding: 14px; background: #2b5278; border: none; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
-  .login-error { color: #ff6b6b; text-align: center; margin-top: 10px; font-size: 13px; }
+
+  .login-card {
+    position: relative; z-index: 2; width: 100%; max-width: 360px;
+    background: rgba(35, 46, 60, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px; padding: 28px 20px 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    animation: cardIn 0.5s ease;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Уточка */
+  .duck-wrap { position: relative; width: 96px; height: 96px; margin: 0 auto 12px; }
+  .duck {
+    font-size: 64px; line-height: 96px; text-align: center;
+    animation: duckBob 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.45));
+  }
+  @keyframes duckBob {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-10px) rotate(4deg); }
+  }
+  .duck-shadow {
+    position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+    width: 50px; height: 10px; border-radius: 50%;
+    background: rgba(0,0,0,0.45); filter: blur(4px);
+    animation: shadowPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes shadowPulse {
+    0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.45; }
+    50% { transform: translateX(-50%) scaleX(0.7); opacity: 0.25; }
+  }
+
+  .login-title { text-align: center; font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .login-sub { text-align: center; font-size: 13px; color: #7f93a8; margin-bottom: 20px; min-height: 18px; }
+
+  .login-input {
+    width: 100%; padding: 14px 16px; border-radius: 14px;
+    border: 1px solid #2b3a4a; background: #17212b; color: #fff;
+    font-size: 16px; margin-bottom: 12px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .login-input:focus { border-color: #4da3ff; box-shadow: 0 0 0 3px rgba(77,163,255,0.25); }
+
+  .login-btn {
+    width: 100%; padding: 15px; border: none; border-radius: 14px;
+    color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    margin-bottom: 10px; position: relative; overflow: hidden;
+    transition: transform 0.12s ease, box-shadow 0.2s;
+  }
+  .login-btn:active { transform: scale(0.97); }
+  .login-btn.shine {
+    background: linear-gradient(120deg, #2b5278, #4da3ff, #6ec8ff, #2b5278);
+    background-size: 300% 100%;
+    animation: shine 3.5s linear infinite;
+    box-shadow: 0 8px 20px rgba(77,163,255,0.35);
+  }
+  @keyframes shine {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+  .login-btn.ghost {
+    background: transparent; border: 1px solid #2b3a4a; color: #7f93a8;
+    font-size: 13px; font-weight: 600; padding: 12px;
+  }
+  .login-btn.ghost:disabled { opacity: 0.55; cursor: not-allowed; }
+  .login-error { color: #ff6b6b; text-align: center; margin-top: 8px; font-size: 13px; min-height: 18px; }
 </style>
 </head>
 <body>
@@ -604,22 +678,36 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
-<!-- ================= ФОРМА ВХОДА ================= -->
+<!-- ================= СНЕГ + ФОРМА ВХОДА ================= -->
+<canvas id="snow-canvas"></canvas>
+
 <div id="login-overlay">
-  <h2 style="text-align:center;margin-bottom:20px;">Вход в GromMods</h2>
-  <div id="step-phone">
-    <input id="phone-input" class="login-input" type="tel" placeholder="+375XXXXXXXXX">
-    <button class="login-btn" onclick="sendPhone()">Получить код</button>
+  <div class="login-card">
+    <div class="duck-wrap">
+      <div class="duck">🦆</div>
+      <div class="duck-shadow"></div>
+    </div>
+    <h2 class="login-title">Вход в GromMods</h2>
+    <p class="login-sub" id="login-sub">Введите номер телефона, чтобы получить код</p>
+
+    <div id="step-phone">
+      <input id="phone-input" class="login-input" type="tel" placeholder="+375XXXXXXXXX" autocomplete="tel">
+      <button class="login-btn shine" onclick="sendPhone()">Получить код</button>
+    </div>
+
+    <div id="step-code" style="display:none;">
+      <input id="code-input" class="login-input" type="text" inputmode="numeric" maxlength="6" placeholder="Введите 5-значный код">
+      <button class="login-btn shine" onclick="sendCode()">Войти</button>
+      <button class="login-btn ghost" id="resend-btn" onclick="resendCode()" disabled>Отправить код повторно через 60с</button>
+    </div>
+
+    <div id="step-password" style="display:none;">
+      <input id="pass-input" class="login-input" type="password" placeholder="Облачный пароль (2FA)">
+      <button class="login-btn shine" onclick="sendPassword()">Подтвердить</button>
+    </div>
+
+    <div id="login-error" class="login-error"></div>
   </div>
-  <div id="step-code" style="display:none;">
-    <input id="code-input" class="login-input" type="text" placeholder="Введите 5-значный код">
-    <button class="login-btn" onclick="sendCode()">Войти</button>
-  </div>
-  <div id="step-password" style="display:none;">
-    <input id="pass-input" class="login-input" type="password" placeholder="Облачный пароль (2FA)">
-    <button class="login-btn" onclick="sendPassword()">Подтвердить</button>
-  </div>
-  <div id="login-error" class="login-error"></div>
 </div>
 
 <script>
@@ -688,7 +776,45 @@ m — минуты, h — часы, d — дни, w — недели
     window.scrollTo(0, 0);
   }
 
+  // ===== СНЕГ =====
+  (function snow() {
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+    const flakes = Array.from({ length: 90 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2.5 + 0.8,
+      speed: Math.random() * 1.2 + 0.5,
+      drift: Math.random() * 0.8 - 0.4,
+      alpha: Math.random() * 0.6 + 0.3
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+        ctx.fill();
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+        if (f.x > W) f.x = 0;
+        if (f.x < 0) f.x = W;
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+
   // ===== ВХОД =====
+  let resendTimer = null;
+  let currentPhone = "";
+
   async function checkAuth() {
     try {
       const r = await fetch(API_URL + "/");
@@ -700,22 +826,63 @@ m — минуты, h — часы, d — дни, w — недели
 
   async function sendPhone() {
     const phone = document.getElementById('phone-input').value.trim();
-    if (!phone) return;
+    if (!phone) { document.getElementById('login-error').innerText = 'Введите номер телефона'; return; }
+    document.getElementById('login-error').innerText = 'Отправляем код...';
     const r = await fetch(API_URL + "/api/login/start", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({phone})
     });
     const d = await r.json();
     if (d.ok) {
+      currentPhone = phone;
+      document.getElementById('login-error').innerText = '';
       document.getElementById('step-phone').style.display = 'none';
       document.getElementById('step-code').style.display = 'block';
+      document.getElementById('login-sub').innerText = 'Код отправлен в Telegram. Проверьте чат 777000';
+      startResendTimer(60);
     } else {
       document.getElementById('login-error').innerText = d.error || 'Ошибка';
     }
   }
 
+  async function resendCode() {
+    if (!currentPhone) return;
+    document.getElementById('login-error').innerText = 'Отправляем код заново...';
+    const r = await fetch(API_URL + "/api/login/start", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({phone: currentPhone})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      document.getElementById('login-error').innerText = '';
+      document.getElementById('login-sub').innerText = 'Новый код отправлен в Telegram';
+      startResendTimer(60);
+    } else {
+      document.getElementById('login-error').innerText = d.error || 'Ошибка';
+    }
+  }
+
+  function startResendTimer(seconds) {
+    const btn = document.getElementById('resend-btn');
+    btn.disabled = true;
+    let left = seconds;
+    btn.innerText = `Отправить код повторно через ${left}с`;
+    clearInterval(resendTimer);
+    resendTimer = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(resendTimer);
+        btn.disabled = false;
+        btn.innerText = 'Отправить код повторно';
+      } else {
+        btn.innerText = `Отправить код повторно через ${left}с`;
+      }
+    }, 1000);
+  }
+
   async function sendCode() {
     const code = document.getElementById('code-input').value.trim();
+    if (!code) { document.getElementById('login-error').innerText = 'Введите код'; return; }
     const r = await fetch(API_URL + "/api/login/code", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({code})
@@ -726,6 +893,8 @@ m — минуты, h — часы, d — дни, w — недели
     } else if (d.need_password) {
       document.getElementById('step-code').style.display = 'none';
       document.getElementById('step-password').style.display = 'block';
+      document.getElementById('login-sub').innerText = 'Введите облачный пароль (2FA)';
+      document.getElementById('login-error').innerText = '';
     } else {
       document.getElementById('login-error').innerText = d.error || 'Неверный код';
     }
@@ -733,6 +902,7 @@ m — минуты, h — часы, d — дни, w — недели
 
   async function sendPassword() {
     const password = document.getElementById('pass-input').value;
+    if (!password) { document.getElementById('login-error').innerText = 'Введите пароль'; return; }
     const r = await fetch(API_URL + "/api/login/password", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({password})
