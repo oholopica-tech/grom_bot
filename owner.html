@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GromMods — Панель владельца</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: #17212b; color: #fff; padding: 14px; padding-bottom: 60px; }
+  .card { background: #232e3c; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+  h2 { font-size: 18px; margin-bottom: 10px; }
+  .subtitle { font-size: 12px; color: #708499; margin-bottom: 10px; }
+  input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #2b3a4a; background: #17212b; color: #fff; font-size: 15px; margin-bottom: 10px; outline: none; }
+  input:focus { border-color: #4da3ff; box-shadow: 0 0 0 2px rgba(77,163,255,0.25); }
+  button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #2b5278; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 8px; transition: transform 0.12s; }
+  button:active { transform: scale(0.97); }
+  button.green { background: #1d8a4a; }
+  button.orange { background: #b8791a; }
+  button.red { background: #b83a3a; }
+  .result { font-size: 12px; color: #708499; margin-top: 6px; min-height: 16px; }
+  .user-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #1b2530; font-size: 13px; }
+  .user-row:last-child { border-bottom: none; }
+  .user-id { font-weight: 700; color: #fff; }
+  .user-prefix { color: #34c759; font-size: 12px; }
+  .user-prem { color: #f5a623; font-size: 12px; }
+  .user-bad { color: #708499; font-size: 12px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+  .badge.prem { background: #3a2f1a; color: #f5a623; }
+  .badge.free { background: #1d2b3a; color: #708499; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>👑 Панель владельца</h2>
+  <div class="subtitle">ID владельца: <span id="owner-id">6111945252</span></div>
+</div>
+
+<div class="card">
+  <h2>💎 Выдать Premium</h2>
+  <input id="prem-user" type="number" placeholder="ID пользователя">
+  <input id="prem-days" type="number" placeholder="Дней (30, 90, 120)" value="30">
+  <button class="green" onclick="givePremium()">Выдать Premium</button>
+  <div class="result" id="prem-result"></div>
+</div>
+
+<div class="card">
+  <h2>⚙️ Сменить префикс</h2>
+  <input id="prefix-user" type="number" placeholder="ID пользователя">
+  <input id="prefix-new" type="text" placeholder="Новый префикс (например -GromMod)">
+  <button class="orange" onclick="setPrefix()">Сохранить префикс</button>
+  <div class="result" id="prefix-result"></div>
+</div>
+
+<div class="card">
+  <h2>👥 Пользователи</h2>
+  <div id="users-list" class="subtitle">Загрузка...</div>
+</div>
+
+<script>
+  const API_URL = "https://o0mp8tcw83.apps.bot-hosting.cloud";
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+  tg.setHeaderColor('#17212b');
+  tg.setBackgroundColor('#17212b');
+
+  async function givePremium() {
+    const user_id = document.getElementById('prem-user').value;
+    const days = document.getElementById('prem-days').value;
+    if (!user_id || !days) {
+      document.getElementById('prem-result').innerText = 'Укажите ID и количество дней';
+      return;
+    }
+    try {
+      const r = await fetch(API_URL + "/api/owner/give_premium", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({user_id: parseInt(user_id), days: parseInt(days)})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        const until = new Date(d.until * 1000).toLocaleString('ru-RU');
+        document.getElementById('prem-result').innerHTML = `✅ Premium выдан до <b>${until}</b>`;
+        loadUsers();
+      } else {
+        document.getElementById('prem-result').innerText = d.error || 'Ошибка';
+      }
+    } catch (e) {
+      document.getElementById('prem-result').innerText = 'Нет связи с сервером';
+    }
+  }
+
+  async function setPrefix() {
+    const user_id = document.getElementById('prefix-user').value;
+    const prefix = document.getElementById('prefix-new').value.trim();
+    if (!user_id || !prefix) {
+      document.getElementById('prefix-result').innerText = 'Укажите ID и префикс';
+      return;
+    }
+    try {
+      const r = await fetch(API_URL + "/api/owner/set_prefix", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({user_id: parseInt(user_id), prefix})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('prefix-result').innerHTML = `✅ Префикс изменён на <b>${prefix}</b>`;
+        loadUsers();
+      } else {
+        document.getElementById('prefix-result').innerText = d.error || 'Ошибка';
+      }
+    } catch (e) {
+      document.getElementById('prefix-result').innerText = 'Нет связи с сервером';
+    }
+  }
+
+  async function loadUsers() {
+    try {
+      const r = await fetch(API_URL + "/api/owner/users");
+      const d = await r.json();
+      const list = document.getElementById('users-list');
+      if (!d.users || !d.users.length) {
+        list.innerHTML = 'Пока никто не зарегистрирован.';
+        return;
+      }
+      list.innerHTML = d.users.map(u => {
+        const prem = u.premium_until > Date.now()/1000;
+        const premStr = prem
+          ? `<span class="badge prem">PREMIUM до ${new Date(u.premium_until*1000).toLocaleDateString('ru-RU')}</span>`
+          : `<span class="badge free">Бесплатный</span>`;
+        return `
+          <div class="user-row">
+            <div>
+              <div class="user-id">ID: ${u.user_id}</div>
+              <div class="user-prefix">Префикс: ${u.prefix || '-GromMod'}</div>
+            </div>
+            <div>${premStr}</div>
+          </div>`;
+      }).join('');
+    } catch (e) {
+      document.getElementById('users-list').innerText = 'Ошибка загрузки пользователей';
+    }
+  }
+
+  loadUsers();
+</script>
+</body>
+</html>
