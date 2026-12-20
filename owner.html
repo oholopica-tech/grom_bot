@@ -23,8 +23,6 @@
   .user-row:last-child { border-bottom: none; }
   .user-id { font-weight: 700; color: #fff; }
   .user-prefix { color: #34c759; font-size: 12px; }
-  .user-prem { color: #f5a623; font-size: 12px; }
-  .user-bad { color: #708499; font-size: 12px; }
   .badge { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
   .badge.prem { background: #3a2f1a; color: #f5a623; }
   .badge.free { background: #1d2b3a; color: #708499; }
@@ -125,9 +123,18 @@
       }
       list.innerHTML = d.users.map(u => {
         const prem = u.premium_until > Date.now()/1000;
-        const premStr = prem
-          ? `<span class="badge prem">PREMIUM до ${new Date(u.premium_until*1000).toLocaleDateString('ru-RU')}</span>`
-          : `<span class="badge free">Бесплатный</span>`;
+        let premStr = `<span class="badge free">Бесплатный</span>`;
+        if (prem) {
+          const diff = Math.floor(u.premium_until - Date.now()/1000);
+          const days = Math.floor(diff / 86400);
+          const hours = Math.floor((diff % 86400) / 3600);
+          const mins = Math.floor((diff % 3600) / 60);
+          let timeStr = '';
+          if (days > 0) timeStr += `${days}д `;
+          if (hours > 0) timeStr += `${hours}ч `;
+          if (days === 0 && mins > 0) timeStr += `${mins}м`;
+          premStr = `<span class="badge prem">PREMIUM · ${timeStr.trim() || '≤1м'}</span>`;
+        }
         return `
           <div class="user-row">
             <div>
