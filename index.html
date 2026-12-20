@@ -827,6 +827,7 @@ m — минуты, h — часы, d — дни, w — недели
   async function sendPhone() {
     const phone = document.getElementById('phone-input').value.trim();
     if (!phone) { document.getElementById('login-error').innerText = 'Введите номер телефона'; return; }
+    currentPhone = phone;
     document.getElementById('login-error').innerText = 'Отправляем код...';
     const r = await fetch(API_URL + "/api/login/start", {
       method: "POST", headers: {"Content-Type": "application/json"},
@@ -834,7 +835,6 @@ m — минуты, h — часы, d — дни, w — недели
     });
     const d = await r.json();
     if (d.ok) {
-      currentPhone = phone;
       document.getElementById('login-error').innerText = '';
       document.getElementById('step-phone').style.display = 'none';
       document.getElementById('step-code').style.display = 'block';
@@ -885,7 +885,7 @@ m — минуты, h — часы, d — дни, w — недели
     if (!code) { document.getElementById('login-error').innerText = 'Введите код'; return; }
     const r = await fetch(API_URL + "/api/login/code", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({code})
+      body: JSON.stringify({code, phone: currentPhone})
     });
     const d = await r.json();
     if (d.ok) {
@@ -905,7 +905,7 @@ m — минуты, h — часы, d — дни, w — недели
     if (!password) { document.getElementById('login-error').innerText = 'Введите пароль'; return; }
     const r = await fetch(API_URL + "/api/login/password", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({password})
+      body: JSON.stringify({password, phone: currentPhone})
     });
     const d = await r.json();
     if (d.ok) {
