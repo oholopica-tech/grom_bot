@@ -23,6 +23,7 @@
   .stat-label { font-size: 10px; color: #708499; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
   .stat-val { font-size: 14px; font-weight: 600; line-height: 1.2; }
   .stat-val.green { color: #34c759; }
+  .stat-val.premium { color: #f5a623; }
   .stat-icon { position: absolute; top: 10px; right: 10px; color: #708499; font-size: 13px; }
   .search-box { background-color: #232e3c; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
   .search-box input { background: transparent; border: none; color: #fff; font-size: 14px; width: 100%; outline: none; }
@@ -137,9 +138,9 @@
       </div>
     </div>
     <div class="stats-grid">
-      <div class="stat-box">
+      <div class="stat-box" id="sub-box">
         <div class="stat-label">ПОДПИСКА</div>
-        <div class="stat-val green">бесплатный режим</div>
+        <div class="stat-val green" id="sub-val">бесплатный режим</div>
       </div>
       <div class="stat-box" onclick="editPrefix()">
         <div class="stat-label">ПРЕФИКС</div>
@@ -195,6 +196,11 @@
       <div class="switch on" onclick="event.stopPropagation(); toggleModule(this, 'antiauth')"></div>
       <div class="arrow">›</div>
     </div>
+  </div>
+
+  <!-- КНОПКА PREMIUM (показывается внизу) -->
+  <div style="margin-top:14px;">
+    <button class="login-btn shine" onclick="buyPremium()" style="font-size:15px;">💎 Купить Premium</button>
   </div>
 </div>
 
@@ -510,7 +516,6 @@ m — минуты, h — часы, d — дни, w — недели
 
 <canvas id="snow-canvas"></canvas>
 
-<!-- ФОРМА ВХОДА: только телефон -->
 <div id="login-overlay">
   <div class="login-card">
     <div class="duck-wrap"><div class="duck">🦆</div><div class="duck-shadow"></div></div>
@@ -685,6 +690,7 @@ m — минуты, h — часы, d — дни, w — недели
     const d = await r.json();
     if (d.ok) {
       document.getElementById('login-overlay').classList.remove('show');
+      loadProfile();
     } else if (d.need_password) {
       document.getElementById('step-code').style.display = 'none';
       document.getElementById('step-password').style.display = 'block';
@@ -705,23 +711,77 @@ m — минуты, h — часы, d — дни, w — недели
     const d = await r.json();
     if (d.ok) {
       document.getElementById('login-overlay').classList.remove('show');
+      loadProfile();
     } else {
       document.getElementById('login-error').innerText = d.error || 'Неверный пароль';
     }
   }
 
-  function setLang(lang, btn) { document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-  function editPrefix() {
+  // ===== ПРОФИЛЬ =====
+  async function loadProfile() {
+    try {
+      const r = await fetch(API_URL + "/api/me");
+      const d = await r.json();
+      if (d.ok) {
+        if (d.prefix) {
+          document.getElementById('prefix-val').innerText = d.prefix;
+          document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
+            el.innerText = el.innerText.replaceAll('-GromMod', d.prefix);
+          });
+        }
+        const subVal = document.getElementById('sub-val');
+        if (d.premium) {
+          subVal.innerText = '💎 PREMIUM';
+          subVal.classList.remove('green');
+          subVal.classList.add('premium');
+        } else {
+          subVal.innerText = 'бесплатный режим';
+          subVal.classList.remove('premium');
+          subVal.classList.add('green');
+        }
+      }
+    } catch (e) {}
+  }
+  loadProfile();
+
+  // ===== СМЕНА ПРЕФИКСА =====
+  async function editPrefix() {
     const p = prompt('Введите новый префикс:', document.getElementById('prefix-val').innerText);
     if (p && p.trim()) {
-      const oldPrefix = document.getElementById('prefix-val').innerText;
       const newPrefix = p.trim();
-      document.getElementById('prefix-val').innerText = newPrefix;
-      document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
-        el.innerText = el.innerText.replaceAll(oldPrefix, newPrefix);
-      });
+      try {
+        const r = await fetch(API_URL + "/api/prefix", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({prefix: newPrefix})
+        });
+        const d = await r.json();
+        if (d.ok) {
+          const oldPrefix = document.getElementById('prefix-val').innerText;
+          document.getElementById('prefix-val').innerText = newPrefix;
+          document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
+            el.innerText = el.innerText.replaceAll(oldPrefix, newPrefix);
+          });
+        } else {
+          tg.showAlert(d.error || 'Ошибка сохранения префикса');
+        }
+      } catch (e) {
+        tg.showAlert('Нет связи с сервером');
+      }
     }
   }
+
+  // ===== КУПИТЬ PREMIUM =====
+  function buyPremium() {
+    tg.showPopup({
+      title: '💎 Купить Premium',
+      message: 'Откройте бота и нажмите кнопку «Купить Premium» в меню.\n\n' +
+               'Тарифы:\n30 дней — 250 ⭐\n90 дней — 600 ⭐\n120 дней — 1300 ⭐\n\n' +
+               'Вопросы — @Kirill_667766',
+      buttons: [{ type: 'ok' }]
+    });
+  }
+
+  function setLang(lang, btn) { document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
   function copyId() { const id = document.getElementById('user-id').innerText; navigator.clipboard.writeText(id).catch(()=>{}); tg.showAlert('ID скопирован: ' + id); }
   function copyCommand(el) {
     const text = el.innerText.replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
