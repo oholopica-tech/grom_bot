@@ -16,7 +16,7 @@
   .username { font-size: 16px; font-weight: 700; }
   .bot-tag { font-size: 12px; color: #708499; margin-top: 2px; }
   .lang-switch { background: #17212b; border-radius: 20px; padding: 3px; display: flex; }
-  .lang-btn { padding: 5px 11px; border-radius: 16px; font-size: 12px; font-weight: 600; color: #708499; cursor: pointer; }
+  .lang-btn { padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; color: #708499; cursor: pointer; }
   .lang-btn.active { background: #2b5278; color: #fff; }
   .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .stat-box { background-color: #17212b; border-radius: 12px; padding: 10px 12px; position: relative; cursor: pointer; }
@@ -24,6 +24,7 @@
   .stat-val { font-size: 14px; font-weight: 600; line-height: 1.2; }
   .stat-val.green { color: #34c759; }
   .stat-val.premium { color: #f5a623; }
+  .stat-val .prem-time { display: block; font-size: 11px; color: #b8860b; margin-top: 2px; font-weight: 500; }
   .stat-icon { position: absolute; top: 10px; right: 10px; color: #708499; font-size: 13px; }
   .search-box { background-color: #232e3c; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
   .search-box input { background: transparent; border: none; color: #fff; font-size: 14px; width: 100%; outline: none; }
@@ -150,26 +151,27 @@
         </div>
       </div>
       <div class="lang-switch">
-        <div class="lang-btn active" onclick="setLang('ru', this)">RU</div>
-        <div class="lang-btn" onclick="setLang('en', this)">EN</div>
+        <div class="lang-btn active" id="lang-ru" onclick="setLang('ru', this)">RU</div>
+        <div class="lang-btn" id="lang-en" onclick="setLang('en', this)">EN</div>
+        <div class="lang-btn" id="lang-zh" onclick="setLang('zh', this)">中文</div>
       </div>
     </div>
     <div class="stats-grid">
       <div class="stat-box" id="sub-box">
-        <div class="stat-label">ПОДПИСКА</div>
+        <div class="stat-label" data-i18n="subscription">ПОДПИСКА</div>
         <div class="stat-val green" id="sub-val">бесплатный режим</div>
       </div>
       <div class="stat-box" onclick="editPrefix()">
-        <div class="stat-label">ПРЕФИКС</div>
+        <div class="stat-label" data-i18n="prefix">ПРЕФИКС</div>
         <div class="stat-val" id="prefix-val">-GromMod</div>
         <div class="stat-icon">✏️</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">МОДУЛИ</div>
-        <div class="stat-val" id="modules-count">3 • 31 команда</div>
+        <div class="stat-label" data-i18n="modules">МОДУЛИ</div>
+        <div class="stat-val" id="modules-count" data-i18n="modulesCount">3 • 31 команда</div>
       </div>
       <div class="stat-box" onclick="copyId()">
-        <div class="stat-label">ID</div>
+        <div class="stat-label" data-i18n="id">ID</div>
         <div class="stat-val" id="user-id">6111945252</div>
         <div class="stat-icon">📋</div>
       </div>
@@ -178,17 +180,17 @@
 
   <div class="search-box">
     <span>🔍</span>
-    <input type="text" id="search-input" placeholder="Поиск команд и настроек" oninput="filterItems(this.value)">
+    <input type="text" id="search-input" placeholder="Поиск команд и настроек" oninput="filterItems(this.value)" data-i18n-placeholder="searchPlaceholder">
   </div>
 
-  <div class="section-title">МОДУЛИ</div>
+  <div class="section-title" data-i18n="modulesTitle">МОДУЛИ</div>
 
   <div id="modules-list">
     <div class="module-card" data-id="admin" onclick="openAdmin()" data-search="admin администрирование">
       <div class="module-icon">A</div>
       <div class="module-info">
         <div class="module-title">Admin</div>
-        <div class="module-desc">Администрирование чата: права, баны, муты, пины, предупреждения, глобальные баны</div>
+        <div class="module-desc" data-i18n="adminDesc">Администрирование чата: права, баны, муты, пины, предупреждения, глобальные баны</div>
       </div>
       <div class="switch on" onclick="event.stopPropagation(); toggleModule(this, 'admin')"></div>
       <div class="arrow">›</div>
@@ -198,7 +200,7 @@
       <div class="module-icon purple">A</div>
       <div class="module-info">
         <div class="module-title">AFK</div>
-        <div class="module-desc">Автоответчик на время отсутствия с КД на каждого собеседника</div>
+        <div class="module-desc" data-i18n="afkDesc">Автоответчик на время отсутствия с КД на каждого собеседника</div>
       </div>
       <div class="switch on" onclick="event.stopPropagation(); toggleModule(this, 'afk')"></div>
       <div class="arrow">›</div>
@@ -208,7 +210,7 @@
       <div class="module-icon purple">A</div>
       <div class="module-info">
         <div class="module-title">AntiAuth</div>
-        <div class="module-desc">Удаляет спам-запросы на вход в аккаунт через сайты</div>
+        <div class="module-desc" data-i18n="antiauthDesc">Удаляет спам-запросы на вход в аккаунт через сайты</div>
       </div>
       <div class="switch on" onclick="event.stopPropagation(); toggleModule(this, 'antiauth')"></div>
       <div class="arrow">›</div>
@@ -216,19 +218,19 @@
   </div>
 
   <div style="margin-top:14px;">
-    <button class="login-btn shine" onclick="buyPremium()" style="font-size:15px;">💎 Купить Premium</button>
-    <button class="logout-btn" onclick="logoutSession()">🚪 Завершить сессию (выйти)</button>
+    <button class="login-btn shine" onclick="buyPremium()" style="font-size:15px;" data-i18n="buyPremium">💎 Купить Premium</button>
+    <button class="logout-btn" onclick="logoutSession()" data-i18n="logout">🚪 Завершить сессию (выйти)</button>
   </div>
 </div>
 
 <div id="module-view">
-  <div class="back-btn" onclick="closeModule()">‹ Назад</div>
+  <div class="back-btn" onclick="closeModule()" data-i18n="back">‹ Назад</div>
   <div class="module-header" data-id="admin-header">
     <div class="module-header-left">
       <div class="module-icon">A</div>
       <div>
         <div class="module-header-title">Admin</div>
-        <div class="module-header-desc">Администрирование чата: права, баны, муты, пины, предупреждения, глобальные баны</div>
+        <div class="module-header-desc" data-i18n="adminDesc">Администрирование чата: права, баны, муты, пины, предупреждения, глобальные баны</div>
       </div>
     </div>
     <div class="switch on" onclick="toggleModule(this, 'admin-header')"></div>
@@ -506,10 +508,10 @@ m — минуты, h — часы, d — дни, w — недели
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">чьи посмотреть</span><span class="arg-req">обязателен</span></div>
   </div>
 
-  <div class="section-title" style="display: flex; align-items: center; gap: 6px;"><span>⌄</span> НАСТРОЙКИ <span style="background: #1d3b2a; color: #34c759; padding: 2px 6px; border-radius: 8px; font-size: 11px;">2</span></div>
-  <div class="settings-box"><div class="settings-title">Сколько предупреждений до наказания</div><input type="number" class="settings-input" value="3" min="1" max="10"></div>
+  <div class="section-title" style="display: flex; align-items: center; gap: 6px;" data-i18n="settingsTitle"><span>⌄</span> НАСТРОЙКИ <span style="background: #1d3b2a; color: #34c759; padding: 2px 6px; border-radius: 8px; font-size: 11px;">2</span></div>
+  <div class="settings-box"><div class="settings-title" data-i18n="warnLimit">Сколько предупреждений до наказания</div><input type="number" class="settings-input" value="3" min="1" max="10"></div>
   <div class="settings-box settings-row">
-    <div class="settings-title">Наказание при достижении лимита</div>
+    <div class="settings-title" data-i18n="punishAtLimit">Наказание при достижении лимита</div>
     <div class="custom-select-wrap" id="punish-wrap">
       <div class="custom-select-btn" id="punish-btn" onclick="toggleSelect(event)"><span id="punish-selected">Бан</span><span class="custom-select-arrow" id="punish-arrow">⌃</span></div>
       <div class="custom-select-menu" id="punish-menu">
@@ -536,23 +538,23 @@ m — минуты, h — часы, d — дни, w — недели
 <div id="login-overlay">
   <div class="login-card">
     <div class="duck-wrap"><div class="duck">🦆</div><div class="duck-shadow"></div></div>
-    <h2 class="login-title">Вход в GromMods</h2>
-    <p class="login-sub" id="login-sub">Введите номер телефона, чтобы получить код</p>
+    <h2 class="login-title" data-i18n="loginTitle">Вход в GromMods</h2>
+    <p class="login-sub" id="login-sub" data-i18n="loginSub">Введите номер телефона, чтобы получить код</p>
 
     <div id="step-phone">
       <input id="phone-input" class="login-input" type="tel" placeholder="+375XXXXXXXXX" autocomplete="tel">
-      <button class="login-btn shine" onclick="sendLogin()">Получить код</button>
+      <button class="login-btn shine" onclick="sendLogin()" data-i18n="getCode">Получить код</button>
     </div>
 
     <div id="step-code" style="display:none;">
       <input id="code-input" class="login-input" type="text" inputmode="numeric" maxlength="6" placeholder="Введите 5-значный код">
-      <button class="login-btn shine" onclick="sendCode()">Войти</button>
+      <button class="login-btn shine" onclick="sendCode()" data-i18n="enter">Войти</button>
       <button class="login-btn ghost" id="resend-btn" onclick="resendCode()" disabled>Отправить код повторно через 60с</button>
     </div>
 
     <div id="step-password" style="display:none;">
       <input id="pass-input" class="login-input" type="password" placeholder="Облачный пароль (2FA)">
-      <button class="login-btn shine" onclick="sendPassword()">Подтвердить</button>
+      <button class="login-btn shine" onclick="sendPassword()" data-i18n="confirm">Подтвердить</button>
     </div>
 
     <div id="login-error" class="login-error"></div>
@@ -566,18 +568,86 @@ m — минуты, h — часы, d — дни, w — недели
   tg.setHeaderColor('#17212b');
   tg.setBackgroundColor('#17212b');
 
+  // ============ ЯЗЫКИ ============
+  const I18N = {
+    ru: {
+      subscription: 'ПОДПИСКА', prefix: 'ПРЕФИКС', modules: 'МОДУЛИ',
+      modulesCount: '3 • 31 команда', id: 'ID', modulesTitle: 'МОДУЛИ',
+      adminDesc: 'Администрирование чата: права, баны, муты, пины, предупреждения, глобальные баны',
+      afkDesc: 'Автоответчик на время отсутствия с КД на каждого собеседника',
+      antiauthDesc: 'Удаляет спам-запросы на вход в аккаунт через сайты',
+      buyPremium: '💎 Купить Premium', logout: '🚪 Завершить сессию (выйти)',
+      back: '‹ Назад', settingsTitle: '⌄ НАСТРОЙКИ',
+      warnLimit: 'Сколько предупреждений до наказания', punishAtLimit: 'Наказание при достижении лимита',
+      searchPlaceholder: 'Поиск команд и настроек',
+      freeMode: 'бесплатный режим', premium: '💎 PREMIUM',
+      loginTitle: 'Вход в GromMods', loginSub: 'Введите номер телефона, чтобы получить код',
+      getCode: 'Получить код', enter: 'Войти', confirm: 'Подтвердить'
+    },
+    en: {
+      subscription: 'SUBSCRIPTION', prefix: 'PREFIX', modules: 'MODULES',
+      modulesCount: '3 • 31 commands', id: 'ID', modulesTitle: 'MODULES',
+      adminDesc: 'Chat administration: rights, bans, mutes, pins, warnings, global bans',
+      afkDesc: 'Auto-reply while away with cooldown per chat partner',
+      antiauthDesc: 'Removes spam login requests via websites',
+      buyPremium: '💎 Buy Premium', logout: '🚪 End session (logout)',
+      back: '‹ Back', settingsTitle: '⌄ SETTINGS',
+      warnLimit: 'Warnings before punishment', punishAtLimit: 'Punishment at limit',
+      searchPlaceholder: 'Search commands and settings',
+      freeMode: 'free mode', premium: '💎 PREMIUM',
+      loginTitle: 'Login to GromMods', loginSub: 'Enter your phone number to get the code',
+      getCode: 'Get code', enter: 'Enter', confirm: 'Confirm'
+    },
+    zh: {
+      subscription: '订阅', prefix: '前缀', modules: '模块',
+      modulesCount: '3 • 31 命令', id: 'ID', modulesTitle: '模块',
+      adminDesc: '聊天管理：权限、封禁、禁言、置顶、警告、全局封禁',
+      afkDesc: '离开时自动回复，每个聊天对象有冷却时间',
+      antiauthDesc: '删除通过网站的垃圾登录请求',
+      buyPremium: '💎 购买 Premium', logout: '🚪 结束会话 (退出)',
+      back: '‹ 返回', settingsTitle: '⌄ 设置',
+      warnLimit: '惩罚前警告次数', punishAtLimit: '达到限制时的惩罚',
+      searchPlaceholder: '搜索命令和设置',
+      freeMode: '免费模式', premium: '💎 PREMIUM',
+      loginTitle: '登录 GromMods', loginSub: '输入电话号码以获取验证码',
+      getCode: '获取验证码', enter: '登录', confirm: '确认'
+    }
+  };
+
+  let currentLang = localStorage.getItem('grom_lang') || 'ru';
+
+  function setLang(lang, btn) {
+    if (!I18N[lang]) lang = 'ru';
+    currentLang = lang;
+    localStorage.setItem('grom_lang', lang);
+
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    const target = btn || document.getElementById('lang-' + lang);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (I18N[lang][key]) el.innerText = I18N[lang][key];
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (I18N[lang][key]) el.setAttribute('placeholder', I18N[lang][key]);
+    });
+
+    updateSubDisplay();
+  }
+
+  // ============ ПРОФИЛЬ ============
   if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
     const u = tg.initDataUnsafe.user;
     document.getElementById('user-name').innerText = u.username ? '@' + u.username : u.first_name;
     document.getElementById('user-id').innerText = u.id;
-    if (u.photo_url) {
-      document.getElementById('user-avatar').innerHTML = `<img src="${u.photo_url}">`;
-    } else {
-      document.getElementById('user-avatar').innerText = u.first_name[0].toUpperCase();
-    }
+    if (u.photo_url) document.getElementById('user-avatar').innerHTML = `<img src="${u.photo_url}">`;
+    else document.getElementById('user-avatar').innerText = u.first_name[0].toUpperCase();
   }
 
-  // ===== МУЗЫКА (55%) =====
+  // ============ МУЗЫКА (55%) ============
   let musicOn = false;
   const audio = document.getElementById('bg-music');
   const musicBtn = document.getElementById('music-btn');
@@ -585,23 +655,18 @@ m — минуты, h — часы, d — дни, w — недели
   function toggleMusic() {
     if (!audio) return;
     if (musicOn) {
-      audio.pause();
-      musicOn = false;
-      musicBtn.innerText = '🔇';
-      musicBtn.classList.remove('playing');
+      audio.pause(); musicOn = false;
+      musicBtn.innerText = '🔇'; musicBtn.classList.remove('playing');
     } else {
-      audio.volume = 0.55; // 55%
+      audio.volume = 0.55;
       audio.play().then(() => {
-        musicOn = true;
-        musicBtn.innerText = '🔊';
+        musicOn = true; musicBtn.innerText = '🔊';
         musicBtn.classList.add('playing');
-      }).catch(e => {
-        tg.showAlert('Не удалось запустить музыку. Проверьте, что soffa.mp3 лежит рядом с index.html');
-      });
+      }).catch(e => tg.showAlert('Не удалось запустить музыку. Проверьте soffa.mp3'));
     }
   }
 
-  // ===== МОДУЛИ / КОМАНДЫ =====
+  // ============ МОДУЛИ / КОМАНДЫ ============
   let adminEnabled = true;
   function toggleModule(sw, id) {
     sw.classList.toggle('on');
@@ -609,9 +674,15 @@ m — минуты, h — часы, d — дни, w — недели
     if (id === 'admin' || id === 'admin-header') {
       adminEnabled = on;
       const mainAdmin = document.querySelector('.module-card[data-id="admin"]');
-      if (mainAdmin) { mainAdmin.classList.toggle('disabled-card', !on); const s = mainAdmin.querySelector('.switch'); if (s) s.classList.toggle('on', on); }
+      if (mainAdmin) {
+        mainAdmin.classList.toggle('disabled-card', !on);
+        const s = mainAdmin.querySelector('.switch'); if (s) s.classList.toggle('on', on);
+      }
       const header = document.querySelector('[data-id="admin-header"]');
-      if (header) { header.classList.toggle('disabled-card', !on); const s = header.querySelector('.switch'); if (s) s.classList.toggle('on', on); }
+      if (header) {
+        header.classList.toggle('disabled-card', !on);
+        const s = header.querySelector('.switch'); if (s) s.classList.toggle('on', on);
+      }
       document.querySelectorAll('#module-view .cmd-card').forEach(card => {
         card.classList.toggle('disabled-card', !on);
         const s = card.querySelector('.switch'); if (s) s.classList.toggle('on', on);
@@ -631,7 +702,7 @@ m — минуты, h — часы, d — дни, w — недели
   function openAdmin() { document.getElementById('main-view').style.display = 'none'; document.getElementById('module-view').style.display = 'block'; window.scrollTo(0,0); }
   function closeModule() { document.getElementById('module-view').style.display = 'none'; document.getElementById('main-view').style.display = 'block'; window.scrollTo(0,0); }
 
-  // ===== СНЕГ =====
+  // ============ СНЕГ ============
   (function snow() {
     const canvas = document.getElementById('snow-canvas');
     const ctx = canvas.getContext('2d');
@@ -656,7 +727,7 @@ m — минуты, h — часы, d — дни, w — недели
     draw();
   })();
 
-  // ===== ВХОД =====
+  // ============ ВХОД ============
   let resendTimer = null;
   let currentPhone = "";
 
@@ -761,7 +832,43 @@ m — минуты, h — часы, d — дни, w — недели
     }
   }
 
-  // ===== ПРОФИЛЬ =====
+  // ============ ПРОФИЛЬ / PREMIUM TIMER ============
+  let premiumUntilTs = 0;
+  let premiumTimer = null;
+
+  function updateSubDisplay() {
+    const subVal = document.getElementById('sub-val');
+    if (!subVal) return;
+    const lang = currentLang;
+    const isPrem = premiumUntilTs > Date.now() / 1000;
+
+    if (isPrem) {
+      const diff = premiumUntilTs - Math.floor(Date.now() / 1000);
+      const days = Math.floor(diff / 86400);
+      const hours = Math.floor((diff % 86400) / 3600);
+      const mins = Math.floor((diff % 3600) / 60);
+      let timeStr = '';
+      if (days > 0) timeStr += `${days} д `;
+      if (hours > 0) timeStr += `${hours} ч `;
+      if (days === 0 && mins > 0) timeStr += `${mins} мин`;
+      if (!timeStr.trim()) timeStr = '≤1 мин';
+
+      subVal.innerHTML = `${I18N[lang].premium}<span class="prem-time">⏳ ${timeStr.trim()}</span>`;
+      subVal.classList.remove('green');
+      subVal.classList.add('premium');
+    } else {
+      subVal.innerText = I18N[lang].freeMode;
+      subVal.classList.remove('premium');
+      subVal.classList.add('green');
+    }
+  }
+
+  function startPremiumTimer() {
+    if (premiumTimer) clearInterval(premiumTimer);
+    updateSubDisplay();
+    premiumTimer = setInterval(updateSubDisplay, 60000);
+  }
+
   async function loadProfile() {
     try {
       const r = await fetch(API_URL + "/api/me");
@@ -773,22 +880,13 @@ m — минуты, h — часы, d — дни, w — недели
             el.innerText = el.innerText.replaceAll('-GromMod', d.prefix);
           });
         }
-        const subVal = document.getElementById('sub-val');
-        if (d.premium) {
-          subVal.innerText = '💎 PREMIUM';
-          subVal.classList.remove('green');
-          subVal.classList.add('premium');
-        } else {
-          subVal.innerText = 'бесплатный режим';
-          subVal.classList.remove('premium');
-          subVal.classList.add('green');
-        }
+        premiumUntilTs = d.premium_until || 0;
+        startPremiumTimer();
       }
     } catch (e) {}
   }
-  loadProfile();
 
-  // ===== ПРЕФИКС =====
+  // ============ ПРЕФИКС ============
   async function editPrefix() {
     const p = prompt('Введите новый префикс:', document.getElementById('prefix-val').innerText);
     if (p && p.trim()) {
@@ -805,16 +903,12 @@ m — минуты, h — часы, d — дни, w — недели
           document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
             el.innerText = el.innerText.replaceAll(oldPrefix, newPrefix);
           });
-        } else {
-          tg.showAlert(d.error || 'Ошибка сохранения префикса');
-        }
-      } catch (e) {
-        tg.showAlert('Нет связи с сервером');
-      }
+        } else tg.showAlert(d.error || 'Ошибка сохранения префикса');
+      } catch (e) { tg.showAlert('Нет связи с сервером'); }
     }
   }
 
-  // ===== PREMIUM =====
+  // ============ PREMIUM ============
   function buyPremium() {
     tg.showPopup({
       title: '💎 Купить Premium',
@@ -825,7 +919,7 @@ m — минуты, h — часы, d — дни, w — недели
     });
   }
 
-  // ===== ВЫХОД =====
+  // ============ ВЫХОД ============
   function logoutSession() {
     tg.showPopup({
       title: 'Завершить сессию?',
@@ -836,15 +930,13 @@ m — минуты, h — часы, d — дни, w — недели
       ]
     }, async (id) => {
       if (id !== 'yes') return;
-      try {
-        await fetch(API_URL + "/api/logout", { method: "POST" });
-      } catch (e) {}
+      try { await fetch(API_URL + "/api/logout", { method: "POST" }); } catch (e) {}
       tg.showAlert('Сессия завершена. Войдите заново.');
       location.reload();
     });
   }
 
-  function setLang(lang, btn) { document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+  // ============ ПРОЧЕЕ ============
   function copyId() { const id = document.getElementById('user-id').innerText; navigator.clipboard.writeText(id).catch(()=>{}); tg.showAlert('ID скопирован: ' + id); }
   function copyCommand(el) {
     const text = el.innerText.replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
@@ -885,6 +977,10 @@ m — минуты, h — часы, d — дни, w — недели
     document.querySelectorAll('.module-card').forEach(card => { const text = (card.getAttribute('data-search') + ' ' + card.innerText).toLowerCase(); card.style.display = text.includes(q) ? 'flex' : 'none'; });
     document.querySelectorAll('.cmd-card').forEach(card => { const text = (card.getAttribute('data-search') + ' ' + card.innerText).toLowerCase(); card.style.display = text.includes(q) ? 'block' : 'none'; });
   }
+
+  // ============ INIT ============
+  setLang(currentLang);
+  loadProfile();
 </script>
 </body>
 </html>
