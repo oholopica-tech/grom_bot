@@ -8,7 +8,6 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background-color: #17212b; color: #fff; padding: 14px; padding-bottom: 60px; }
-  
   .card { background-color: #232e3c; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
   .profile-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .user-info { display: flex; align-items: center; gap: 12px; }
@@ -16,45 +15,44 @@
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .username { font-size: 16px; font-weight: 700; }
   .bot-tag { font-size: 12px; color: #708499; margin-top: 2px; }
-  
   .lang-switch { background: #17212b; border-radius: 20px; padding: 3px; display: flex; }
   .lang-btn { padding: 5px 11px; border-radius: 16px; font-size: 12px; font-weight: 600; color: #708499; cursor: pointer; }
   .lang-btn.active { background: #2b5278; color: #fff; }
-
   .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .stat-box { background-color: #17212b; border-radius: 12px; padding: 10px 12px; position: relative; cursor: pointer; }
   .stat-label { font-size: 10px; color: #708499; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
   .stat-val { font-size: 14px; font-weight: 600; line-height: 1.2; }
   .stat-val.green { color: #34c759; }
   .stat-icon { position: absolute; top: 10px; right: 10px; color: #708499; font-size: 13px; }
-
   .search-box { background-color: #232e3c; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
   .search-box input { background: transparent; border: none; color: #fff; font-size: 14px; width: 100%; outline: none; }
   .search-box input::placeholder { color: #708499; }
-
   .section-title { font-size: 12px; color: #708499; text-transform: uppercase; margin: 16px 0 8px 4px; letter-spacing: 0.5px; font-weight: 600; }
-
-  .module-card { background-color: #232e3c; border-radius: 16px; padding: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .module-card { background-color: #232e3c; border-radius: 16px; padding: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: opacity 0.2s; }
   .module-icon { width: 44px; height: 44px; border-radius: 12px; background-color: #1d3b2a; color: #34c759; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
   .module-icon.purple { background-color: #2a233d; color: #af92ff; }
   .module-info { flex: 1; min-width: 0; }
   .module-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
   .module-desc { font-size: 12px; color: #708499; line-height: 1.35; }
-
   .switch { width: 42px; height: 24px; background: #3a4b5c; border-radius: 12px; position: relative; cursor: pointer; flex-shrink: 0; transition: 0.2s; }
   .switch.on { background: #34c759; }
   .switch::after { content: ''; position: absolute; width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: 0.2s; }
   .switch.on::after { left: 20px; }
   .arrow { color: #708499; font-size: 18px; margin-left: 2px; }
 
+  /* ЗАТЕМНЕНИЕ */
+  .disabled-card { opacity: 0.35; filter: grayscale(0.5); }
+  .disabled-card .cmd-name, .disabled-card .module-title { color: #9aaab9; }
+  .disabled-card .cmd-desc, .disabled-card .module-desc { color: #5a6a7a; }
+  .disabled-card .cmd-alias { background: #2a3440; color: #708499; }
+
   #module-view { display: none; }
   .back-btn { color: #708499; font-size: 15px; margin-bottom: 10px; cursor: pointer; display: inline-block; padding: 4px 8px 4px 0; }
-  .module-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 0 4px; }
+  .module-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 0 4px; transition: opacity 0.2s; }
   .module-header-left { display: flex; align-items: center; gap: 12px; }
   .module-header-title { font-size: 20px; font-weight: 700; }
   .module-header-desc { font-size: 12px; color: #708499; margin-top: 2px; line-height: 1.3; }
-
-  .cmd-card { background-color: #232e3c; border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+  .cmd-card { background-color: #232e3c; border-radius: 16px; padding: 14px; margin-bottom: 10px; transition: opacity 0.2s; }
   .cmd-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
   .cmd-name-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
   .cmd-name { font-size: 14px; font-weight: 700; color: #fff; word-break: break-word; cursor: pointer; }
@@ -66,14 +64,11 @@
   .arg-name { color: #34c759; font-weight: 600; }
   .arg-req { color: #f5a623; }
   .arg-opt { color: #708499; }
-
   .settings-box { background-color: #232e3c; border-radius: 16px; padding: 14px; margin-bottom: 10px; position: relative; }
   .settings-title { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
   .settings-input { width: 100%; background: #17212b; border: 1px solid #2b3a4a; border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 14px; outline: none; }
-  
   .settings-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .settings-row .settings-title { margin: 0; max-width: 55%; line-height: 1.3; }
-  
   .custom-select-wrap { position: relative; width: 130px; }
   .custom-select-btn { width: 100%; background: #17212b; border: 1px solid #2b3a4a; border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
   .custom-select-btn.active-border { border-color: #2b5278; box-shadow: 0 0 0 1px #2b5278; }
@@ -84,8 +79,6 @@
   .custom-select-option:hover { background: #2b3a4a; }
   .custom-select-option.selected { background: #253a54; }
   .custom-select-option .check { color: #4da3ff; font-weight: bold; font-size: 14px; }
-
-  /* Модалка настроек команды */
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: flex-end; z-index: 100; }
   .modal-overlay.open { display: flex; }
   .modal-sheet { background: #232e3c; width: 100%; border-radius: 20px 20px 0 0; padding: 18px; padding-bottom: 28px; animation: slideUp 0.2s ease; }
@@ -93,112 +86,113 @@
   .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
   .modal-sub { font-size: 12px; color: #708499; margin-bottom: 14px; }
   .modal-close { width: 100%; background: #2b5278; border: none; border-radius: 12px; padding: 12px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+  #login-overlay { position: fixed; inset: 0; background: #17212b; z-index: 9999; padding: 20px; display: none; flex-direction: column; justify-content: center; }
+  #login-overlay.show { display: flex; }
+  .login-input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #2b3a4a; background: #232e3c; color: #fff; font-size: 16px; margin-bottom: 10px; outline: none; }
+  .login-btn { width: 100%; padding: 14px; background: #2b5278; border: none; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .login-error { color: #ff6b6b; text-align: center; margin-top: 10px; font-size: 13px; }
 </style>
 </head>
 <body>
 
-  <!-- ГЛАВНЫЙ ЭКРАН -->
-  <div id="main-view">
-    <div class="card">
-      <div class="profile-header">
-        <div class="user-info">
-          <div class="avatar" id="user-avatar">G</div>
-          <div>
-            <div class="username" id="user-name">@Kirill_667766</div>
-            <div class="bot-tag">🤖 @GromModsBot</div>
-          </div>
-        </div>
-        <div class="lang-switch">
-          <div class="lang-btn active" onclick="setLang('ru', this)">RU</div>
-          <div class="lang-btn" onclick="setLang('en', this)">EN</div>
+<div id="main-view">
+  <div class="card">
+    <div class="profile-header">
+      <div class="user-info">
+        <div class="avatar" id="user-avatar">G</div>
+        <div>
+          <div class="username" id="user-name">@Kirill_667766</div>
+          <div class="bot-tag">🤖 @GromModsBot</div>
         </div>
       </div>
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-label" data-ru="ПОДПИСКА" data-en="SUBSCRIPTION">ПОДПИСКА</div>
-          <div class="stat-val green" data-ru="бесплатный режим" data-en="free mode">бесплатный режим</div>
-        </div>
-        <div class="stat-box" onclick="editPrefix()">
-          <div class="stat-label" data-ru="ПРЕФИКС" data-en="PREFIX">ПРЕФИКС</div>
-          <div class="stat-val" id="prefix-val">-GromMod</div>
-          <div class="stat-icon">✏️</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label" data-ru="МОДУЛИ" data-en="MODULES">МОДУЛИ</div>
-          <div class="stat-val" id="modules-count">3 • 31 команда</div>
-        </div>
-        <div class="stat-box" onclick="copyId()">
-          <div class="stat-label">ID</div>
-          <div class="stat-val" id="user-id">6111945252</div>
-          <div class="stat-icon">📋</div>
-        </div>
+      <div class="lang-switch">
+        <div class="lang-btn active" onclick="setLang('ru', this)">RU</div>
+        <div class="lang-btn" onclick="setLang('en', this)">EN</div>
       </div>
     </div>
-
-    <div class="search-box">
-      <span>🔍</span>
-      <input type="text" id="search-input" placeholder="Поиск команд и настроек" oninput="filterItems(this.value)">
-    </div>
-
-    <div class="section-title">МОДУЛИ</div>
-
-    <div id="modules-list">
-      <div class="module-card" onclick="openAdmin()" data-search="admin администрирование">
-        <div class="module-icon">A</div>
-        <div class="module-info">
-          <div class="module-title">Admin</div>
-          <div class="module-desc">Администрирование чата: права, баны, муты, пины, предупреждения, глобальные баны</div>
-        </div>
-        <div class="switch on" onclick="event.stopPropagation(); toggleSwitch(this)"></div>
-        <div class="arrow">›</div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">ПОДПИСКА</div>
+        <div class="stat-val green">бесплатный режим</div>
       </div>
-
-      <div class="module-card" onclick="tg.showAlert('Модуль AFK в разработке')" data-search="afk автоответчик отсутствие">
-        <div class="module-icon purple">A</div>
-        <div class="module-info">
-          <div class="module-title">AFK</div>
-          <div class="module-desc">Автоответчик на время отсутствия с КД на каждого собеседника</div>
-        </div>
-        <div class="switch on" onclick="event.stopPropagation(); toggleSwitch(this)"></div>
-        <div class="arrow">›</div>
+      <div class="stat-box" onclick="editPrefix()">
+        <div class="stat-label">ПРЕФИКС</div>
+        <div class="stat-val" id="prefix-val">-GromMod</div>
+        <div class="stat-icon">✏️</div>
       </div>
-
-      <div class="module-card" onclick="tg.showAlert('Модуль AntiAuth в разработке')" data-search="antiauth спам вход аккаунт">
-        <div class="module-icon purple">A</div>
-        <div class="module-info">
-          <div class="module-title">AntiAuth</div>
-          <div class="module-desc">Удаляет спам-запросы на вход в аккаунт через сайты</div>
-        </div>
-        <div class="switch on" onclick="event.stopPropagation(); toggleSwitch(this)"></div>
-        <div class="arrow">›</div>
+      <div class="stat-box">
+        <div class="stat-label">МОДУЛИ</div>
+        <div class="stat-val" id="modules-count">3 • 31 команда</div>
+      </div>
+      <div class="stat-box" onclick="copyId()">
+        <div class="stat-label">ID</div>
+        <div class="stat-val" id="user-id">6111945252</div>
+        <div class="stat-icon">📋</div>
       </div>
     </div>
   </div>
 
-  <!-- ЭКРАН ADMIN -->
-  <div id="module-view">
-    <div class="back-btn" onclick="closeModule()">‹ Назад</div>
-    
-    <div class="module-header">
-      <div class="module-header-left">
-        <div class="module-icon">A</div>
-        <div>
-          <div class="module-header-title">Admin</div>
-          <div class="module-header-desc">Администрирование чата: права, баны, муты, пины, предупреждения, глобальные баны</div>
-        </div>
+  <div class="search-box">
+    <span>🔍</span>
+    <input type="text" id="search-input" placeholder="Поиск команд и настроек" oninput="filterItems(this.value)">
+  </div>
+
+  <div class="section-title">МОДУЛИ</div>
+
+  <div id="modules-list">
+    <div class="module-card" data-id="admin" onclick="openAdmin()" data-search="admin администрирование">
+      <div class="module-icon">A</div>
+      <div class="module-info">
+        <div class="module-title">Admin</div>
+        <div class="module-desc">Администрирование чата: права, баны, муты, пины, предупреждения, глобальные баны</div>
       </div>
-      <div class="switch on" onclick="toggleSwitch(this)"></div>
+      <div class="switch on" onclick="event.stopPropagation(); toggleModule(this, 'admin')"></div>
+      <div class="arrow">›</div>
     </div>
 
-    <!-- 1. promote -->
-    <div class="cmd-card" data-search="promote админ права повысить">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModpromote &lt;кто&gt; [уровень] [ранг]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
+    <div class="module-card" data-id="afk" onclick="tg.showAlert('Модуль AFK в разработке')" data-search="afk автоответчик отсутствие">
+      <div class="module-icon purple">A</div>
+      <div class="module-info">
+        <div class="module-title">AFK</div>
+        <div class="module-desc">Автоответчик на время отсутствия с КД на каждого собеседника</div>
       </div>
-      <div class="cmd-desc">Делает человека администратором чата
+      <div class="switch on" onclick="event.stopPropagation(); toggleModule(this, 'afk')"></div>
+      <div class="arrow">›</div>
+    </div>
+
+    <div class="module-card" data-id="antiauth" onclick="tg.showAlert('Модуль AntiAuth в разработке')" data-search="antiauth спам вход аккаунт">
+      <div class="module-icon purple">A</div>
+      <div class="module-info">
+        <div class="module-title">AntiAuth</div>
+        <div class="module-desc">Удаляет спам-запросы на вход в аккаунт через сайты</div>
+      </div>
+      <div class="switch on" onclick="event.stopPropagation(); toggleModule(this, 'antiauth')"></div>
+      <div class="arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<div id="module-view">
+  <div class="back-btn" onclick="closeModule()">‹ Назад</div>
+  
+  <div class="module-header" data-id="admin-header">
+    <div class="module-header-left">
+      <div class="module-icon">A</div>
+      <div>
+        <div class="module-header-title">Admin</div>
+        <div class="module-header-desc">Администрирование чата: права, баны, муты, пины, предупреждения, глобальные баны</div>
+      </div>
+    </div>
+    <div class="switch on" onclick="toggleModule(this, 'admin-header')"></div>
+  </div>
+
+  <!-- 1. promote -->
+  <div class="cmd-card" data-id="cmd-promote" data-search="promote админ права повысить">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModpromote &lt;кто&gt; [уровень] [ранг]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-promote')"></div>
+    </div>
+    <div class="cmd-desc">Делает человека администратором чата
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Сколько дать прав:
   min — только значок админа, без прав (так по умолчанию)
@@ -206,235 +200,205 @@
   full — всё, включая назначение других админов
 Подпись под именем пишется последней: -GromModpromote @vasya full Модератор
 Больше своих прав выдать нельзя — чего нет у вас, того не будет и у него</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого повысить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">уровень</span><span class="arg-name" style="color:#708499">min, medium или full</span><span class="arg-opt">опционально</span></div>
-      <div class="cmd-args"><span class="arg-name">ранг</span><span class="arg-name" style="color:#708499">подпись под именем</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого повысить</span><span class="arg-req">обязателен</span></div>
+    <div class="cmd-args"><span class="arg-name">уровень</span><span class="arg-name" style="color:#708499">min, medium или full</span><span class="arg-opt">опционально</span></div>
+    <div class="cmd-args"><span class="arg-name">ранг</span><span class="arg-name" style="color:#708499">подпись под именем</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 2. demote -->
-    <div class="cmd-card" data-search="demote снять админа понизить">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModdemote &lt;кто&gt;</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Забирает у человека права администратора
+  <!-- 2. demote -->
+  <div class="cmd-card" data-id="cmd-demote" data-search="demote снять админа понизить">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdemote &lt;кто&gt;</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-demote')"></div>
+    </div>
+    <div class="cmd-desc">Забирает у человека права администратора
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Владельца чата понизить нельзя, так устроен Telegram</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого понизить</span><span class="arg-req">обязателен</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого понизить</span><span class="arg-req">обязателен</span></div>
+  </div>
 
-    <!-- 3. pin -->
-    <div class="cmd-card" data-search="pin закрепить сообщение">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModpin [громко]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Закрепляет сообщение в шапке чата
+  <!-- 3. pin -->
+  <div class="cmd-card" data-id="cmd-pin" data-search="pin закрепить сообщение">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModpin [громко]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-pin')"></div>
+    </div>
+    <div class="cmd-desc">Закрепляет сообщение в шапке чата
 Ответьте -GromModpin на то сообщение, которое нужно закрепить
 Тихо или громко:
   -GromModpin — закрепит без шума
   -GromModpin loud — всем участникам придёт уведомление
 Открепить обратно: -GromModunpin</div>
-      <div class="cmd-args"><span class="arg-name">громко</span><span class="arg-name" style="color:#708499">loud — с уведомлением</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">громко</span><span class="arg-name" style="color:#708499">loud — с уведомлением</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 4. unpin -->
-    <div class="cmd-card" data-search="unpin открепить">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModunpin [все]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Снимает сообщение из шапки чата
+  <!-- 4. unpin -->
+  <div class="cmd-card" data-id="cmd-unpin" data-search="unpin открепить">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModunpin [все]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-unpin')"></div>
+    </div>
+    <div class="cmd-desc">Снимает сообщение из шапки чата
 Одно — ответьте -GromModunpin на закреплённое сообщение
 Все сразу — -GromModunpin all</div>
-      <div class="cmd-args"><span class="arg-name">все</span><span class="arg-name" style="color:#708499">all — снять все</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">все</span><span class="arg-name" style="color:#708499">all — снять все</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 5. kick -->
-    <div class="cmd-card" data-search="kick выгнать">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModkick &lt;кто&gt; [причина]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Выгоняет человека из чата, но вернуться он сможет
+  <!-- 5. kick -->
+  <div class="cmd-card" data-id="cmd-kick" data-search="kick выгнать">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModkick &lt;кто&gt; [причина]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-kick')"></div>
+    </div>
+    <div class="cmd-desc">Выгоняет человека из чата, но вернуться он сможет
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Причину можно дописать в конце: -GromModkick @vasya за рекламу
 Нужно, чтобы не вернулся? Тогда -GromModban</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого выгнать</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого выгнать</span><span class="arg-req">обязателен</span></div>
+    <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 6. dkick -->
-    <div class="cmd-card" data-search="dkick удалить выгнать">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModdkick [причина]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Удаляет сообщение и выгоняет того, кто его написал
+  <!-- 6. dkick -->
+  <div class="cmd-card" data-id="cmd-dkick" data-search="dkick удалить выгнать">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdkick [причина]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-dkick')"></div>
+    </div>
+    <div class="cmd-desc">Удаляет сообщение и выгоняет того, кто его написал
 Ответьте этой командой на сообщение — оно пропадёт, а автора выгонит из чата
 Причину можно дописать в конце: -GromModdkick за рекламу
 Вернуться он сможет — чтобы не смог, есть -GromModdban</div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 7. ban -->
-    <div class="cmd-card" data-search="ban забанить">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModban &lt;кто&gt; [причина]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Выгоняет человека навсегда — вернуться он не сможет
+  <!-- 7. ban -->
+  <div class="cmd-card" data-id="cmd-ban" data-search="ban забанить">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModban &lt;кто&gt; [причина]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-ban')"></div>
+    </div>
+    <div class="cmd-desc">Выгоняет человека навсегда — вернуться он не сможет
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Причину можно дописать в конце: -GromModban @vasya за рекламу
 Передумали — -GromModunban вернёт возможность зайти
 Нужен бан на время? Тогда -GromModtban</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
+    <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 8. dban -->
-    <div class="cmd-card" data-search="dban удалить забанить">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModdban [причина]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Удаляет сообщение и банит того, кто его написал
+  <!-- 8. dban -->
+  <div class="cmd-card" data-id="cmd-dban" data-search="dban удалить забанить">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdban [причина]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-dban')"></div>
+    </div>
+    <div class="cmd-desc">Удаляет сообщение и банит того, кто его написал
 Ответьте этой командой на сообщение — оно пропадёт, а автор больше не зайдёт
 Причину можно дописать в конце: -GromModdban за рекламу
 Передумали — -GromModunban вернёт возможность зайти</div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 9. tban -->
-    <div class="cmd-card" data-search="tban временный бан">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModtban &lt;кто&gt; &lt;время&gt;</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Банит человека на время — потом он сможет вернуться сам
+  <!-- 9. tban -->
+  <div class="cmd-card" data-id="cmd-tban" data-search="tban временный бан">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModtban &lt;кто&gt; &lt;время&gt;</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-tban')"></div>
+    </div>
+    <div class="cmd-desc">Банит человека на время — потом он сможет вернуться сам
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Срок пишется буквой: m — минуты, h — часы, d — дни, w — недели
   -GromModtban @vasya 2d — на два дня
   -GromModtban @vasya 1h30m — на полтора часа
 Снять раньше срока: -GromModunban</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-req">обязателен</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
+    <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-req">обязателен</span></div>
+  </div>
 
-    <!-- 10. unban -->
-    <div class="cmd-card" data-search="unban разбанить">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModunban &lt;кто&gt;</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Снимает бан — человек снова может зайти в чат
+  <!-- 10. unban -->
+  <div class="cmd-card" data-id="cmd-unban" data-search="unban разбанить">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModunban &lt;кто&gt;</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-unban')"></div>
+    </div>
+    <div class="cmd-desc">Снимает бан — человек снова может зайти в чат
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Сам он в чат не вернётся, придётся зайти заново по ссылке</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого разбанить</span><span class="arg-req">обязателен</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого разбанить</span><span class="arg-req">обязателен</span></div>
+  </div>
 
-    <!-- 11. mute -->
-    <div class="cmd-card" data-search="mute мут">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModmute &lt;кто&gt; [время]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Запрещает человеку писать, но из чата не выгоняет
+  <!-- 11. mute -->
+  <div class="cmd-card" data-id="cmd-mute" data-search="mute мут">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModmute &lt;кто&gt; [время]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-mute')"></div>
+    </div>
+    <div class="cmd-desc">Запрещает человеку писать, но из чата не выгоняет
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Навсегда или на время:
   -GromModmute @vasya — пока сами не снимете
   -GromModmute @vasya 30m — на полчаса
 m — минуты, h — часы, d — дни, w — недели
 Снять: -GromModunmute</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого замутить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого замутить</span><span class="arg-req">обязателен</span></div>
+    <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 12. dmute -->
-    <div class="cmd-card" data-search="dmute удалить мут">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModdmute [время]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Удаляет сообщение и запрещает писать тому, кто его написал
+  <!-- 12. dmute -->
+  <div class="cmd-card" data-id="cmd-dmute" data-search="dmute удалить мут">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdmute [время]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-dmute')"></div>
+    </div>
+    <div class="cmd-desc">Удаляет сообщение и запрещает писать тому, кто его написал
 Ответьте этой командой на сообщение — оно пропадёт, а автор замолчит
 Навсегда или на время:
   -GromModdmute — пока сами не снимете
   -GromModdmute 30m — на полчаса
 m — минуты, h — часы, d — дни, w — недели
 Снять: -GromModunmute</div>
-      <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 13. unmute -->
-    <div class="cmd-card" data-search="unmute размутить">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModunmute &lt;кто&gt;</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Возвращает человеку возможность писать в чат
+  <!-- 13. unmute -->
+  <div class="cmd-card" data-id="cmd-unmute" data-search="unmute размутить">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModunmute &lt;кто&gt;</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-unmute')"></div>
+    </div>
+    <div class="cmd-desc">Возвращает человеку возможность писать в чат
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого размутить</span><span class="arg-req">обязателен</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого размутить</span><span class="arg-req">обязателен</span></div>
+  </div>
 
-    <!-- 14. mutechat -->
-    <div class="cmd-card" data-search="mutechat мут чата">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModmutechat</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Запрещает писать всем участникам чата — говорить смогут только админы
+  <!-- 14. mutechat -->
+  <div class="cmd-card" data-id="cmd-mutechat" data-search="mutechat мут чата">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModmutechat</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-mutechat')"></div>
+    </div>
+    <div class="cmd-desc">Запрещает писать всем участникам чата — говорить смогут только админы
 Остальные ограничения чата не трогает
 Вернуть всем голос: -GromModunmutechat</div>
-    </div>
+  </div>
 
-    <!-- 15. unmutechat -->
-    <div class="cmd-card" data-search="unmutechat размут чата">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModunmutechat</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Снова разрешает всем участникам писать в чат
+  <!-- 15. unmutechat -->
+  <div class="cmd-card" data-id="cmd-unmutechat" data-search="unmutechat размут чата">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModunmutechat</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-unmutechat')"></div>
+    </div>
+    <div class="cmd-desc">Снова разрешает всем участникам писать в чат
 Остальные ограничения чата не трогает</div>
-    </div>
+  </div>
 
-    <!-- 16. gban -->
-    <div class="cmd-card" data-search="gban глобальный бан">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModgban &lt;кто&gt; [причина]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Банит человека сразу во всех чатах, где вы админ
+  <!-- 16. gban -->
+  <div class="cmd-card" data-id="cmd-gban" data-search="gban глобальный бан">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModgban &lt;кто&gt; [причина]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-gban')"></div>
+    </div>
+    <div class="cmd-desc">Банит человека сразу во всех чатах, где вы админ
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Причину можно дописать в конце: -GromModgban @vasya спамер
 Что происходит:
@@ -443,142 +407,128 @@ m — минуты, h — часы, d — дни, w — недели
   если он потом напишет в чате, где вы админ, — забанится и там
 Это надолго и во многих чатах сразу. Для одного чата хватит -GromModban
 Снять: -GromModungban</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
+    <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 17. gmute -->
-    <div class="cmd-card" data-search="gmute глобальный мут">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModgmute &lt;кто&gt; [причина]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">То же, что -GromModgban, только человек остаётся в чатах и просто не может писать
+  <!-- 17. gmute -->
+  <div class="cmd-card" data-id="cmd-gmute" data-search="gmute глобальный мут">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModgmute &lt;кто&gt; [причина]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-gmute')"></div>
+    </div>
+    <div class="cmd-desc">То же, что -GromModgban, только человек остаётся в чатах и просто не может писать
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Причину можно дописать в конце: -GromModgmute @vasya флудит
 Проходит по всем вашим чатам, мутит в каждом и заносит в -GromModglist
 Снять: -GromModungmute</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого замутить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого замутить</span><span class="arg-req">обязателен</span></div>
+    <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 18. ungban -->
-    <div class="cmd-card" data-search="ungban снять глобальный бан">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModungban &lt;кто&gt;</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Снимает глобальный бан во всех чатах разом
+  <!-- 18. ungban -->
+  <div class="cmd-card" data-id="cmd-ungban" data-search="ungban снять глобальный бан">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModungban &lt;кто&gt;</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-ungban')"></div>
+    </div>
+    <div class="cmd-desc">Снимает глобальный бан во всех чатах разом
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Убирает его из -GromModglist и снимает ограничения везде, где вы админ</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого простить</span><span class="arg-req">обязателен</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого простить</span><span class="arg-req">обязателен</span></div>
+  </div>
 
-    <!-- 19. ungmute -->
-    <div class="cmd-card" data-search="ungmute снять глобальный мут">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModungmute &lt;кто&gt;</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Снимает глобальный мут во всех чатах разом
+  <!-- 19. ungmute -->
+  <div class="cmd-card" data-id="cmd-ungmute" data-search="ungmute снять глобальный мут">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModungmute &lt;кто&gt;</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-ungmute')"></div>
+    </div>
+    <div class="cmd-desc">Снимает глобальный мут во всех чатах разом
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Убирает его из -GromModglist и снимает ограничения везде, где вы админ</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого простить</span><span class="arg-req">обязателен</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого простить</span><span class="arg-req">обязателен</span></div>
+  </div>
 
-    <!-- 20. glist -->
-    <div class="cmd-card" data-search="glist список глобальных банов">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModglist</span>
-          <span class="cmd-alias" onclick="copyCommand(this)">-GromModgbanlist</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
+  <!-- 20. glist -->
+  <div class="cmd-card" data-id="cmd-glist" data-search="glist список глобальных банов">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap">
+        <span class="cmd-name" onclick="copyCommand(this)">-GromModglist</span>
+        <span class="cmd-alias" onclick="copyCommand(this)">-GromModgbanlist</span>
       </div>
-      <div class="cmd-desc">Показывает всех, кого вы забанили или замутили глобально
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-glist')"></div>
+    </div>
+    <div class="cmd-desc">Показывает всех, кого вы забанили или замутили глобально
 Рядом с каждым — причина, если вы её указывали
 Снять: -GromModungban или -GromModungmute</div>
-    </div>
+  </div>
 
-    <!-- 21. setgpic -->
-    <div class="cmd-card" data-search="setgpic аватарка чата">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModsetgpic</span>
-          <span class="cmd-alias" onclick="copyCommand(this)">-GromModecp</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
+  <!-- 21. setgpic -->
+  <div class="cmd-card" data-id="cmd-setgpic" data-search="setgpic аватарка чата">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap">
+        <span class="cmd-name" onclick="copyCommand(this)">-GromModsetgpic</span>
+        <span class="cmd-alias" onclick="copyCommand(this)">-GromModecp</span>
       </div>
-      <div class="cmd-desc">Ставит новую аватарку чату
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-setgpic')"></div>
+    </div>
+    <div class="cmd-desc">Ставит новую аватарку чату
 Ответьте -GromModsetgpic на сообщение с фото или стикером
 Картинка сама обрежется в квадрат, готовить её заранее не нужно</div>
-    </div>
+  </div>
 
-    <!-- 22. setgtitle -->
-    <div class="cmd-card" data-search="setgtitle название чата">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModsetgtitle &lt;название&gt;</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Переименовывает чат
+  <!-- 22. setgtitle -->
+  <div class="cmd-card" data-id="cmd-setgtitle" data-search="setgtitle название чата">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModsetgtitle &lt;название&gt;</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-setgtitle')"></div>
+    </div>
+    <div class="cmd-desc">Переименовывает чат
 Напишите новое название после команды:
   -GromModsetgtitle Наш уютный чат</div>
-      <div class="cmd-args"><span class="arg-name">название</span><span class="arg-name" style="color:#708499">как назвать чат</span><span class="arg-req">обязателен</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">название</span><span class="arg-name" style="color:#708499">как назвать чат</span><span class="arg-req">обязателен</span></div>
+  </div>
 
-    <!-- 23. delall -->
-    <div class="cmd-card" data-search="delall удалить сообщения">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModdelall &lt;кто&gt;</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Стирает все сообщения человека в этом чате
+  <!-- 23. delall -->
+  <div class="cmd-card" data-id="cmd-delall" data-search="delall удалить сообщения">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdelall &lt;кто&gt;</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-delall')"></div>
+    </div>
+    <div class="cmd-desc">Стирает все сообщения человека в этом чате
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Удалит всю его переписку за всё время, а не только последнее
 Вернуть ничего нельзя. Из чата при этом не выгонит — для этого -GromModkick или -GromModban
 Если сообщений очень много, может не успеть за раз — повторите команду</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">чьи сообщения стереть</span><span class="arg-req">обязателен</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">чьи сообщения стереть</span><span class="arg-req">обязателен</span></div>
+  </div>
 
-    <!-- 24. delusers -->
-    <div class="cmd-card" data-search="delusers мертвые души удаленные">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModdelusers [clean]</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Ищет в чате удалённые аккаунты — «мёртвые души»
+  <!-- 24. delusers -->
+  <div class="cmd-card" data-id="cmd-delusers" data-search="delusers мертвые души удаленные">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdelusers [clean]</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-delusers')"></div>
+    </div>
+    <div class="cmd-desc">Ищет в чате удалённые аккаунты — «мёртвые души»
 Это люди, стёршие свой Telegram: висят в списке участников, но их уже нет
 Два шага:
   -GromModdelusers — только посчитает, сколько их
   -GromModdelusers clean — выгонит найденных
 Просто посмотреть может любой, а выгонять — только админ чата</div>
-      <div class="cmd-args"><span class="arg-name">clean</span><span class="arg-name" style="color:#708499">clean — выгнать найденных</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">clean</span><span class="arg-name" style="color:#708499">clean — выгнать найденных</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 25. warn -->
-    <div class="cmd-card" data-search="warn предупреждение">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModwarn &lt;кто&gt; [причина]</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span onclick="openGearModal('warn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span>
-          <div class="switch on" onclick="toggleSwitch(this)"></div>
-        </div>
+  <!-- 25. warn -->
+  <div class="cmd-card" data-id="cmd-warn" data-search="warn предупреждение">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModwarn &lt;кто&gt; [причина]</span></div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span onclick="openGearModal('warn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span>
+        <div class="switch on" onclick="toggleCmd(this, 'cmd-warn')"></div>
       </div>
-      <div class="cmd-desc">Выносит человеку предупреждение, а после третьего наказывает сам
+    </div>
+    <div class="cmd-desc">Выносит человеку предупреждение, а после третьего наказывает сам
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Причину можно дописать в конце: -GromModwarn @vasya мат
 Как это работает:
@@ -587,108 +537,117 @@ m — минуты, h — часы, d — дни, w — недели
   сколько нужно и что делать в конце — меняется в настройках
 Предупреждения свои в каждом чате
 Посмотреть: -GromModwarns · снять последнее: -GromModunwarn</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого предупредить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого предупредить</span><span class="arg-req">обязателен</span></div>
+    <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 26. dwarn -->
-    <div class="cmd-card" data-search="dwarn предупреждение удалить">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModdwarn [причина]</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span onclick="openGearModal('dwarn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span>
-          <div class="switch on" onclick="toggleSwitch(this)"></div>
-        </div>
+  <!-- 26. dwarn -->
+  <div class="cmd-card" data-id="cmd-dwarn" data-search="dwarn предупреждение удалить">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdwarn [причина]</span></div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span onclick="openGearModal('dwarn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span>
+        <div class="switch on" onclick="toggleCmd(this, 'cmd-dwarn')"></div>
       </div>
-      <div class="cmd-desc">Удаляет сообщение и выносит предупреждение тому, кто его написал
+    </div>
+    <div class="cmd-desc">Удаляет сообщение и выносит предупреждение тому, кто его написал
 Ответьте этой командой на сообщение — оно пропадёт, а автору добавится предупреждение
 Причину можно дописать в конце: -GromModdwarn мат
 Считается вместе с -GromModwarn: набралось сколько нужно — автор получает наказание
 Посмотреть: -GromModwarns · снять последнее: -GromModunwarn</div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+  </div>
 
-    <!-- 27. unwarn -->
-    <div class="cmd-card" data-search="unwarn снять предупреждение">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModunwarn &lt;кто&gt;</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Снимает с человека одно последнее предупреждение
+  <!-- 27. unwarn -->
+  <div class="cmd-card" data-id="cmd-unwarn" data-search="unwarn снять предупреждение">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModunwarn &lt;кто&gt;</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-unwarn')"></div>
+    </div>
+    <div class="cmd-desc">Снимает с человека одно последнее предупреждение
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Снимает по одному: нужно убрать три — напишите команду трижды</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">с кого снять</span><span class="arg-req">обязателен</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">с кого снять</span><span class="arg-req">обязателен</span></div>
+  </div>
 
-    <!-- 28. warns -->
-    <div class="cmd-card" data-search="warns посмотреть предупреждения">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap">
-          <span class="cmd-name" onclick="copyCommand(this)">-GromModwarns &lt;кто&gt;</span>
-        </div>
-        <div class="switch on" onclick="toggleSwitch(this)"></div>
-      </div>
-      <div class="cmd-desc">Показывает, сколько у человека предупреждений и за что
+  <!-- 28. warns -->
+  <div class="cmd-card" data-id="cmd-warns" data-search="warns посмотреть предупреждения">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModwarns &lt;кто&gt;</span></div>
+      <div class="switch on" onclick="toggleCmd(this, 'cmd-warns')"></div>
+    </div>
+    <div class="cmd-desc">Показывает, сколько у человека предупреждений и за что
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Показывает только по этому чату — в других свой счёт</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">чьи посмотреть</span><span class="arg-req">обязателен</span></div>
-    </div>
+    <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">чьи посмотреть</span><span class="arg-req">обязателен</span></div>
+  </div>
 
-    <!-- НАСТРОЙКИ -->
-    <div class="section-title" style="display: flex; align-items: center; gap: 6px;">
-      <span>⌄</span> НАСТРОЙКИ 
-      <span style="background: #1d3b2a; color: #34c759; padding: 2px 6px; border-radius: 8px; font-size: 11px;">2</span>
-    </div>
+  <!-- НАСТРОЙКИ -->
+  <div class="section-title" style="display: flex; align-items: center; gap: 6px;">
+    <span>⌄</span> НАСТРОЙКИ 
+    <span style="background: #1d3b2a; color: #34c759; padding: 2px 6px; border-radius: 8px; font-size: 11px;">2</span>
+  </div>
 
-    <div class="settings-box">
+  <div class="settings-box">
+    <div class="settings-title">Сколько предупреждений до наказания</div>
+    <input type="number" class="settings-input" value="3" min="1" max="10">
+  </div>
+
+  <div class="settings-box settings-row">
+    <div class="settings-title">Наказание при достижении лимита</div>
+    <div class="custom-select-wrap" id="punish-wrap">
+      <div class="custom-select-btn" id="punish-btn" onclick="toggleSelect(event)">
+        <span id="punish-selected">Бан</span>
+        <span class="custom-select-arrow" id="punish-arrow">⌃</span>
+      </div>
+      <div class="custom-select-menu" id="punish-menu">
+        <div class="custom-select-option selected" onclick="selectOption('Бан', this)">Бан <span class="check">✓</span></div>
+        <div class="custom-select-option" onclick="selectOption('Кик', this)">Кик</div>
+        <div class="custom-select-option" onclick="selectOption('Мут', this)">Мут</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="gear-modal" onclick="closeGearModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-title" id="gear-modal-title">Настройки команды</div>
+    <div class="modal-sub" id="gear-modal-sub">-GromModwarn</div>
+    <div class="settings-box" style="background:#17212b;">
       <div class="settings-title">Сколько предупреждений до наказания</div>
       <input type="number" class="settings-input" value="3" min="1" max="10">
     </div>
-
-    <div class="settings-box settings-row">
-      <div class="settings-title">Наказание при достижении лимита</div>
-      <div class="custom-select-wrap" id="punish-wrap">
-        <div class="custom-select-btn" id="punish-btn" onclick="toggleSelect(event)">
-          <span id="punish-selected">Бан</span>
-          <span class="custom-select-arrow" id="punish-arrow">⌃</span>
-        </div>
-        <div class="custom-select-menu" id="punish-menu">
-          <div class="custom-select-option selected" onclick="selectOption('Бан', this)">Бан <span class="check">✓</span></div>
-          <div class="custom-select-option" onclick="selectOption('Кик', this)">Кик</div>
-          <div class="custom-select-option" onclick="selectOption('Мут', this)">Мут</div>
-        </div>
-      </div>
+    <div class="settings-box" style="background:#17212b;">
+      <div class="settings-title">Наказание при лимите</div>
+      <select class="settings-input">
+        <option>Бан</option>
+        <option>Кик</option>
+        <option>Мут</option>
+      </select>
     </div>
-
+    <button class="modal-close" onclick="closeGearModal()">Готово</button>
   </div>
+</div>
 
-  <!-- МОДАЛКА НАСТРОЕК КОМАНДЫ -->
-  <div class="modal-overlay" id="gear-modal" onclick="closeGearModal(event)">
-    <div class="modal-sheet" onclick="event.stopPropagation()">
-      <div class="modal-title" id="gear-modal-title">Настройки команды</div>
-      <div class="modal-sub" id="gear-modal-sub">-GromModwarn</div>
-      
-      <div class="settings-box" style="background:#17212b;">
-        <div class="settings-title">Сколько предупреждений до наказания</div>
-        <input type="number" class="settings-input" value="3" min="1" max="10">
-      </div>
-      <div class="settings-box" style="background:#17212b;">
-        <div class="settings-title">Наказание при лимите</div>
-        <select class="settings-input">
-          <option>Бан</option>
-          <option>Кик</option>
-          <option>Мут</option>
-        </select>
-      </div>
-      <button class="modal-close" onclick="closeGearModal()">Готово</button>
-    </div>
+<div id="login-overlay">
+  <h2 style="text-align:center;margin-bottom:20px;">Вход в GromMods</h2>
+  <div id="step-phone">
+    <input id="phone-input" class="login-input" type="tel" placeholder="+375XXXXXXXXX">
+    <button class="login-btn" onclick="sendPhone()">Получить код</button>
   </div>
+  <div id="step-code" style="display:none;">
+    <input id="code-input" class="login-input" type="text" placeholder="Введите 5-значный код">
+    <button class="login-btn" onclick="sendCode()">Войти</button>
+  </div>
+  <div id="step-password" style="display:none;">
+    <input id="pass-input" class="login-input" type="password" placeholder="Облачный пароль (2FA)">
+    <button class="login-btn" onclick="sendPassword()">Подтвердить</button>
+  </div>
+  <div id="login-error" class="login-error"></div>
+</div>
 
 <script>
+  const API_URL = "https://o0mp8tcw83.apps.bot-hosting.cloud";
   const tg = window.Telegram.WebApp;
   tg.expand();
   tg.setHeaderColor('#17212b');
@@ -705,11 +664,129 @@ m — минуты, h — часы, d — дни, w — недели
     }
   }
 
+  // ===== ГЛАВНЫЙ МОДУЛЬ =====
+  let adminEnabled = true;
+
+  // ===== ТУМБЛЕР МОДУЛЯ НА ГЛАВНОЙ / ШАПКЕ =====
+  function toggleModule(sw, id) {
+    sw.classList.toggle('on');
+    const on = sw.classList.contains('on');
+
+    if (id === 'admin' || id === 'admin-header') {
+      adminEnabled = on;
+
+      // Главная карточка Admin
+      const mainAdmin = document.querySelector('.module-card[data-id="admin"]');
+      if (mainAdmin) {
+        mainAdmin.classList.toggle('disabled-card', !on);
+        const s = mainAdmin.querySelector('.switch');
+        if (s) s.classList.toggle('on', on);
+      }
+
+      // Шапка внутри
+      const header = document.querySelector('[data-id="admin-header"]');
+      if (header) {
+        header.classList.toggle('disabled-card', !on);
+        const s = header.querySelector('.switch');
+        if (s) s.classList.toggle('on', on);
+      }
+
+      // Все команды
+      document.querySelectorAll('#module-view .cmd-card').forEach(card => {
+        card.classList.toggle('disabled-card', !on);
+        const s = card.querySelector('.switch');
+        if (s) s.classList.toggle('on', on);
+      });
+    } else {
+      // AFK / AntiAuth
+      const card = sw.closest('.module-card');
+      if (card) card.classList.toggle('disabled-card', !on);
+    }
+  }
+
+  // ===== ТУМБЛЕР ОТДЕЛЬНОЙ КОМАНДЫ =====
+  function toggleCmd(sw, id) {
+    if (!adminEnabled) return; // если весь модуль выключен — не реагируем
+    sw.classList.toggle('on');
+    const on = sw.classList.contains('on');
+    const card = sw.closest('.cmd-card');
+    if (card) card.classList.toggle('disabled-card', !on);
+  }
+
+  // ===== ВХОД В МОДУЛЬ =====
+  function openAdmin() {
+    document.getElementById('main-view').style.display = 'none';
+    document.getElementById('module-view').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+
+  function closeModule() {
+    document.getElementById('module-view').style.display = 'none';
+    document.getElementById('main-view').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+
+  // ===== АВТОРИЗАЦИЯ =====
+  async function checkAuth() {
+    try {
+      const r = await fetch(API_URL + "/");
+      const d = await r.json();
+      if (!d.authorized) document.getElementById('login-overlay').classList.add('show');
+    } catch (e) { console.log("API недоступно"); }
+  }
+  checkAuth();
+
+  async function sendPhone() {
+    const phone = document.getElementById('phone-input').value.trim();
+    if (!phone) return;
+    const r = await fetch(API_URL + "/api/login/start", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({phone})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      document.getElementById('step-phone').style.display = 'none';
+      document.getElementById('step-code').style.display = 'block';
+    } else {
+      document.getElementById('login-error').innerText = d.error || 'Ошибка';
+    }
+  }
+
+  async function sendCode() {
+    const code = document.getElementById('code-input').value.trim();
+    const r = await fetch(API_URL + "/api/login/code", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({code})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      document.getElementById('login-overlay').classList.remove('show');
+    } else if (d.need_password) {
+      document.getElementById('step-code').style.display = 'none';
+      document.getElementById('step-password').style.display = 'block';
+    } else {
+      document.getElementById('login-error').innerText = d.error || 'Неверный код';
+    }
+  }
+
+  async function sendPassword() {
+    const password = document.getElementById('pass-input').value;
+    const r = await fetch(API_URL + "/api/login/password", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({password})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      document.getElementById('login-overlay').classList.remove('show');
+    } else {
+      document.getElementById('login-error').innerText = d.error || 'Неверный пароль';
+    }
+  }
+
+  // ===== ОСТАЛЬНОЕ =====
   function setLang(lang, btn) {
     document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    document.querySelectorAll('[data-' + lang + ']').forEach(el => el.innerText = el.getAttribute('data-' + lang));
-    document.getElementById('search-input').placeholder = lang === 'ru' ? 'Поиск команд и настроек' : 'Search commands and settings';
   }
 
   function editPrefix() {
@@ -730,15 +807,12 @@ m — минуты, h — часы, d — дни, w — недели
     tg.showAlert('ID скопирован: ' + id);
   }
 
-  /* КОПИРОВАНИЕ КОМАНДЫ ПРИ ТАПЕ */
   function copyCommand(el) {
     const text = el.innerText.replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
         tg.showPopup({ title: 'Скопировано', message: text, buttons: [{ type: 'ok' }] });
-      }).catch(() => {
-        fallbackCopy(text);
-      });
+      }).catch(() => fallbackCopy(text));
     } else {
       fallbackCopy(text);
     }
@@ -746,30 +820,11 @@ m — минуты, h — часы, d — дни, w — недели
 
   function fallbackCopy(text) {
     const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); } catch(e) {}
     document.body.removeChild(ta);
     tg.showPopup({ title: 'Скопировано', message: text, buttons: [{ type: 'ok' }] });
-  }
-
-  function toggleSwitch(el) {
-    el.classList.toggle('on');
-  }
-
-  function openAdmin() {
-    document.getElementById('main-view').style.display = 'none';
-    document.getElementById('module-view').style.display = 'block';
-    window.scrollTo(0, 0);
-  }
-
-  function closeModule() {
-    document.getElementById('module-view').style.display = 'none';
-    document.getElementById('main-view').style.display = 'block';
-    window.scrollTo(0, 0);
   }
 
   function toggleSelect(e) {
@@ -805,7 +860,6 @@ m — минуты, h — часы, d — дни, w — недели
     }
   });
 
-  /* ШЕСТЕРЁНКА */
   function openGearModal(cmd) {
     const modal = document.getElementById('gear-modal');
     document.getElementById('gear-modal-title').innerText = 'Настройки команды ' + cmd;
