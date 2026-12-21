@@ -318,9 +318,10 @@
   <div class="card" id="business-card" style="display:none;">
     <div class="settings-title" style="margin-bottom:8px;">🔌 Telegram Business</div>
     <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
-      Подключите бота в <b>Telegram Business → Чат-боты</b>, иначе команды не работают.
+      Бот не подключён к вашему Business. Нажмите кнопку ниже — откроется раздел <b>Telegram Business → Чат-боты</b>.
+      Выберите <b>@grommods_bot</b> и включите разрешения: <b>Сообщения 5/5</b> и <b>Профиль 4/4</b>.
     </div>
-    <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="openBusiness()">🔌 Подключить к Business</button>
+    <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="openBusiness()">🔌 Как подключить бота</button>
   </div>
 
   <div class="search-box">
@@ -1299,7 +1300,6 @@ m — минуты, h — часы, d — дни, w — недели
         const bizCard = document.getElementById('business-card');
         if (subCard) subCard.style.display = (!isPremiumNow && !d.bio_ok) ? 'block' : 'none';
         if (boostCard) boostCard.style.display = isPremiumNow ? 'none' : 'block';
-        // Блок Business показываем ТОЛЬКО если бот реально не привязан
         if (bizCard) bizCard.style.display = businessAttached ? 'none' : 'block';
 
         startPremiumTimer();
@@ -1363,8 +1363,23 @@ m — минуты, h — часы, d — дни, w — недели
     } catch (e) { tg.showAlert('Нет связи с сервером'); }
   }
 
+  // ---------- КНОПКА BUSINESS С ИНСТРУКЦИЕЙ ----------
   function openBusiness() {
-    tg.openTelegramLink('tg://settings/business');
+    tg.showPopup({
+      title: '🔌 Подключить Telegram Business',
+      message: '1. Откроется раздел Telegram Business → Чат-боты\n' +
+               '2. Выберите @grommods_bot\n' +
+               '3. Включите разрешения: Сообщения 5/5 и Профиль 4/4\n\n' +
+               'После подключения блок исчезнет сам.',
+      buttons: [
+        { id: 'go', type: 'default', text: 'Открыть Business' },
+        { id: 'cancel', type: 'cancel', text: 'Отмена' }
+      ]
+    }, (id) => {
+      if (id === 'go') {
+        tg.openTelegramLink('tg://settings/business');
+      }
+    });
   }
 
   async function editPrefix() {
