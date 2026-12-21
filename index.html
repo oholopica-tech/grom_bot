@@ -128,6 +128,7 @@
   .stat-val { font-size: 14px; font-weight: 600; line-height: 1.2; }
   .stat-val.green { color: #34c759; }
   .stat-val.premium { color: #f5a623; }
+  .stat-val.red { color: #ff6b6b; }
   .stat-val .prem-time { display: block; font-size: 11px; color: #b8860b; margin-top: 2px; font-weight: 500; }
   .stat-icon { position: absolute; top: 10px; right: 10px; color: #708499; font-size: 13px; }
   .search-box { background-color: #232e3c; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
@@ -317,7 +318,7 @@
       </div>
     </div>
     <div class="stats-grid">
-      <div class="stat-box" id="sub-box">
+      <div class="stat-box" onclick="checkStatus()">
         <div class="stat-label" data-i18n="subscription">ПОДПИСКА</div>
         <div class="stat-val green" id="sub-val">бесплатный режим</div>
       </div>
@@ -336,6 +337,40 @@
         <div class="stat-icon">📋</div>
       </div>
     </div>
+  </div>
+
+  <!-- Блок подписки на канал -->
+  <div class="card" id="sub-card" style="display:none;">
+    <div class="settings-title" style="margin-bottom:8px;">📢 Обязательная подписка</div>
+    <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
+      Для бесплатного режима подпишитесь на наш канал <b>@grommodst</b>.
+    </div>
+    <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:8px;"
+            onclick="openChannel()">📢 Подписаться на канал</button>
+    <button class="login-btn" style="background:#1d8a4a; padding:11px; font-size:14px; margin-bottom:0;"
+            onclick="checkChannelSub()">✅ Проверить подписку</button>
+  </div>
+
+  <!-- Блок буста -->
+  <div class="card" id="boost-card" style="display:none;">
+    <div class="settings-title" style="margin-bottom:8px;">🚀 Получить 3 дня Premium за буст</div>
+    <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
+      Бустните канал <b>@grommodst</b> и получите <b>3 дня Premium</b> бесплатно.
+    </div>
+    <button class="login-btn" style="background:#6a3fb5; padding:11px; font-size:14px; margin-bottom:8px;"
+            onclick="openBoost()">🚀 Бустнуть канал</button>
+    <button class="login-btn" style="background:#1d8a4a; padding:11px; font-size:14px; margin-bottom:0;"
+            onclick="checkBoost()">✅ Проверить буст</button>
+  </div>
+
+  <!-- Блок Business -->
+  <div class="card" id="business-card" style="display:none;">
+    <div class="settings-title" style="margin-bottom:8px;">🔌 Telegram Business</div>
+    <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
+      Подключите бота в <b>Telegram Business → Чат-боты</b>, иначе команды не работают.
+    </div>
+    <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;"
+            onclick="openBusiness()">🔌 Подключить к Business</button>
   </div>
 
   <div class="search-box">
@@ -388,7 +423,6 @@
   </div>
 
   <div style="margin-top:14px;">
-    <button class="login-btn shine" onclick="buyPremium()" style="font-size:15px;" data-i18n="buyPremium">💎 Купить Premium</button>
     <button class="logout-btn" onclick="logoutSession()" data-i18n="logout">🚪 Завершить сессию (выйти)</button>
   </div>
 </div>
@@ -786,6 +820,7 @@ m — минуты, h — часы, d — дни, w — недели
 
   let currentLang = localStorage.getItem('grom_lang') || 'ru';
   let isPremiumNow = false;
+  let isOwnerNow = false;
 
   function setLang(lang, btn) {
     if (!I18N[lang]) lang = 'ru';
@@ -1079,20 +1114,38 @@ m — минуты, h — часы, d — дни, w — недели
     }
   }
 
+  // ---------- СОХРАНЕНИЕ СЕССИИ ----------
   async function checkAuth() {
     try {
-      const r = await apiFetch(API_URL + "/");
+      const r = await apiFetch(API_URL + "/api/me");
       const d = await r.json();
-      if (d.authorized) {
+      if (d.ok && (d.has_session || d.online || d.is_owner)) {
         document.getElementById('login-overlay').style.display = 'none';
         document.body.classList.add('logged');
         loadProfile();
         loadStates();
-      } else {
-        showStep('phone');
+        return;
       }
+      // fallback на старый /
+      try {
+        const r2 = await apiFetch(API_URL + "/");
+        const d2 = await r2.json();
+        if (d2.authorized) {
+          document.getElementById('login-overlay').style.display = 'none';
+          document.body.classList.add('logged');
+          loadProfile();
+          loadStates();
+          return;
+        }
+      } catch (e) {}
+      showStep('phone');
     } catch (e) { showStep('phone'); }
   }
+
+  // ---------- KEEPALIVE (чтобы сессия не отваливалась) ----------
+  setInterval(async () => {
+    try { await apiFetch(API_URL + "/api/keepalive", { method: "POST" }); } catch (e) {}
+  }, 60000);
 
   let musicOn = false;
   const audio = document.getElementById('bg-music');
@@ -1298,10 +1351,79 @@ m — минуты, h — часы, d — дни, w — недели
         }
         premiumUntilTs = d.premium_until || 0;
         isPremiumNow = !!d.premium;
+        isOwnerNow = !!d.is_owner;
+
+        // Показываем блоки
+        const subCard = document.getElementById('sub-card');
+        const boostCard = document.getElementById('boost-card');
+        const bizCard = document.getElementById('business-card');
+        if (subCard) subCard.style.display = (!isPremiumNow && !d.bio_ok) ? 'block' : 'none';
+        if (boostCard) boostCard.style.display = isPremiumNow ? 'none' : 'block';
+        if (bizCard) bizCard.style.display = 'block';
+
         startPremiumTimer();
         applyStates();
       }
     } catch (e) {}
+  }
+
+  async function checkStatus() {
+    if (isPremiumNow) {
+      tg.showAlert('💎 У вас уже есть Premium');
+      return;
+    }
+    try {
+      const r = await apiFetch(API_URL + "/api/check_bio", { method: "POST" });
+      const d = await r.json();
+      if (d.ok && d.sub_ok) {
+        tg.showAlert('✅ Bio и подписка подтверждены. Бесплатный режим активен.');
+        loadProfile();
+      } else if (d.has_bio && !d.sub_ok) {
+        tg.showAlert('❌ Вы не подписаны на канал @grommodst. Нажмите «Подписаться» ниже.');
+      } else if (!d.has_bio) {
+        tg.showAlert('❌ Добавьте @grommods_bot в Bio и нажмите Проверить в боте.');
+      } else if (d.no_session) {
+        tg.showAlert('⏳ Нет активной сессии для проверки. Войдите в панель.');
+      } else {
+        tg.showAlert(d.error || 'Не удалось проверить');
+      }
+    } catch (e) { tg.showAlert('Нет связи с сервером'); }
+  }
+
+  function openChannel() {
+    tg.openTelegramLink('https://t.me/grommodst');
+  }
+  async function checkChannelSub() {
+    try {
+      const r = await apiFetch(API_URL + "/api/check_sub", { method: "POST" });
+      const d = await r.json();
+      if (d.ok && d.sub_ok) {
+        tg.showAlert('✅ Подписка подтверждена! Бесплатный режим активен.');
+        loadProfile();
+      } else {
+        tg.showAlert(d.error || '❌ Вы ещё не подписаны на канал @grommodst');
+      }
+    } catch (e) { tg.showAlert('Нет связи с сервером'); }
+  }
+
+  function openBoost() {
+    tg.openTelegramLink('https://t.me/boost/grommodst');
+  }
+  async function checkBoost() {
+    try {
+      const r = await apiFetch(API_URL + "/api/check_boost", { method: "POST" });
+      const d = await r.json();
+      if (d.ok && d.boosted) {
+        tg.showAlert('🎉 Буст подтверждён! Вам активирован Premium на ' + (d.days || 3) + ' дня.');
+        loadProfile();
+      } else {
+        tg.showAlert(d.error || '❌ Буст не найден. Бустните канал @grommodst и проверьте снова.');
+      }
+    } catch (e) { tg.showAlert('Нет связи с сервером'); }
+  }
+
+  function openBusiness() {
+    tg.openTelegramLink('tg://settings/business');
   }
 
   async function editPrefix() {
@@ -1325,23 +1447,10 @@ m — минуты, h — часы, d — дни, w — недели
     }
   }
 
-  function buyPremium() {
-    tg.showPopup({
-      title: '💎 Купить Premium',
-      message: 'Получи полный доступ ко всем командам без ограничений!\n\n' +
-               '30 дней — 80 ⭐\n' +
-               '60 дней — 170 ⭐\n' +
-               '90 дней — 255 ⭐\n' +
-               '120 дней — 310 ⭐\n\n' +
-               'Вопросы — @Kirill_667766',
-      buttons: [{ type: 'ok' }]
-    });
-  }
-
   function logoutSession() {
     tg.showPopup({
       title: 'Завершить сессию?',
-      message: 'Вы выйдете из аккаунта.',
+      message: 'Вы выйдете из аккаунта. При следующем входе сессия восстановится автоматически.',
       buttons: [
         { id: 'yes', type: 'destructive', text: 'Выйти' },
         { id: 'no', type: 'cancel', text: 'Отмена' }
@@ -1349,7 +1458,7 @@ m — минуты, h — часы, d — дни, w — недели
     }, async (id) => {
       if (id !== 'yes') return;
       try { await apiFetch(API_URL + "/api/logout", { method: "POST" }); } catch (e) {}
-      tg.showAlert('Сессия завершена.');
+      tg.showAlert('Сессия завершена. При следующем открытии панели вход не потребуется.');
       location.reload();
     });
   }
