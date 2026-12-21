@@ -26,19 +26,20 @@
   .badge { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
   .badge.prem { background: #3a2f1a; color: #f5a623; }
   .badge.free { background: #1d2b3a; color: #708499; }
+  .badge.owner { background: #3a2f1a; color: #ff9d3b; }
 </style>
 </head>
 <body>
 
 <div class="card">
   <h2>👑 Панель владельца</h2>
-  <div class="subtitle">ID владельца: <span id="owner-id">6111945252</span></div>
+  <div class="subtitle">ID главного владельца: <span id="owner-id">6111945252</span></div>
 </div>
 
 <div class="card">
   <h2>💎 Выдать Premium</h2>
   <input id="prem-user" type="number" placeholder="ID пользователя">
-  <input id="prem-days" type="number" placeholder="Дней (30, 90, 120)" value="30">
+  <input id="prem-days" type="number" placeholder="Дней (30, 60, 90, 120)" value="30">
   <button class="green" onclick="givePremium()">Выдать Premium</button>
   <div class="result" id="prem-result"></div>
 </div>
@@ -48,6 +49,14 @@
   <input id="remove-user" type="number" placeholder="ID пользователя">
   <button class="red" onclick="removePremium()">Забрать Premium</button>
   <div class="result" id="remove-result"></div>
+</div>
+
+<div class="card">
+  <h2>👑 Владельцы</h2>
+  <input id="owner-user" type="number" placeholder="ID пользователя">
+  <button class="green" onclick="setOwner(true)">Сделать владельцем</button>
+  <button class="red" onclick="setOwner(false)">Снять владельца</button>
+  <div class="result" id="owner-result"></div>
 </div>
 
 <div class="card">
@@ -118,6 +127,29 @@
     }
   }
 
+  async function setOwner(val) {
+    const user_id = document.getElementById('owner-user').value;
+    if (!user_id) {
+      document.getElementById('owner-result').innerText = 'Укажите ID пользователя';
+      return;
+    }
+    try {
+      const r = await fetch(API_URL + "/api/owner/set_owner", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({user_id: parseInt(user_id), value: val})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('owner-result').innerText = val ? '✅ Владелец выдан' : '✅ Владелец снят';
+        loadUsers();
+      } else {
+        document.getElementById('owner-result').innerText = d.error || 'Ошибка';
+      }
+    } catch (e) {
+      document.getElementById('owner-result').innerText = 'Нет связи с сервером';
+    }
+  }
+
   async function setPrefix() {
     const user_id = document.getElementById('prefix-user').value;
     const prefix = document.getElementById('prefix-new').value.trim();
@@ -168,7 +200,7 @@
         return `
           <div class="user-row">
             <div>
-              <div class="user-id">ID: ${u.user_id}</div>
+              <div class="user-id">ID: ${u.user_id} ${u.is_owner ? '<span class="badge owner">👑 ВЛАДЕЛЕЦ</span>' : ''}</div>
               <div class="user-prefix">Префикс: ${u.prefix || '-GromMod'}</div>
             </div>
             <div>${premStr}</div>
