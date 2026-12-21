@@ -312,7 +312,7 @@
         <div class="avatar" id="user-avatar">G</div>
         <div>
           <div class="username" id="user-name">@Kirill_667766</div>
-          <div class="bot-tag">🤖 @GromModsBot</div>
+          <div class="bot-tag">🤖 @grommods_bot</div>
         </div>
       </div>
     </div>
@@ -731,6 +731,15 @@ m — минуты, h — часы, d — дни, w — недели
 
 <script>
   const API_URL = "https://o0mp8tcw83.apps.bot-hosting.cloud";
+  const TG_USER_ID = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user)
+    ? window.Telegram.WebApp.initDataUnsafe.user.id : 0;
+
+  function apiFetch(url, options = {}) {
+    options.headers = options.headers || {};
+    options.headers['X-User-Id'] = String(TG_USER_ID);
+    return fetch(url, options);
+  }
+
   const tg = window.Telegram.WebApp;
   tg.expand();
   tg.setHeaderColor('#1c2531');
@@ -960,7 +969,7 @@ m — минуты, h — часы, d — дни, w — недели
     document.getElementById('login-error-1').innerText = '';
     setLoading(true);
     try {
-      const r = await fetch(API_URL + "/api/login/start", {
+      const r = await apiFetch(API_URL + "/api/login/start", {
         method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({phone: currentPhone})
       });
@@ -1015,7 +1024,7 @@ m — минуты, h — часы, d — дни, w — недели
     document.getElementById('login-error-2').innerText = '';
     setLoading(true);
     try {
-      const r = await fetch(API_URL + "/api/login/code", {
+      const r = await apiFetch(API_URL + "/api/login/code", {
         method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({code, phone: currentPhone})
       });
@@ -1052,7 +1061,7 @@ m — минуты, h — часы, d — дни, w — недели
     }
     document.getElementById('login-error-3').innerText = '';
     try {
-      const r = await fetch(API_URL + "/api/login/password", {
+      const r = await apiFetch(API_URL + "/api/login/password", {
         method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({password, phone: currentPhone})
       });
@@ -1072,7 +1081,7 @@ m — минуты, h — часы, d — дни, w — недели
 
   async function checkAuth() {
     try {
-      const r = await fetch(API_URL + "/");
+      const r = await apiFetch(API_URL + "/");
       const d = await r.json();
       if (d.authorized) {
         document.getElementById('login-overlay').style.display = 'none';
@@ -1113,7 +1122,7 @@ m — минуты, h — часы, d — дни, w — недели
   let states = {};
   async function loadStates() {
     try {
-      const r = await fetch(API_URL + "/api/states");
+      const r = await apiFetch(API_URL + "/api/states");
       const d = await r.json();
       states = d.states || {};
       applyStates();
@@ -1166,7 +1175,7 @@ m — минуты, h — часы, d — дни, w — недели
   async function setStateRemote(key, enabled) {
     states[key] = enabled;
     try {
-      await fetch(API_URL + "/api/state", {
+      await apiFetch(API_URL + "/api/state", {
         method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({key, enabled})
       });
@@ -1278,7 +1287,7 @@ m — минуты, h — часы, d — дни, w — недели
 
   async function loadProfile() {
     try {
-      const r = await fetch(API_URL + "/api/me");
+      const r = await apiFetch(API_URL + "/api/me");
       const d = await r.json();
       if (d.ok) {
         if (d.prefix) {
@@ -1300,7 +1309,7 @@ m — минуты, h — часы, d — дни, w — недели
     if (p && p.trim()) {
       const newPrefix = p.trim();
       try {
-        const r = await fetch(API_URL + "/api/prefix", {
+        const r = await apiFetch(API_URL + "/api/prefix", {
           method: "POST", headers: {"Content-Type": "application/json"},
           body: JSON.stringify({prefix: newPrefix})
         });
@@ -1339,7 +1348,7 @@ m — минуты, h — часы, d — дни, w — недели
       ]
     }, async (id) => {
       if (id !== 'yes') return;
-      try { await fetch(API_URL + "/api/logout", { method: "POST" }); } catch (e) {}
+      try { await apiFetch(API_URL + "/api/logout", { method: "POST" }); } catch (e) {}
       tg.showAlert('Сессия завершена.');
       location.reload();
     });
