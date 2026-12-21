@@ -74,6 +74,15 @@
 
 <script>
   const API_URL = "https://o0mp8tcw83.apps.bot-hosting.cloud";
+  const TG_USER_ID = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user)
+    ? window.Telegram.WebApp.initDataUnsafe.user.id : 0;
+
+  function apiFetch(url, options = {}) {
+    options.headers = options.headers || {};
+    options.headers['X-User-Id'] = String(TG_USER_ID);
+    return fetch(url, options);
+  }
+
   const tg = window.Telegram.WebApp;
   tg.expand();
   tg.setHeaderColor('#17212b');
@@ -87,7 +96,7 @@
       return;
     }
     try {
-      const r = await fetch(API_URL + "/api/owner/give_premium", {
+      const r = await apiFetch(API_URL + "/api/owner/give_premium", {
         method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({user_id: parseInt(user_id), days: parseInt(days)})
       });
@@ -111,7 +120,7 @@
       return;
     }
     try {
-      const r = await fetch(API_URL + "/api/owner/remove_premium", {
+      const r = await apiFetch(API_URL + "/api/owner/remove_premium", {
         method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({user_id: parseInt(user_id)})
       });
@@ -134,7 +143,7 @@
       return;
     }
     try {
-      const r = await fetch(API_URL + "/api/owner/set_owner", {
+      const r = await apiFetch(API_URL + "/api/owner/set_owner", {
         method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({user_id: parseInt(user_id), value: val})
       });
@@ -158,7 +167,7 @@
       return;
     }
     try {
-      const r = await fetch(API_URL + "/api/owner/set_prefix", {
+      const r = await apiFetch(API_URL + "/api/owner/set_prefix", {
         method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({user_id: parseInt(user_id), prefix})
       });
@@ -176,9 +185,13 @@
 
   async function loadUsers() {
     try {
-      const r = await fetch(API_URL + "/api/owner/users");
+      const r = await apiFetch(API_URL + "/api/owner/users");
       const d = await r.json();
       const list = document.getElementById('users-list');
+      if (!d.ok) {
+        list.innerHTML = d.error || 'Нет доступа';
+        return;
+      }
       if (!d.users || !d.users.length) {
         list.innerHTML = 'Пока никто не зарегистрирован.';
         return;
