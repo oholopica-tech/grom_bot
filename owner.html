@@ -51,6 +51,7 @@
   .ico.own { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #ff9d3b; }
   .ico.pref { background: linear-gradient(135deg, #2a2f3a, #1e222b); color: #4da3ff; }
   .ico.stat { background: linear-gradient(135deg, #1d3b2a, #142a1e); color: #34c759; }
+  .ico.acc { background: linear-gradient(135deg, #1e2a4a, #14203a); color: #4da3ff; }
   .field {
     width: 100%; padding: 14px 16px; border-radius: 13px;
     border: 1.5px solid #2b3a4a;
@@ -136,6 +137,18 @@
     <div class="sub">ID главного владельца: <span id="owner-id">6111945252</span></div>
   </div>
   <div class="crown">👑</div>
+</div>
+
+<!-- ДОСТУП К БОТУ -->
+<div class="card">
+  <div class="card-title"><div class="ico acc"></div> Доступ к боту</div>
+  <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
+    <b>Закрыто</b> — доступ только у тех, кому выдан статус (BETA/Тестер/Разработчик/Администратор).<br>
+    <b>Открыто</b> — бот доступен всем (Global).
+  </div>
+  <button class="btn green" onclick="setAccessAll(true)">Открыть доступ всем (Global)</button>
+  <button class="btn red" onclick="setAccessAll(false)">Закрыть доступ (только BETA/статусы)</button>
+  <div class="result" id="access-result"></div>
 </div>
 
 <!-- СТАТУС ОДНОМУ -->
@@ -231,6 +244,36 @@
     const el = document.getElementById(id);
     el.innerText = text;
     el.className = 'result ' + (ok === true ? 'ok' : ok === false ? 'err' : '');
+  }
+
+  async function setAccessAll(open) {
+    try {
+      if (open) {
+        const r = await apiFetch(API_URL + "/api/owner/set_status_all", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({status: "Global", days: 0})
+        });
+        const d = await r.json();
+        if (d.ok) {
+          setResult('access-result', 'Доступ открыт всем (Global)', true);
+          loadUsers();
+        } else {
+          setResult('access-result', d.error || 'Ошибка', false);
+        }
+      } else {
+        const r = await apiFetch(API_URL + "/api/owner/set_status_all", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({status: "BETA", days: 0})
+        });
+        const d = await r.json();
+        if (d.ok) {
+          setResult('access-result', 'Доступ закрыт — только BETA/статусы', true);
+          loadUsers();
+        } else {
+          setResult('access-result', d.error || 'Ошибка', false);
+        }
+      }
+    } catch (e) { setResult('access-result', 'Нет связи с сервером', false); }
   }
 
   async function setStatus() {
