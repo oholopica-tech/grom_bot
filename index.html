@@ -3,11 +3,218 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GromMods 4.56.99</title>
+<title>GromMods</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background-color: #17212b; color: #fff; padding: 14px; padding-bottom: 60px; }
+  body { background-color: #1c2531; color: #fff; overflow: hidden; }
+
+  /* ============ ЭКРАН ВХОДА ============ */
+  #login-overlay {
+    position: fixed; inset: 0; z-index: 10000;
+    background: #1c2531;
+    display: flex; flex-direction: column;
+    padding: 18px 20px;
+  }
+  #login-overlay.hidden { display: none; }
+
+  .login-top {
+    display: flex; justify-content: flex-end; margin-bottom: 10px;
+  }
+  .lang-switch {
+    background: #232e3c; border-radius: 20px; padding: 3px; display: flex;
+  }
+  .lang-btn {
+    padding: 6px 14px; border-radius: 16px; font-size: 13px;
+    font-weight: 600; color: #708499; cursor: pointer;
+  }
+  .lang-btn.active { background: #3a6ea5; color: #fff; }
+
+  .login-center {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  .bot-avatar {
+    width: 96px; height: 96px; border-radius: 24px;
+    overflow: hidden; margin-bottom: 18px;
+    background: linear-gradient(135deg, #2b5278, #5288c1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; font-weight: 800;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+  }
+  .bot-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .login-title {
+    font-size: 22px; font-weight: 800; text-align: center;
+    margin-bottom: 8px;
+  }
+  .login-sub {
+    font-size: 14px; color: #7f93a8; text-align: center;
+    line-height: 1.45; margin-bottom: 26px; max-width: 340px;
+  }
+  .login-sub a { color: #4da3ff; }
+
+  /* Поле телефона */
+  .phone-box {
+    width: 100%; max-width: 380px;
+    background: #232e3c; border-radius: 16px;
+    overflow: hidden; margin-bottom: 14px;
+  }
+  .country-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; cursor: pointer;
+    border-bottom: 1px solid #1b2530;
+  }
+  .country-row-left { display: flex; align-items: center; gap: 12px; }
+  .country-flag { font-size: 24px; line-height: 1; }
+  .country-name { font-size: 16px; font-weight: 600; }
+  .country-arrow { color: #708499; font-size: 18px; }
+
+  .number-row {
+    display: flex; align-items: center; padding: 14px 16px; gap: 10px;
+  }
+  .number-code { font-size: 16px; font-weight: 700; color: #fff; }
+  .number-input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: #fff; font-size: 16px; letter-spacing: 0.5px;
+  }
+  .number-input::placeholder { color: #5b6b7d; }
+
+  .login-hint {
+    font-size: 12px; color: #7f93a8; margin-top: 8px;
+    text-align: left; width: 100%; max-width: 380px;
+  }
+
+  /* Кнопка со стрелкой */
+  .next-btn {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: #2b4c72; border: none; cursor: pointer;
+    position: fixed; right: 22px; bottom: 22px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 24px;
+    transition: transform 0.12s, background 0.2s;
+  }
+  .next-btn:active { transform: scale(0.92); }
+  .next-btn:disabled { background: #2a3a4a; opacity: 0.5; }
+
+  /* Модалка подтверждения */
+  .confirm-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 10001;
+  }
+  .confirm-overlay.show { display: flex; }
+  .confirm-box {
+    background: #232e3c; border-radius: 20px; padding: 22px 20px;
+    width: 100%; max-width: 380px;
+  }
+  .confirm-title {
+    font-size: 16px; font-weight: 600; margin-bottom: 12px; line-height: 1.4;
+  }
+  .confirm-sub {
+    font-size: 14px; color: #9aaab9; margin-bottom: 20px;
+  }
+  .confirm-actions {
+    display: flex; justify-content: flex-end; gap: 20px;
+  }
+  .confirm-btn {
+    background: none; border: none; font-size: 15px;
+    font-weight: 700; cursor: pointer; padding: 6px;
+  }
+  .confirm-btn.cancel { color: #4da3ff; }
+  .confirm-btn.ok { color: #4da3ff; }
+
+  /* ============ ВВОД КОДА (5 клеток) ============ */
+  #code-screen { display: none; }
+  .code-top-text {
+    font-size: 20px; font-weight: 800; text-align: center;
+    margin-bottom: 6px;
+  }
+  .code-sub-text {
+    font-size: 14px; color: #7f93a8; text-align: center;
+    margin-bottom: 26px; line-height: 1.4;
+  }
+  .code-sub-text a { color: #4da3ff; }
+  .code-cells {
+    display: flex; gap: 10px; justify-content: center; margin-bottom: 20px;
+  }
+  .code-cell {
+    width: 54px; height: 64px; border-radius: 14px;
+    background: #232e3c; border: 2px solid #2b3a4a;
+    color: #fff; font-size: 26px; font-weight: 700;
+    text-align: center; outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .code-cell:focus {
+    border-color: #4da3ff;
+    box-shadow: 0 0 0 3px rgba(77,163,255,0.25);
+  }
+  .code-info {
+    font-size: 13px; color: #7f93a8; text-align: center;
+  }
+
+  /* ============ 2FA ПАРОЛЬ ============ */
+  #password-screen { display: none; }
+  .pass-input {
+    width: 100%; max-width: 380px;
+    background: #232e3c; border: 1px solid #2b3a4a;
+    border-radius: 14px; padding: 15px 16px;
+    color: #fff; font-size: 16px; outline: none;
+    margin-bottom: 16px;
+  }
+  .pass-input:focus { border-color: #4da3ff; }
+
+  .login-error {
+    color: #ff6b6b; text-align: center; font-size: 13px;
+    margin-top: 10px; min-height: 18px;
+  }
+
+  /* ============ ВЫБОР СТРАНЫ ============ */
+  .country-sheet {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+    display: none; align-items: flex-end; z-index: 10002;
+  }
+  .country-sheet.show { display: flex; }
+  .country-sheet-inner {
+    background: #1c2531; width: 100%; max-height: 80vh;
+    border-radius: 22px 22px 0 0; padding: 16px 0 24px;
+    display: flex; flex-direction: column;
+  }
+  .sheet-handle {
+    width: 40px; height: 4px; border-radius: 2px;
+    background: #3a4b5c; margin: 0 auto 14px;
+  }
+  .sheet-title {
+    font-size: 18px; font-weight: 800; padding: 0 18px 12px;
+  }
+  .sheet-search {
+    margin: 0 16px 12px; background: #232e3c; border-radius: 12px;
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+  }
+  .sheet-search input {
+    background: transparent; border: none; color: #fff;
+    font-size: 14px; width: 100%; outline: none;
+  }
+  .sheet-search input::placeholder { color: #708499; }
+  .country-list {
+    overflow-y: auto; padding: 0 8px;
+  }
+  .country-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 12px; border-radius: 12px; cursor: pointer;
+  }
+  .country-item:hover { background: #232e3c; }
+  .country-item-left { display: flex; align-items: center; gap: 12px; }
+  .country-item-flag { font-size: 22px; }
+  .country-item-name { font-size: 15px; }
+  .country-item-code { font-size: 14px; color: #708499; display: flex; align-items: center; gap: 6px; }
+  .country-item-code .check { color: #4da3ff; }
+
+  /* ============ ОСНОВНАЯ ПАНЕЛЬ ============ */
+  #main-view { display: none; padding: 14px; padding-bottom: 60px; }
+  body.logged #main-view { display: block; }
+  body.logged #login-overlay { display: none; }
   .card { background-color: #232e3c; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
   .profile-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .user-info { display: flex; align-items: center; gap: 12px; }
@@ -15,9 +222,6 @@
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .username { font-size: 16px; font-weight: 700; }
   .bot-tag { font-size: 12px; color: #708499; margin-top: 2px; }
-  .lang-switch { background: #17212b; border-radius: 20px; padding: 3px; display: flex; }
-  .lang-btn { padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; color: #708499; cursor: pointer; }
-  .lang-btn.active { background: #2b5278; color: #fff; }
   .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .stat-box { background-color: #17212b; border-radius: 12px; padding: 10px 12px; position: relative; cursor: pointer; }
   .stat-label { font-size: 10px; color: #708499; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
@@ -86,34 +290,16 @@
   .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
   .modal-sub { font-size: 12px; color: #708499; margin-bottom: 14px; }
   .modal-close { width: 100%; background: #2b5278; border: none; border-radius: 12px; padding: 12px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
-
-  #snow-canvas { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
-  #login-overlay { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(180deg, #0f1b2a 0%, #17212b 60%, #1c2a3a 100%); display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px; overflow: hidden; }
-  #login-overlay.show { display: flex; }
-  .login-card { position: relative; z-index: 2; width: 100%; max-width: 360px; background: rgba(35, 46, 60, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 28px 20px 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); animation: cardIn 0.5s ease; }
-  @keyframes cardIn { from { opacity: 0; transform: translateY(20px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  .duck-wrap { position: relative; width: 96px; height: 96px; margin: 0 auto 12px; }
-  .duck { font-size: 64px; line-height: 96px; text-align: center; animation: duckBob 1.6s ease-in-out infinite; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.45)); }
-  @keyframes duckBob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(4deg); } }
-  .duck-shadow { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 50px; height: 10px; border-radius: 50%; background: rgba(0,0,0,0.45); filter: blur(4px); animation: shadowPulse 1.6s ease-in-out infinite; }
-  @keyframes shadowPulse { 0%,100% { transform: translateX(-50%) scaleX(1); opacity: .45; } 50% { transform: translateX(-50%) scaleX(.7); opacity: .25; } }
-  .login-title { text-align: center; font-size: 22px; font-weight: 800; margin-bottom: 4px; }
-  .login-sub { text-align: center; font-size: 13px; color: #7f93a8; margin-bottom: 20px; min-height: 18px; }
-  .login-input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid #2b3a4a; background: #17212b; color: #fff; font-size: 16px; margin-bottom: 12px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
-  .login-input:focus { border-color: #4da3ff; box-shadow: 0 0 0 3px rgba(77,163,255,0.25); }
+  .logout-btn { background: transparent; border: 1px solid #b83a3a; color: #ff6b6b; font-size: 14px; font-weight: 600; padding: 13px; border-radius: 14px; width: 100%; cursor: pointer; margin-bottom: 10px; }
+  .logout-btn:active { transform: scale(0.97); }
   .login-btn { width: 100%; padding: 15px; border: none; border-radius: 14px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 10px; position: relative; overflow: hidden; transition: transform 0.12s ease, box-shadow 0.2s; }
   .login-btn:active { transform: scale(0.97); }
   .login-btn.shine { background: linear-gradient(120deg, #2b5278, #4da3ff, #6ec8ff, #2b5278); background-size: 300% 100%; animation: shine 3.5s linear infinite; box-shadow: 0 8px 20px rgba(77,163,255,0.35); }
   @keyframes shine { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
-  .login-btn.ghost { background: transparent; border: 1px solid #2b3a4a; color: #7f93a8; font-size: 13px; font-weight: 600; padding: 12px; }
-  .login-btn.ghost:disabled { opacity: 0.55; cursor: not-allowed; }
-  .login-error { color: #ff6b6b; text-align: center; margin-top: 8px; font-size: 13px; min-height: 18px; }
-  .logout-btn { background: transparent; border: 1px solid #b83a3a; color: #ff6b6b; font-size: 14px; font-weight: 600; padding: 13px; border-radius: 14px; width: 100%; cursor: pointer; margin-bottom: 10px; }
-  .logout-btn:active { transform: scale(0.97); }
-
   #music-btn { position: fixed; bottom: 14px; right: 14px; z-index: 10000; width: 46px; height: 46px; border-radius: 50%; background: #2b5278; border: none; color: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.4); transition: transform 0.12s ease, background 0.2s; }
   #music-btn:active { transform: scale(0.92); }
   #music-btn.playing { background: #1d8a4a; }
+  #snow-canvas { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -122,7 +308,97 @@
   <source src="soffa.mp3" type="audio/mpeg">
 </audio>
 <button id="music-btn" onclick="toggleMusic()">🔇</button>
+<canvas id="snow-canvas"></canvas>
 
+<!-- ================= ЭКРАН ВХОДА (как SaveMod) ================= -->
+<div id="login-overlay">
+  <div class="login-top">
+    <div class="lang-switch">
+      <div class="lang-btn active" id="lang-ru" onclick="setLang('ru', this)">RU</div>
+      <div class="lang-btn" id="lang-en" onclick="setLang('en', this)">EN</div>
+    </div>
+  </div>
+
+  <!-- ШАГ 1: номер -->
+  <div id="phone-screen" class="login-center">
+    <div class="bot-avatar" id="bot-avatar">
+      <img src="https://oholopica-tech.github.io/grom_bot/avatar.png" onerror="this.style.display='none'; this.parentElement.innerText='G';">
+    </div>
+    <div class="login-title">Вход в GromMods</div>
+    <div class="login-sub" id="login-sub-text">Подтвердите код вашей страны и введите номер телефона.</div>
+
+    <div class="phone-box">
+      <div class="country-row" onclick="openCountries()">
+        <div class="country-row-left">
+          <span class="country-flag" id="country-flag">🇧🇾</span>
+          <span class="country-name" id="country-name">Беларусь</span>
+        </div>
+        <span class="country-arrow">›</span>
+      </div>
+      <div class="number-row">
+        <span class="number-code" id="country-code">+375</span>
+        <input id="phone-number" class="number-input" type="tel" placeholder="000 000 00 00" maxlength="15">
+      </div>
+    </div>
+    <div class="login-hint">Мы отправим код подтверждения в ваш Telegram.</div>
+    <div class="login-error" id="login-error-1"></div>
+  </div>
+
+  <!-- ШАГ 2: код -->
+  <div id="code-screen" class="login-center">
+    <div class="code-top-text" id="code-phone-display">+375 259 893 900</div>
+    <div class="code-sub-text">
+      Мы отправили код в приложение <a href="#">Telegram</a>.<br>
+      Введите его ниже.
+    </div>
+    <div class="code-cells">
+      <input class="code-cell" type="tel" maxlength="1" inputmode="numeric" data-idx="0">
+      <input class="code-cell" type="tel" maxlength="1" inputmode="numeric" data-idx="1">
+      <input class="code-cell" type="tel" maxlength="1" inputmode="numeric" data-idx="2">
+      <input class="code-cell" type="tel" maxlength="1" inputmode="numeric" data-idx="3">
+      <input class="code-cell" type="tel" maxlength="1" inputmode="numeric" data-idx="4">
+    </div>
+    <div class="code-info">Код придёт в чат Telegram от сервиса.</div>
+    <div class="login-error" id="login-error-2"></div>
+  </div>
+
+  <!-- ШАГ 3: 2FA -->
+  <div id="password-screen" class="login-center">
+    <div class="code-top-text">Введите облачный пароль</div>
+    <div class="code-sub-text">Это двухэтапная аутентификация (2FA).</div>
+    <input id="pass-input" class="pass-input" type="password" placeholder="Пароль">
+    <div class="login-error" id="login-error-3"></div>
+  </div>
+
+  <button class="next-btn" id="next-btn" onclick="handleNext()">→</button>
+</div>
+
+<!-- Модалка подтверждения -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirm-title">Отправить код подтверждения на номер +375 259 893 900?</div>
+    <div class="confirm-sub">Убедитесь, что номер указан верно.</div>
+    <div class="confirm-actions">
+      <button class="confirm-btn cancel" onclick="closeConfirm()">Отмена</button>
+      <button class="confirm-btn ok" onclick="confirmSend()">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Выбор страны -->
+<div class="country-sheet" id="country-sheet">
+  <div class="country-sheet-inner">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Выберите страну</div>
+    <div class="sheet-search">
+      <span>🔍</span>
+      <input id="country-search" type="text" placeholder="Поиск страны или кода" oninput="filterCountries(this.value)">
+    </div>
+    <div class="country-list" id="country-list"></div>
+  </div>
+</div>
+
+<!-- ================= ОСНОВНАЯ ПАНЕЛЬ ================= -->
 <div id="main-view">
   <div class="card">
     <div class="profile-header">
@@ -132,11 +408,6 @@
           <div class="username" id="user-name">@Kirill_667766</div>
           <div class="bot-tag">🤖 @GromModsBot</div>
         </div>
-      </div>
-      <div class="lang-switch">
-        <div class="lang-btn active" id="lang-ru" onclick="setLang('ru', this)">RU</div>
-        <div class="lang-btn" id="lang-en" onclick="setLang('en', this)">EN</div>
-        <div class="lang-btn" id="lang-zh" onclick="setLang('zh', this)">中文</div>
       </div>
     </div>
     <div class="stats-grid">
@@ -551,40 +822,12 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
-<canvas id="snow-canvas"></canvas>
-
-<div id="login-overlay">
-  <div class="login-card">
-    <div class="duck-wrap"><div class="duck">🦆</div><div class="duck-shadow"></div></div>
-    <h2 class="login-title" data-i18n="loginTitle">Вход в GromMods</h2>
-    <p class="login-sub" id="login-sub" data-i18n="loginSub">Введите номер телефона, чтобы получить код</p>
-
-    <div id="step-phone">
-      <input id="phone-input" class="login-input" type="tel" placeholder="+375XXXXXXXXX" autocomplete="tel">
-      <button class="login-btn shine" onclick="sendLogin()" data-i18n="getCode">Получить код</button>
-    </div>
-
-    <div id="step-code" style="display:none;">
-      <input id="code-input" class="login-input" type="text" inputmode="numeric" maxlength="6" placeholder="Введите 5-значный код">
-      <button class="login-btn shine" onclick="sendCode()" data-i18n="enter">Войти</button>
-      <button class="login-btn ghost" id="resend-btn" onclick="resendCode()" disabled>Отправить код повторно через 60с</button>
-    </div>
-
-    <div id="step-password" style="display:none;">
-      <input id="pass-input" class="login-input" type="password" placeholder="Облачный пароль (2FA)">
-      <button class="login-btn shine" onclick="sendPassword()" data-i18n="confirm">Подтвердить</button>
-    </div>
-
-    <div id="login-error" class="login-error"></div>
-  </div>
-</div>
-
 <script>
   const API_URL = "https://o0mp8tcw83.apps.bot-hosting.cloud";
   const tg = window.Telegram.WebApp;
   tg.expand();
-  tg.setHeaderColor('#17212b');
-  tg.setBackgroundColor('#17212b');
+  tg.setHeaderColor('#1c2531');
+  tg.setBackgroundColor('#1c2531');
 
   const I18N = {
     ru: { subscription: 'ПОДПИСКА', prefix: 'ПРЕФИКС', modules: 'МОДУЛИ', modulesCount: '4 • 32 команды', id: 'ID', modulesTitle: 'МОДУЛИ',
@@ -595,19 +838,17 @@ m — минуты, h — часы, d — дни, w — недели
       buyPremium: '💎 Купить Premium', logout: '🚪 Завершить сессию (выйти)', back: '‹ Назад', settingsTitle: '⌄ НАСТРОЙКИ',
       warnLimit: 'Сколько предупреждений до наказания', punishAtLimit: 'Наказание при достижении лимита',
       searchPlaceholder: 'Поиск команд и настроек', freeMode: 'бесплатный режим', premium: '💎 PREMIUM',
-      loginTitle: 'Вход в GromMods', loginSub: 'Введите номер телефона, чтобы получить код', getCode: 'Получить код', enter: 'Войти', confirm: 'Подтвердить' },
+      loginTitle: 'Вход в GromMods', loginSub: 'Подтвердите код вашей страны и введите номер телефона.',
+      loginHint: 'Мы отправим код подтверждения в ваш Telegram.',
+      enter: 'Войти', confirm: 'Подтвердить' },
     en: { subscription: 'SUBSCRIPTION', prefix: 'PREFIX', modules: 'MODULES', modulesCount: '4 • 32 commands', id: 'ID', modulesTitle: 'MODULES',
       adminDesc: 'Chat administration: rights, bans, mutes, pins, warnings, global bans',
       doxDesc: 'Collects user info into owner DM', afkDesc: 'Auto-reply while away', antiauthDesc: 'Removes spam login requests',
       buyPremium: '💎 Buy Premium', logout: '🚪 End session (logout)', back: '‹ Back', settingsTitle: '⌄ SETTINGS',
       warnLimit: 'Warnings before punishment', punishAtLimit: 'Punishment at limit', searchPlaceholder: 'Search commands and settings',
-      freeMode: 'free mode', premium: '💎 PREMIUM', loginTitle: 'Login to GromMods', loginSub: 'Enter your phone number', getCode: 'Get code', enter: 'Enter', confirm: 'Confirm' },
-    zh: { subscription: '订阅', prefix: '前缀', modules: '模块', modulesCount: '4 • 32 命令', id: 'ID', modulesTitle: '模块',
-      adminDesc: '聊天管理：权限、封禁、禁言、置顶、警告、全局封禁', doxDesc: '收集用户信息发送到所有者私信',
-      afkDesc: '离开时自动回复', antiauthDesc: '删除垃圾登录请求', buyPremium: '💎 购买 Premium', logout: '🚪 结束会话 (退出)',
-      back: '‹ 返回', settingsTitle: '⌄ 设置', warnLimit: '惩罚前警告次数', punishAtLimit: '达到限制时的惩罚',
-      searchPlaceholder: '搜索命令和设置', freeMode: '免费模式', premium: '💎 PREMIUM', loginTitle: '登录 GromMods',
-      loginSub: '输入电话号码', getCode: '获取验证码', enter: '登录', confirm: '确认' }
+      freeMode: 'free mode', premium: '💎 PREMIUM', loginTitle: 'Login to GromMods',
+      loginSub: 'Confirm your country code and enter phone number.', loginHint: 'We will send a confirmation code to your Telegram.',
+      enter: 'Enter', confirm: 'Confirm' }
   };
 
   let currentLang = localStorage.getItem('grom_lang') || 'ru';
@@ -630,15 +871,286 @@ m — минуты, h — часы, d — дни, w — недели
     updateSubDisplay();
   }
 
-  if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-    const u = tg.initDataUnsafe.user;
-    document.getElementById('user-name').innerText = u.username ? '@' + u.username : u.first_name;
-    document.getElementById('user-id').innerText = u.id;
-    if (u.photo_url) document.getElementById('user-avatar').innerHTML = `<img src="${u.photo_url}">`;
-    else document.getElementById('user-avatar').innerText = u.first_name[0].toUpperCase();
+  // ============ СПИСОК СТРАН ============
+  const COUNTRIES = [
+    { flag: '🇧🇾', name: 'Беларусь', code: '+375', mask: '000 000 00 00' },
+    { flag: '🇷🇺', name: 'Россия', code: '+7', mask: '000 000 00 00' },
+    { flag: '🇺🇦', name: 'Украина', code: '+380', mask: '000 000 00 00' },
+    { flag: '🇲🇩', name: 'Молдова', code: '+373', mask: '000 00 000' },
+    { flag: '🇰🇿', name: 'Казахстан', code: '+7', mask: '000 000 00 00' },
+    { flag: '🇺🇿', name: 'Узбекистан', code: '+998', mask: '00 000 00 00' },
+    { flag: '🇦🇺', name: 'Австралия', code: '+61', mask: '000 000 000' },
+    { flag: '🇦🇹', name: 'Австрия', code: '+43', mask: '000 000 0000' },
+    { flag: '🇦🇿', name: 'Азербайджан', code: '+994', mask: '00 000 00 00' },
+    { flag: '🇦🇲', name: 'Армения', code: '+374', mask: '00 000 000' },
+    { flag: '🇬🇪', name: 'Грузия', code: '+995', mask: '000 000 000' },
+    { flag: '🇵🇱', name: 'Польша', code: '+48', mask: '000 000 000' },
+    { flag: '🇩🇪', name: 'Германия', code: '+49', mask: '000 000 0000' },
+    { flag: '🇫🇷', name: 'Франция', code: '+33', mask: '0 00 00 00 00' },
+    { flag: '🇬🇧', name: 'Великобритания', code: '+44', mask: '0000 000000' },
+    { flag: '🇺🇸', name: 'США', code: '+1', mask: '000 000 0000' },
+    { flag: '🇹🇷', name: 'Турция', code: '+90', mask: '000 000 00 00' },
+    { flag: '🇮🇳', name: 'Индия', code: '+91', mask: '00000 00000' },
+    { flag: '🇨🇳', name: 'Китай', code: '+86', mask: '000 0000 0000' },
+    { flag: '🇯🇵', name: 'Япония', code: '+81', mask: '00 0000 0000' },
+    { flag: '🇰🇷', name: 'Корея', code: '+82', mask: '00 0000 0000' },
+    { flag: '🇮🇹', name: 'Италия', code: '+39', mask: '000 000 0000' },
+    { flag: '🇪🇸', name: 'Испания', code: '+34', mask: '000 00 00 00' },
+    { flag: '🇱🇹', name: 'Литва', code: '+370', mask: '000 00 000' },
+    { flag: '🇱🇻', name: 'Латвия', code: '+371', mask: '00 000 000' },
+    { flag: '🇪🇪', name: 'Эстония', code: '+372', mask: '000 0000' },
+    { flag: '🇫🇮', name: 'Финляндия', code: '+358', mask: '00 000 0000' },
+    { flag: '🇸🇪', name: 'Швеция', code: '+46', mask: '00 000 0000' },
+    { flag: '🇳🇴', name: 'Норвегия', code: '+47', mask: '000 00 000' },
+    { flag: '🇩🇰', name: 'Дания', code: '+45', mask: '00 00 00 00' },
+    { flag: '🇳🇱', name: 'Нидерланды', code: '+31', mask: '00 000 0000' },
+    { flag: '🇧🇪', name: 'Бельгия', code: '+32', mask: '000 00 00 00' },
+    { flag: '🇨🇭', name: 'Швейцария', code: '+41', mask: '00 000 00 00' },
+    { flag: '🇨🇿', name: 'Чехия', code: '+420', mask: '000 000 000' },
+    { flag: '🇸🇰', name: 'Словакия', code: '+421', mask: '000 000 000' },
+    { flag: '🇭🇺', name: 'Венгрия', code: '+36', mask: '00 000 0000' },
+    { flag: '🇷🇴', name: 'Румыния', code: '+40', mask: '000 000 000' },
+    { flag: '🇧🇬', name: 'Болгария', code: '+359', mask: '00 000 0000' },
+    { flag: '🇬🇷', name: 'Греция', code: '+30', mask: '000 000 0000' },
+    { flag: '🇵🇹', name: 'Португалия', code: '+351', mask: '000 000 000' },
+    { flag: '🇮🇱', name: 'Израиль', code: '+972', mask: '00 000 0000' },
+    { flag: '🇦🇪', name: 'ОАЭ', code: '+971', mask: '00 000 0000' },
+    { flag: '🇸🇦', name: 'Саудовская Аравия', code: '+966', mask: '00 000 0000' },
+    { flag: '🇮🇷', name: 'Иран', code: '+98', mask: '000 000 0000' },
+    { flag: '🇵🇰', name: 'Пакистан', code: '+92', mask: '000 0000000' },
+    { flag: '🇧🇩', name: 'Бангладеш', code: '+880', mask: '0000 000000' },
+    { flag: '🇻🇳', name: 'Вьетнам', code: '+84', mask: '000 000 000' },
+    { flag: '🇹🇭', name: 'Таиланд', code: '+66', mask: '00 000 0000' },
+    { flag: '🇮🇩', name: 'Индонезия', code: '+62', mask: '000 0000 000' },
+    { flag: '🇲🇾', name: 'Малайзия', code: '+60', mask: '00 000 0000' },
+    { flag: '🇸🇬', name: 'Сингапур', code: '+65', mask: '0000 0000' },
+    { flag: '🇵🇭', name: 'Филиппины', code: '+63', mask: '000 000 0000' },
+    { flag: '🇧🇷', name: 'Бразилия', code: '+55', mask: '00 00000 0000' },
+    { flag: '🇦🇷', name: 'Аргентина', code: '+54', mask: '00 0000 0000' },
+    { flag: '🇲🇽', name: 'Мексика', code: '+52', mask: '000 000 0000' },
+    { flag: '🇨🇦', name: 'Канада', code: '+1', mask: '000 000 0000' },
+    { flag: '🇿🇦', name: 'ЮАР', code: '+27', mask: '00 000 0000' },
+    { flag: '🇪🇬', name: 'Египет', code: '+20', mask: '00 000 0000' },
+    { flag: '🇳🇬', name: 'Нигерия', code: '+234', mask: '000 000 0000' },
+    { flag: '🇰🇪', name: 'Кения', code: '+254', mask: '000 000000' }
+  ];
+
+  let selectedCountry = COUNTRIES[0]; // Беларусь по умолчанию
+
+  function openCountries() {
+    renderCountries(COUNTRIES);
+    document.getElementById('country-sheet').classList.add('show');
+    document.getElementById('country-search').value = '';
   }
 
-  // МУЗЫКА (55%)
+  function closeCountries() {
+    document.getElementById('country-sheet').classList.remove('show');
+  }
+
+  function renderCountries(list) {
+    const container = document.getElementById('country-list');
+    container.innerHTML = list.map((c, i) => {
+      const isSel = c.code === selectedCountry.code && c.name === selectedCountry.name;
+      return `
+        <div class="country-item" onclick="selectCountry(${COUNTRIES.indexOf(c)})">
+          <div class="country-item-left">
+            <span class="country-item-flag">${c.flag}</span>
+            <span class="country-item-name">${c.name}</span>
+          </div>
+          <div class="country-item-code">
+            ${c.code}
+            ${isSel ? '<span class="check">✓</span>' : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function filterCountries(q) {
+    q = q.toLowerCase().trim();
+    if (!q) { renderCountries(COUNTRIES); return; }
+    const filtered = COUNTRIES.filter(c =>
+      c.name.toLowerCase().includes(q) || c.code.includes(q) || c.flag.includes(q)
+    );
+    renderCountries(filtered);
+  }
+
+  function selectCountry(idx) {
+    selectedCountry = COUNTRIES[idx];
+    document.getElementById('country-flag').innerText = selectedCountry.flag;
+    document.getElementById('country-name').innerText = selectedCountry.name;
+    document.getElementById('country-code').innerText = selectedCountry.code;
+    document.getElementById('phone-number').placeholder = selectedCountry.mask;
+    closeCountries();
+  }
+
+  document.getElementById('country-sheet').addEventListener('click', (e) => {
+    if (e.target.id === 'country-sheet') closeCountries();
+  });
+
+  // ============ ЛОГИКА ВХОДА ============
+  let currentStep = 'phone'; // phone | code | password
+  let currentPhone = '';
+  let currentPhoneDisplay = '';
+  let resendTimer = null;
+
+  function showStep(step) {
+    currentStep = step;
+    document.getElementById('phone-screen').style.display = step === 'phone' ? 'flex' : 'none';
+    document.getElementById('code-screen').style.display = step === 'code' ? 'flex' : 'none';
+    document.getElementById('password-screen').style.display = step === 'password' ? 'flex' : 'none';
+    document.getElementById('next-btn').style.display = step === 'password' ? 'none' : 'flex';
+  }
+
+  function handleNext() {
+    if (currentStep === 'phone') {
+      const num = document.getElementById('phone-number').value.replace(/\D/g, '');
+      if (!num || num.length < 6) {
+        document.getElementById('login-error-1').innerText = 'Введите корректный номер';
+        return;
+      }
+      currentPhone = selectedCountry.code + num;
+      currentPhoneDisplay = currentPhone;
+      document.getElementById('confirm-title').innerText =
+        `Отправить код подтверждения на номер ${currentPhoneDisplay}?`;
+      document.getElementById('confirm-overlay').classList.add('show');
+    } else if (currentStep === 'code') {
+      submitCode();
+    }
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirm-overlay').classList.remove('show');
+  }
+
+  async function confirmSend() {
+    closeConfirm();
+    document.getElementById('login-error-1').innerText = '';
+    try {
+      const r = await fetch(API_URL + "/api/login/start", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({phone: currentPhone})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('code-phone-display').innerText = currentPhoneDisplay;
+        showStep('code');
+        clearCodeCells();
+        setTimeout(() => document.querySelector('.code-cell[data-idx="0"]').focus(), 100);
+      } else {
+        document.getElementById('login-error-1').innerText = d.error || 'Ошибка';
+      }
+    } catch (e) {
+      document.getElementById('login-error-1').innerText = 'Нет связи с сервером';
+    }
+  }
+
+  // Код из 5 клеток
+  function clearCodeCells() {
+    document.querySelectorAll('.code-cell').forEach(c => c.value = '');
+  }
+
+  function getCodeValue() {
+    let v = '';
+    document.querySelectorAll('.code-cell').forEach(c => v += c.value);
+    return v;
+  }
+
+  document.querySelectorAll('.code-cell').forEach((cell, idx, arr) => {
+    cell.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '');
+      if (e.target.value && idx < arr.length - 1) arr[idx + 1].focus();
+      if (getCodeValue().length === 5) submitCode();
+    });
+    cell.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !e.target.value && idx > 0) arr[idx - 1].focus();
+    });
+    cell.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 5);
+      digits.split('').forEach((d, i) => { if (arr[i]) arr[i].value = d; });
+      if (digits.length === 5) submitCode();
+    });
+  });
+
+  async function submitCode() {
+    const code = getCodeValue();
+    if (code.length < 5) {
+      document.getElementById('login-error-2').innerText = 'Введите 5-значный код';
+      return;
+    }
+    document.getElementById('login-error-2').innerText = '';
+    try {
+      const r = await fetch(API_URL + "/api/login/code", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({code, phone: currentPhone})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        // Успешный вход
+        document.getElementById('login-overlay').style.display = 'none';
+        document.body.classList.add('logged');
+        loadProfile();
+        loadStates();
+      } else if (d.need_password) {
+        showStep('password');
+        setTimeout(() => document.getElementById('pass-input').focus(), 100);
+      } else {
+        document.getElementById('login-error-2').innerText = d.error || 'Неверный код';
+        clearCodeCells();
+        document.querySelector('.code-cell[data-idx="0"]').focus();
+      }
+    } catch (e) {
+      document.getElementById('login-error-2').innerText = 'Нет связи с сервером';
+    }
+  }
+
+  document.getElementById('pass-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submitPassword();
+  });
+
+  async function submitPassword() {
+    const password = document.getElementById('pass-input').value;
+    if (!password) {
+      document.getElementById('login-error-3').innerText = 'Введите пароль';
+      return;
+    }
+    document.getElementById('login-error-3').innerText = '';
+    try {
+      const r = await fetch(API_URL + "/api/login/password", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({password, phone: currentPhone})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('login-overlay').style.display = 'none';
+        document.body.classList.add('logged');
+        loadProfile();
+        loadStates();
+      } else {
+        document.getElementById('login-error-3').innerText = d.error || 'Неверный пароль';
+      }
+    } catch (e) {
+      document.getElementById('login-error-3').innerText = 'Нет связи с сервером';
+    }
+  }
+
+  // ============ АВТОРИЗАЦИЯ ПРИ ЗАГРУЗКЕ ============
+  async function checkAuth() {
+    try {
+      const r = await fetch(API_URL + "/");
+      const d = await r.json();
+      if (d.authorized) {
+        document.getElementById('login-overlay').style.display = 'none';
+        document.body.classList.add('logged');
+        loadProfile();
+        loadStates();
+      } else {
+        showStep('phone');
+      }
+    } catch (e) { showStep('phone'); }
+  }
+
+  // ============ ОСТАЛЬНАЯ ЛОГИКА (панель) ============
   let musicOn = false;
   const audio = document.getElementById('bg-music');
   const musicBtn = document.getElementById('music-btn');
@@ -652,13 +1164,19 @@ m — минуты, h — часы, d — дни, w — недели
       audio.play().then(() => {
         musicOn = true; musicBtn.innerText = '🔊';
         musicBtn.classList.add('playing');
-      }).catch(e => tg.showAlert('Не удалось запустить музыку. Проверьте soffa.mp3'));
+      }).catch(e => tg.showAlert('Не удалось запустить музыку'));
     }
   }
 
-  // СОСТОЯНИЯ
-  let states = {};
+  if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    const u = tg.initDataUnsafe.user;
+    document.getElementById('user-name').innerText = u.username ? '@' + u.username : u.first_name;
+    document.getElementById('user-id').innerText = u.id;
+    if (u.photo_url) document.getElementById('user-avatar').innerHTML = `<img src="${u.photo_url}">`;
+    else document.getElementById('user-avatar').innerText = u.first_name[0].toUpperCase();
+  }
 
+  let states = {};
   async function loadStates() {
     try {
       const r = await fetch(API_URL + "/api/states");
@@ -669,7 +1187,6 @@ m — минуты, h — часы, d — дни, w — недели
   }
 
   function applyStates() {
-    // модули на главной
     document.querySelectorAll('.module-card .switch[data-state]').forEach(sw => {
       const key = sw.getAttribute('data-state');
       const on = states[key] !== false;
@@ -677,39 +1194,25 @@ m — минуты, h — часы, d — дни, w — недели
       const card = sw.closest('.module-card');
       if (card) card.classList.toggle('disabled-card', !on);
     });
-    // шапка admin
-    const adminHeader = document.querySelector('[data-id="admin-header"] .switch');
-    if (adminHeader) {
-      const on = states['admin'] !== false;
-      adminHeader.classList.toggle('on', on);
-      const h = adminHeader.closest('.module-header');
-      if (h) h.classList.toggle('disabled-card', !on);
-    }
-    // шапка dox
-    const doxHeader = document.querySelector('[data-id="dox-header"] .switch');
-    if (doxHeader) {
-      const on = states['dox'] !== false;
-      doxHeader.classList.toggle('on', on);
-      const h = doxHeader.closest('.module-header');
-      if (h) h.classList.toggle('disabled-card', !on);
-    }
-    // команды внутри admin
-    document.querySelectorAll('#module-view .cmd-card').forEach(card => {
-      const sw = card.querySelector('.switch[data-state]');
-      if (!sw) return;
-      const key = sw.getAttribute('data-state');
-      const on = states[key] !== false;
-      sw.classList.toggle('on', on);
-      card.classList.toggle('disabled-card', !on);
+    ['admin-header', 'dox-header'].forEach(id => {
+      const sw = document.querySelector(`[data-id="${id}"] .switch`);
+      if (sw) {
+        const key = id.replace('-header', '');
+        const on = states[key] !== false;
+        sw.classList.toggle('on', on);
+        const h = sw.closest('.module-header');
+        if (h) h.classList.toggle('disabled-card', !on);
+      }
     });
-    // команды внутри dox
-    document.querySelectorAll('#dox-view .cmd-card').forEach(card => {
-      const sw = card.querySelector('.switch[data-state]');
-      if (!sw) return;
-      const key = sw.getAttribute('data-state');
-      const on = states[key] !== false;
-      sw.classList.toggle('on', on);
-      card.classList.toggle('disabled-card', !on);
+    ['#module-view', '#dox-view'].forEach(sel => {
+      document.querySelectorAll(`${sel} .cmd-card`).forEach(card => {
+        const sw = card.querySelector('.switch[data-state]');
+        if (!sw) return;
+        const key = sw.getAttribute('data-state');
+        const on = states[key] !== false;
+        sw.classList.toggle('on', on);
+        card.classList.toggle('disabled-card', !on);
+      });
     });
   }
 
@@ -726,20 +1229,16 @@ m — минуты, h — часы, d — дни, w — недели
   function toggleModule(sw, id) {
     sw.classList.toggle('on');
     const on = sw.classList.contains('on');
-
     if (id === 'admin' || id === 'admin-header') {
       setStateRemote('admin', on);
-      // все команды admin также выключаем/включаем
       document.querySelectorAll('#module-view .cmd-card .switch[data-state]').forEach(s => {
-        const key = s.getAttribute('data-state');
-        setStateRemote(key, on);
+        setStateRemote(s.getAttribute('data-state'), on);
       });
       applyStates();
     } else if (id === 'dox' || id === 'dox-header') {
       setStateRemote('dox', on);
       document.querySelectorAll('#dox-view .cmd-card .switch[data-state]').forEach(s => {
-        const key = s.getAttribute('data-state');
-        setStateRemote(key, on);
+        setStateRemote(s.getAttribute('data-state'), on);
       });
       applyStates();
     } else {
@@ -791,115 +1290,6 @@ m — минуты, h — часы, d — дни, w — недели
     draw();
   })();
 
-  // ВХОД
-  let resendTimer = null;
-  let currentPhone = "";
-
-  async function checkAuth() {
-    try {
-      const r = await fetch(API_URL + "/");
-      const d = await r.json();
-      if (!d.authorized) document.getElementById('login-overlay').classList.add('show');
-      else loadProfile();
-    } catch (e) { console.log("API недоступно"); }
-  }
-  checkAuth();
-
-  async function sendLogin() {
-    const phone = document.getElementById('phone-input').value.trim();
-    if (!phone) { document.getElementById('login-error').innerText = 'Введите номер телефона'; return; }
-    currentPhone = phone;
-    document.getElementById('login-error').innerText = 'Отправляем код...';
-    const r = await fetch(API_URL + "/api/login/start", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({phone})
-    });
-    const d = await r.json();
-    if (d.ok) {
-      document.getElementById('login-error').innerText = '';
-      document.getElementById('step-phone').style.display = 'none';
-      document.getElementById('step-code').style.display = 'block';
-      document.getElementById('login-sub').innerText = 'Код отправлен в Telegram. Проверьте чат 777000';
-      startResendTimer(60);
-    } else {
-      document.getElementById('login-error').innerText = d.error || 'Ошибка';
-    }
-  }
-
-  async function resendCode() {
-    if (!currentPhone) return;
-    const r = await fetch(API_URL + "/api/login/start", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({phone: currentPhone})
-    });
-    const d = await r.json();
-    if (d.ok) {
-      document.getElementById('login-error').innerText = '';
-      document.getElementById('login-sub').innerText = 'Новый код отправлен в Telegram';
-      startResendTimer(60);
-    } else {
-      document.getElementById('login-error').innerText = d.error || 'Ошибка';
-    }
-  }
-
-  function startResendTimer(seconds) {
-    const btn = document.getElementById('resend-btn');
-    btn.disabled = true;
-    let left = seconds;
-    btn.innerText = `Отправить код повторно через ${left}с`;
-    clearInterval(resendTimer);
-    resendTimer = setInterval(() => {
-      left--;
-      if (left <= 0) {
-        clearInterval(resendTimer);
-        btn.disabled = false;
-        btn.innerText = 'Отправить код повторно';
-      } else {
-        btn.innerText = `Отправить код повторно через ${left}с`;
-      }
-    }, 1000);
-  }
-
-  async function sendCode() {
-    const code = document.getElementById('code-input').value.trim();
-    if (!code) { document.getElementById('login-error').innerText = 'Введите код'; return; }
-    const r = await fetch(API_URL + "/api/login/code", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({code, phone: currentPhone})
-    });
-    const d = await r.json();
-    if (d.ok) {
-      document.getElementById('login-overlay').classList.remove('show');
-      loadProfile();
-      loadStates();
-    } else if (d.need_password) {
-      document.getElementById('step-code').style.display = 'none';
-      document.getElementById('step-password').style.display = 'block';
-      document.getElementById('login-sub').innerText = 'Введите облачный пароль (2FA)';
-      document.getElementById('login-error').innerText = '';
-    } else {
-      document.getElementById('login-error').innerText = d.error || 'Неверный код';
-    }
-  }
-
-  async function sendPassword() {
-    const password = document.getElementById('pass-input').value;
-    if (!password) { document.getElementById('login-error').innerText = 'Введите пароль'; return; }
-    const r = await fetch(API_URL + "/api/login/password", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({password, phone: currentPhone})
-    });
-    const d = await r.json();
-    if (d.ok) {
-      document.getElementById('login-overlay').classList.remove('show');
-      loadProfile();
-      loadStates();
-    } else {
-      document.getElementById('login-error').innerText = d.error || 'Неверный пароль';
-    }
-  }
-
-  // PREMIUM TIMER (секунды)
   let premiumUntilTs = 0;
   let premiumTimer = null;
 
@@ -908,7 +1298,6 @@ m — минуты, h — часы, d — дни, w — недели
     if (!subVal) return;
     const lang = currentLang;
     const isPrem = premiumUntilTs > Date.now() / 1000;
-
     if (isPrem) {
       const diff = Math.max(0, premiumUntilTs - Math.floor(Date.now() / 1000));
       const days = Math.floor(diff / 86400);
@@ -920,14 +1309,11 @@ m — минуты, h — часы, d — дни, w — недели
       if (hours > 0 || days > 0) parts.push(`${hours} ч`);
       if (mins > 0 || hours > 0 || days > 0) parts.push(`${mins} м`);
       parts.push(`${secs} с`);
-
       subVal.innerHTML = `${I18N[lang].premium}<span class="prem-time">⏳ ${parts.join(' ')}</span>`;
-      subVal.classList.remove('green');
-      subVal.classList.add('premium');
+      subVal.classList.remove('green'); subVal.classList.add('premium');
     } else {
       subVal.innerText = I18N[lang].freeMode;
-      subVal.classList.remove('premium');
-      subVal.classList.add('green');
+      subVal.classList.remove('premium'); subVal.classList.add('green');
     }
   }
 
@@ -970,7 +1356,7 @@ m — минуты, h — часы, d — дни, w — недели
           document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
             el.innerText = el.innerText.replaceAll(oldPrefix, newPrefix);
           });
-        } else tg.showAlert(d.error || 'Ошибка сохранения префикса');
+        } else tg.showAlert(d.error || 'Ошибка');
       } catch (e) { tg.showAlert('Нет связи с сервером'); }
     }
   }
@@ -978,9 +1364,7 @@ m — минуты, h — часы, d — дни, w — недели
   function buyPremium() {
     tg.showPopup({
       title: '💎 Купить Premium',
-      message: 'Откройте бота и нажмите кнопку «Купить Premium» в меню.\n\n' +
-               'Тарифы:\n30 дней — 250 ⭐\n90 дней — 600 ⭐\n120 дней — 1300 ⭐\n\n' +
-               'Вопросы — @Kirill_667766',
+      message: 'Откройте бота и нажмите «Купить Premium».\n\n30 дней — 250 ⭐\n90 дней — 600 ⭐\n120 дней — 1300 ⭐\n\nВопросы — @Kirill_667766',
       buttons: [{ type: 'ok' }]
     });
   }
@@ -988,7 +1372,7 @@ m — минуты, h — часы, d — дни, w — недели
   function logoutSession() {
     tg.showPopup({
       title: 'Завершить сессию?',
-      message: 'Вы выйдете из аккаунта. Для команд нужно будет войти заново.',
+      message: 'Вы выйдете из аккаунта.',
       buttons: [
         { id: 'yes', type: 'destructive', text: 'Выйти' },
         { id: 'no', type: 'cancel', text: 'Отмена' }
@@ -996,7 +1380,7 @@ m — минуты, h — часы, d — дни, w — недели
     }, async (id) => {
       if (id !== 'yes') return;
       try { await fetch(API_URL + "/api/logout", { method: "POST" }); } catch (e) {}
-      tg.showAlert('Сессия завершена. Войдите заново.');
+      tg.showAlert('Сессия завершена.');
       location.reload();
     });
   }
@@ -1044,8 +1428,8 @@ m — минуты, h — часы, d — дни, w — недели
 
   // INIT
   setLang(currentLang);
-  loadStates();
-  loadProfile();
+  showStep('phone');
+  checkAuth();
 </script>
 </body>
 </html>
