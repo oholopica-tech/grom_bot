@@ -7,69 +7,235 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: #17212b; color: #fff; padding: 14px; padding-bottom: 60px; }
-  .card { background: #232e3c; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-  h2 { font-size: 18px; margin-bottom: 10px; }
-  .subtitle { font-size: 12px; color: #708499; margin-bottom: 10px; }
-  input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #2b3a4a; background: #17212b; color: #fff; font-size: 15px; margin-bottom: 10px; outline: none; }
-  input:focus { border-color: #4da3ff; box-shadow: 0 0 0 2px rgba(77,163,255,0.25); }
-  button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #2b5278; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; margin-bottom: 8px; transition: transform 0.12s; }
-  button:active { transform: scale(0.97); }
-  button.green { background: #1d8a4a; }
-  button.orange { background: #b8791a; }
-  button.red { background: #b83a3a; }
-  .result { font-size: 12px; color: #708499; margin-top: 6px; min-height: 16px; }
-  .user-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #1b2530; font-size: 13px; }
-  .user-row:last-child { border-bottom: none; }
-  .user-id { font-weight: 700; color: #fff; }
-  .user-prefix { color: #34c759; font-size: 12px; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
-  .badge.prem { background: #3a2f1a; color: #f5a623; }
+  body {
+    background: radial-gradient(circle at top left, #1f2c3a 0%, #131c25 60%, #0d141b 100%);
+    color: #fff; padding: 16px; padding-bottom: 70px; min-height: 100vh;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; padding: 14px 16px;
+    background: linear-gradient(135deg, #2b3a4a, #1c2735);
+    border-radius: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .topbar h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+  .topbar .sub { font-size: 11px; color: #8aa0b5; margin-top: 2px; }
+  .topbar .crown {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: linear-gradient(135deg, #f5a623, #b8791a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; box-shadow: 0 4px 14px rgba(245,166,35,0.45);
+  }
+
+  .card {
+    background: linear-gradient(160deg, #253140 0%, #1c2735 100%);
+    border-radius: 18px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    border: 1px solid rgba(255,255,255,0.05);
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(77,163,255,0.55), transparent);
+  }
+  .card-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 16px; font-weight: 800; margin-bottom: 12px;
+  }
+  .card-title .ico {
+    width: 34px; height: 34px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+  .ico.prem { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #f5a623; }
+  .ico.red { background: linear-gradient(135deg, #3a1f1f, #2a1414); color: #ff6b6b; }
+  .ico.own { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #ff9d3b; }
+  .ico.pref { background: linear-gradient(135deg, #2a2f3a, #1e222b); color: #4da3ff; }
+  .ico.stat { background: linear-gradient(135deg, #1d3b2a, #142a1e); color: #34c759; }
+
+  .field {
+    width: 100%; padding: 14px 16px; border-radius: 13px;
+    border: 1.5px solid #2b3a4a;
+    background: #141d27;
+    color: #fff; font-size: 15px; margin-bottom: 12px; outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+  }
+  .field::placeholder { color: #5f7386; }
+  .field:focus {
+    border-color: #4da3ff; background: #16222e;
+    box-shadow: 0 0 0 4px rgba(77,163,255,0.18);
+  }
+
+  .btn {
+    width: 100%; padding: 14px 16px; border: none; border-radius: 13px;
+    color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+    margin-bottom: 10px; position: relative; overflow: hidden;
+    transition: transform 0.12s, box-shadow 0.2s, filter 0.2s;
+    letter-spacing: 0.2px;
+  }
+  .btn:active { transform: scale(0.97); filter: brightness(0.95); }
+  .btn.green {
+    background: linear-gradient(135deg, #25c26e, #148a4c);
+    box-shadow: 0 6px 18px rgba(37,194,110,0.35);
+  }
+  .btn.orange {
+    background: linear-gradient(135deg, #f0a423, #b8791a);
+    box-shadow: 0 6px 18px rgba(240,164,35,0.35);
+  }
+  .btn.red {
+    background: linear-gradient(135deg, #e05252, #b83a3a);
+    box-shadow: 0 6px 18px rgba(224,82,82,0.35);
+  }
+  .btn.blue {
+    background: linear-gradient(135deg, #4da3ff, #2b6cb0);
+    box-shadow: 0 6px 18px rgba(77,163,255,0.35);
+  }
+  .btn.purple {
+    background: linear-gradient(135deg, #8b5cf6, #6a3fb5);
+    box-shadow: 0 6px 18px rgba(139,92,246,0.35);
+  }
+  .btn::after {
+    content: ''; position: absolute; top: 0; left: -60%;
+    width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    transform: skewX(-20deg);
+    animation: shine 4s infinite;
+  }
+  @keyframes shine {
+    0% { left: -60%; }
+    40% { left: 120%; }
+    100% { left: 120%; }
+  }
+
+  .result { font-size: 12px; color: #8aa0b5; margin-top: 4px; min-height: 16px; }
+  .result.ok { color: #34c759; font-weight: 600; }
+  .result.err { color: #ff6b6b; font-weight: 600; }
+
+  /* Пользователи */
+  .user-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px; margin-bottom: 8px; border-radius: 14px;
+    background: #141d27;
+    border: 1px solid #1f2c3a;
+    transition: border-color 0.18s;
+  }
+  .user-row:hover { border-color: #2b5278; }
+  .user-row:last-child { margin-bottom: 0; }
+  .u-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .u-id { font-weight: 800; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .u-prefix { font-size: 11.5px; color: #34c759; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 9px; font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .badge.prem { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #f5a623; }
   .badge.free { background: #1d2b3a; color: #708499; }
-  .badge.owner { background: #3a2f1a; color: #ff9d3b; }
+  .badge.owner { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #ff9d3b; }
+
+  /* Селект статуса */
+  .status-select {
+    width: 100%; padding: 13px 16px; border-radius: 13px;
+    border: 1.5px solid #2b3a4a; background: #141d27;
+    color: #fff; font-size: 15px; outline: none; margin-bottom: 12px;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%238aa0b5' d='M1 1l5 5 5-5'/></svg>");
+    background-repeat: no-repeat; background-position: right 16px center;
+  }
+  .status-select:focus { border-color: #4da3ff; box-shadow: 0 0 0 4px rgba(77,163,255,0.18); }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 10px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.2px;
+  }
+  .status-Global { background: linear-gradient(135deg, #1d3b2a, #142a1e); color: #34c759; }
+  .status-Администратор { background: linear-gradient(135deg, #3a1f1f, #2a1414); color: #ff6b6b; }
+  .status-Разработчик { background: linear-gradient(135deg, #1e2a4a, #14203a); color: #4da3ff; }
+  .status-Тестер { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #f5a623; }
+  .status-BETA { background: linear-gradient(135deg, #2a1f4a, #1e143a); color: #af92ff; }
+
+  .empty { color: #708499; font-size: 13px; text-align: center; padding: 10px; }
 </style>
 </head>
 <body>
 
-<div class="card">
-  <h2>👑 Панель владельца</h2>
-  <div class="subtitle">ID главного владельца: <span id="owner-id">6111945252</span></div>
+<div class="topbar">
+  <div>
+    <h1>👑 Панель владельца</h1>
+    <div class="sub">ID главного владельца: <span id="owner-id">6111945252</span></div>
+  </div>
+  <div class="crown">👑</div>
 </div>
 
+<!-- СТАТУСЫ: ОДНОМУ -->
 <div class="card">
-  <h2>💎 Выдать Premium</h2>
-  <input id="prem-user" type="number" placeholder="ID пользователя">
-  <input id="prem-days" type="number" placeholder="Дней (30, 60, 90, 120)" value="30">
-  <button class="green" onclick="givePremium()">Выдать Premium</button>
+  <div class="card-title"><div class="ico stat">🌍</div> Выдать статус пользователю</div>
+  <input id="status-user" class="field" type="number" placeholder="ID пользователя">
+  <select id="status-select" class="status-select">
+    <option value="Global">🌍 Global</option>
+    <option value="Администратор">🛡️ Администратор</option>
+    <option value="Разработчик">💻 Разработчик</option>
+    <option value="Тестер">🧪 Тестер</option>
+    <option value="BETA">⚡ BETA</option>
+  </select>
+  <button class="btn purple" onclick="setStatus()">✨ Применить статус</button>
+  <div class="result" id="status-result"></div>
+</div>
+
+<!-- СТАТУСЫ: ВСЕМ -->
+<div class="card">
+  <div class="card-title"><div class="ico stat">⚡</div> Выдать статус всем сразу</div>
+  <select id="status-all-select" class="status-select">
+    <option value="Global">🌍 Global</option>
+    <option value="Администратор">🛡️ Администратор</option>
+    <option value="Разработчик">💻 Разработчик</option>
+    <option value="Тестер">🧪 Тестер</option>
+    <option value="BETA">⚡ BETA</option>
+  </select>
+  <button class="btn blue" onclick="setStatusAll()">🌐 Выдать всем</button>
+  <div class="result" id="status-all-result"></div>
+</div>
+
+<!-- ПРЕМИУМ -->
+<div class="card">
+  <div class="card-title"><div class="ico prem">💎</div> Выдать Premium</div>
+  <input id="prem-user" class="field" type="number" placeholder="ID пользователя">
+  <input id="prem-days" class="field" type="number" placeholder="Дней (30, 60, 90, 120)" value="30">
+  <button class="btn green" onclick="givePremium()">💎 Выдать Premium</button>
   <div class="result" id="prem-result"></div>
 </div>
 
 <div class="card">
-  <h2>🚫 Забрать Premium</h2>
-  <input id="remove-user" type="number" placeholder="ID пользователя">
-  <button class="red" onclick="removePremium()">Забрать Premium</button>
+  <div class="card-title"><div class="ico red">🚫</div> Забрать Premium</div>
+  <input id="remove-user" class="field" type="number" placeholder="ID пользователя">
+  <button class="btn red" onclick="removePremium()">🚫 Забрать Premium</button>
   <div class="result" id="remove-result"></div>
 </div>
 
+<!-- ВЛАДЕЛЬЦЫ -->
 <div class="card">
-  <h2>👑 Владельцы</h2>
-  <input id="owner-user" type="number" placeholder="ID пользователя">
-  <button class="green" onclick="setOwner(true)">Сделать владельцем</button>
-  <button class="red" onclick="setOwner(false)">Снять владельца</button>
+  <div class="card-title"><div class="ico own">👑</div> Владельцы</div>
+  <input id="owner-user" class="field" type="number" placeholder="ID пользователя">
+  <button class="btn green" onclick="setOwner(true)">👑 Сделать владельцем</button>
+  <button class="btn red" onclick="setOwner(false)">❌ Снять владельца</button>
   <div class="result" id="owner-result"></div>
 </div>
 
+<!-- ПРЕФИКС -->
 <div class="card">
-  <h2>⚙️ Сменить префикс</h2>
-  <input id="prefix-user" type="number" placeholder="ID пользователя">
-  <input id="prefix-new" type="text" placeholder="Новый префикс (например -GromMod)">
-  <button class="orange" onclick="setPrefix()">Сохранить префикс</button>
+  <div class="card-title"><div class="ico pref">⚙️</div> Сменить префикс</div>
+  <input id="prefix-user" class="field" type="number" placeholder="ID пользователя">
+  <input id="prefix-new" class="field" type="text" placeholder="Новый префикс (например -GromMod)">
+  <button class="btn orange" onclick="setPrefix()">💾 Сохранить префикс</button>
   <div class="result" id="prefix-result"></div>
 </div>
 
+<!-- ПОЛЬЗОВАТЕЛИ -->
 <div class="card">
-  <h2>👥 Пользователи</h2>
-  <div id="users-list" class="subtitle">Загрузка...</div>
+  <div class="card-title"><div class="ico pref">👥</div> Пользователи</div>
+  <div id="users-list" class="empty">Загрузка...</div>
 </div>
 
 <script>
@@ -85,16 +251,55 @@
 
   const tg = window.Telegram.WebApp;
   tg.expand();
-  tg.setHeaderColor('#17212b');
-  tg.setBackgroundColor('#17212b');
+  tg.setHeaderColor('#131c25');
+  tg.setBackgroundColor('#131c25');
+
+  function setResult(id, text, ok) {
+    const el = document.getElementById(id);
+    el.innerText = text;
+    el.className = 'result ' + (ok === true ? 'ok' : ok === false ? 'err' : '');
+  }
+
+  async function setStatus() {
+    const user_id = document.getElementById('status-user').value;
+    const status = document.getElementById('status-select').value;
+    if (!user_id) { setResult('status-result', 'Укажите ID пользователя', false); return; }
+    try {
+      const r = await apiFetch(API_URL + "/api/owner/set_status", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({user_id: parseInt(user_id), status})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        setResult('status-result', `✅ Статус ${d.emoji} ${d.status} выдан`, true);
+        loadUsers();
+      } else {
+        setResult('status-result', d.error || 'Ошибка', false);
+      }
+    } catch (e) { setResult('status-result', 'Нет связи с сервером', false); }
+  }
+
+  async function setStatusAll() {
+    const status = document.getElementById('status-all-select').value;
+    try {
+      const r = await apiFetch(API_URL + "/api/owner/set_status_all", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({status})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        setResult('status-all-result', `✅ Статус ${d.emoji} ${d.status} выдан всем`, true);
+        loadUsers();
+      } else {
+        setResult('status-all-result', d.error || 'Ошибка', false);
+      }
+    } catch (e) { setResult('status-all-result', 'Нет связи с сервером', false); }
+  }
 
   async function givePremium() {
     const user_id = document.getElementById('prem-user').value;
     const days = document.getElementById('prem-days').value;
-    if (!user_id || !days) {
-      document.getElementById('prem-result').innerText = 'Укажите ID и количество дней';
-      return;
-    }
+    if (!user_id || !days) { setResult('prem-result', 'Укажите ID и количество дней', false); return; }
     try {
       const r = await apiFetch(API_URL + "/api/owner/give_premium", {
         method: "POST", headers: {"Content-Type": "application/json"},
@@ -103,22 +308,17 @@
       const d = await r.json();
       if (d.ok) {
         const until = new Date(d.until * 1000).toLocaleString('ru-RU');
-        document.getElementById('prem-result').innerHTML = `✅ Premium выдан до <b>${until}</b>`;
+        setResult('prem-result', `✅ Premium выдан до ${until}`, true);
         loadUsers();
       } else {
-        document.getElementById('prem-result').innerText = d.error || 'Ошибка';
+        setResult('prem-result', d.error || 'Ошибка', false);
       }
-    } catch (e) {
-      document.getElementById('prem-result').innerText = 'Нет связи с сервером';
-    }
+    } catch (e) { setResult('prem-result', 'Нет связи с сервером', false); }
   }
 
   async function removePremium() {
     const user_id = document.getElementById('remove-user').value;
-    if (!user_id) {
-      document.getElementById('remove-result').innerText = 'Укажите ID пользователя';
-      return;
-    }
+    if (!user_id) { setResult('remove-result', 'Укажите ID пользователя', false); return; }
     try {
       const r = await apiFetch(API_URL + "/api/owner/remove_premium", {
         method: "POST", headers: {"Content-Type": "application/json"},
@@ -126,22 +326,17 @@
       });
       const d = await r.json();
       if (d.ok) {
-        document.getElementById('remove-result').innerHTML = `✅ Premium забран у <b>${user_id}</b>`;
+        setResult('remove-result', `✅ Premium забран у ${user_id}`, true);
         loadUsers();
       } else {
-        document.getElementById('remove-result').innerText = d.error || 'Ошибка';
+        setResult('remove-result', d.error || 'Ошибка', false);
       }
-    } catch (e) {
-      document.getElementById('remove-result').innerText = 'Нет связи с сервером';
-    }
+    } catch (e) { setResult('remove-result', 'Нет связи с сервером', false); }
   }
 
   async function setOwner(val) {
     const user_id = document.getElementById('owner-user').value;
-    if (!user_id) {
-      document.getElementById('owner-result').innerText = 'Укажите ID пользователя';
-      return;
-    }
+    if (!user_id) { setResult('owner-result', 'Укажите ID пользователя', false); return; }
     try {
       const r = await apiFetch(API_URL + "/api/owner/set_owner", {
         method: "POST", headers: {"Content-Type": "application/json"},
@@ -149,23 +344,18 @@
       });
       const d = await r.json();
       if (d.ok) {
-        document.getElementById('owner-result').innerText = val ? '✅ Владелец выдан' : '✅ Владелец снят';
+        setResult('owner-result', val ? '✅ Владелец выдан' : '✅ Владелец снят', true);
         loadUsers();
       } else {
-        document.getElementById('owner-result').innerText = d.error || 'Ошибка';
+        setResult('owner-result', d.error || 'Ошибка', false);
       }
-    } catch (e) {
-      document.getElementById('owner-result').innerText = 'Нет связи с сервером';
-    }
+    } catch (e) { setResult('owner-result', 'Нет связи с сервером', false); }
   }
 
   async function setPrefix() {
     const user_id = document.getElementById('prefix-user').value;
     const prefix = document.getElementById('prefix-new').value.trim();
-    if (!user_id || !prefix) {
-      document.getElementById('prefix-result').innerText = 'Укажите ID и префикс';
-      return;
-    }
+    if (!user_id || !prefix) { setResult('prefix-result', 'Укажите ID и префикс', false); return; }
     try {
       const r = await apiFetch(API_URL + "/api/owner/set_prefix", {
         method: "POST", headers: {"Content-Type": "application/json"},
@@ -173,14 +363,12 @@
       });
       const d = await r.json();
       if (d.ok) {
-        document.getElementById('prefix-result').innerHTML = `✅ Префикс изменён на <b>${prefix}</b>`;
+        setResult('prefix-result', `✅ Префикс изменён на ${prefix}`, true);
         loadUsers();
       } else {
-        document.getElementById('prefix-result').innerText = d.error || 'Ошибка';
+        setResult('prefix-result', d.error || 'Ошибка', false);
       }
-    } catch (e) {
-      document.getElementById('prefix-result').innerText = 'Нет связи с сервером';
-    }
+    } catch (e) { setResult('prefix-result', 'Нет связи с сервером', false); }
   }
 
   async function loadUsers() {
@@ -188,14 +376,8 @@
       const r = await apiFetch(API_URL + "/api/owner/users");
       const d = await r.json();
       const list = document.getElementById('users-list');
-      if (!d.ok) {
-        list.innerHTML = d.error || 'Нет доступа';
-        return;
-      }
-      if (!d.users || !d.users.length) {
-        list.innerHTML = 'Пока никто не зарегистрирован.';
-        return;
-      }
+      if (!d.ok) { list.innerHTML = `<div class="empty">${d.error || 'Нет доступа'}</div>`; return; }
+      if (!d.users || !d.users.length) { list.innerHTML = 'Пока никто не зарегистрирован.'; return; }
       list.innerHTML = d.users.map(u => {
         const prem = u.premium_until > Date.now()/1000;
         let premStr = `<span class="badge free">Бесплатный</span>`;
@@ -210,11 +392,18 @@
           if (days === 0 && mins > 0) timeStr += `${mins}м`;
           premStr = `<span class="badge prem">PREMIUM · ${timeStr.trim() || '≤1м'}</span>`;
         }
+        const statusName = u.status || 'Global';
+        const statusEmoji = u.status_emoji || '🌍';
+        const statusClass = 'status-' + statusName.replace(/[^a-zA-ZА-Яа-яЁё]/g, '');
         return `
           <div class="user-row">
-            <div>
-              <div class="user-id">ID: ${u.user_id} ${u.is_owner ? '<span class="badge owner">👑 ВЛАДЕЛЕЦ</span>' : ''}</div>
-              <div class="user-prefix">Префикс: ${u.prefix || '-GromMod'}</div>
+            <div class="u-left">
+              <div class="u-id">
+                ID: ${u.user_id}
+                ${u.is_owner ? '<span class="badge owner">👑 ВЛАДЕЛЕЦ</span>' : ''}
+                <span class="status-badge ${statusClass}">${statusEmoji} ${statusName}</span>
+              </div>
+              <div class="u-prefix">Префикс: ${u.prefix || '-GromMod'}</div>
             </div>
             <div>${premStr}</div>
           </div>`;
