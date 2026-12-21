@@ -184,7 +184,7 @@
 <button id="music-btn" onclick="toggleMusic()">🔇</button>
 <canvas id="snow-canvas"></canvas>
 
-<!-- ЭКРАН ВХОДА -->
+<!-- ============ ЭКРАН ВХОДА ============ -->
 <div id="login-overlay">
   <div class="login-top">
     <div class="lang-switch">
@@ -269,7 +269,7 @@
   </div>
 </div>
 
-<!-- ОСНОВНАЯ ПАНЕЛЬ -->
+<!-- ============ ОСНОВНАЯ ПАНЕЛЬ ============ -->
 <div id="main-view">
   <div class="card">
     <div class="profile-header">
@@ -381,7 +381,7 @@
   </div>
 </div>
 
-<!-- ЭКРАН ADMIN -->
+<!-- ============ ЭКРАН ADMIN ============ -->
 <div id="module-view">
   <div class="back-btn" onclick="closeModule()" data-i18n="back">‹ Назад</div>
   <div class="module-header" data-id="admin-header">
@@ -682,7 +682,7 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
-<!-- ЭКРАН DOX -->
+<!-- ============ ЭКРАН DOX ============ -->
 <div id="dox-view">
   <div class="back-btn" onclick="closeDox()" data-i18n="back">‹ Назад</div>
   <div class="module-header" data-id="dox-header">
@@ -779,6 +779,7 @@ m — минуты, h — часы, d — дни, w — недели
   let userStatus = 'Global';
   let userStatusDisplay = 'Global';
   let statusUntil = 0;
+  let canUseBot = true;
 
   function setLang(lang, btn) {
     if (!I18N[lang]) lang = 'ru';
@@ -1073,6 +1074,10 @@ m — минуты, h — часы, d — дни, w — недели
     try {
       const r = await apiFetch(API_URL + "/api/me");
       const d = await r.json();
+      if (d.ok && d.can_use === false) {
+        showBetaUnavailable();
+        return;
+      }
       if (d.ok && d.logged_in) {
         document.getElementById('login-overlay').style.display = 'none';
         document.body.classList.add('logged');
@@ -1088,6 +1093,24 @@ m — минуты, h — часы, d — дни, w — недели
       document.body.classList.remove('logged');
       showStep('phone');
     }
+  }
+
+  function showBetaUnavailable() {
+    document.getElementById('login-overlay').style.display = 'none';
+    document.getElementById('main-view').style.display = 'block';
+    document.body.classList.remove('logged');
+    document.getElementById('main-view').innerHTML = `
+      <div class="card" style="margin-top: 40px; text-align:center; padding: 26px 18px;">
+        <div style="font-size: 20px; font-weight: 800; margin-bottom: 14px;">🚧 Вам пока недоступен этот бот!</div>
+        <div style="font-size: 13px; color: #9aaab9; line-height: 1.6; margin-bottom: 20px;">
+          Он находится на <b>BETA-тестировании</b>.<br>
+          Чтобы попасть на бета-тест, присоединяйтесь к нашей группе.
+        </div>
+        <button class="login-btn" style="background:#4da3ff;"
+                onclick="tg.openTelegramLink('https://t.me/grommodst')">
+          👥 Присоединиться к бета-тесту
+        </button>
+      </div>`;
   }
 
   setInterval(async () => {
@@ -1312,6 +1335,10 @@ m — минуты, h — часы, d — дни, w — недели
       const r = await apiFetch(API_URL + "/api/me");
       const d = await r.json();
       if (d.ok) {
+        if (d.can_use === false) {
+          showBetaUnavailable();
+          return;
+        }
         if (d.prefix) {
           document.getElementById('prefix-val').innerText = d.prefix;
           document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
