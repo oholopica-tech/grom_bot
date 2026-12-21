@@ -44,6 +44,13 @@
 </div>
 
 <div class="card">
+  <h2>🚫 Забрать Premium</h2>
+  <input id="remove-user" type="number" placeholder="ID пользователя">
+  <button class="red" onclick="removePremium()">Забрать Premium</button>
+  <div class="result" id="remove-result"></div>
+</div>
+
+<div class="card">
   <h2>⚙️ Сменить префикс</h2>
   <input id="prefix-user" type="number" placeholder="ID пользователя">
   <input id="prefix-new" type="text" placeholder="Новый префикс (например -GromMod)">
@@ -85,6 +92,29 @@
       }
     } catch (e) {
       document.getElementById('prem-result').innerText = 'Нет связи с сервером';
+    }
+  }
+
+  async function removePremium() {
+    const user_id = document.getElementById('remove-user').value;
+    if (!user_id) {
+      document.getElementById('remove-result').innerText = 'Укажите ID пользователя';
+      return;
+    }
+    try {
+      const r = await fetch(API_URL + "/api/owner/remove_premium", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({user_id: parseInt(user_id)})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('remove-result').innerHTML = `✅ Premium забран у <b>${user_id}</b>`;
+        loadUsers();
+      } else {
+        document.getElementById('remove-result').innerText = d.error || 'Ошибка';
+      }
+    } catch (e) {
+      document.getElementById('remove-result').innerText = 'Нет связи с сервером';
     }
   }
 
