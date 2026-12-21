@@ -777,6 +777,7 @@ m — минуты, h — часы, d — дни, w — недели
   let isOwnerNow = false;
   let businessAttached = false;
   let userStatus = 'Global';
+  let statusUntil = 0;
 
   function setLang(lang, btn) {
     if (!I18N[lang]) lang = 'ru';
@@ -1067,7 +1068,6 @@ m — минуты, h — часы, d — дни, w — недели
     }
   }
 
-  // ---------- ЖЁСТКАЯ ПРОВЕРКА ВХОДА ----------
   async function checkAuth() {
     try {
       const r = await apiFetch(API_URL + "/api/me");
@@ -1276,6 +1276,7 @@ m — минуты, h — часы, d — дни, w — недели
       subVal.innerText = I18N[lang].freeMode;
       subVal.classList.remove('premium'); subVal.classList.add('green');
     }
+    renderUserNameStatus();
   }
 
   function startPremiumTimer() {
@@ -1287,10 +1288,22 @@ m — минуты, h — часы, d — дни, w — недели
   function renderUserNameStatus() {
     const el = document.getElementById('user-name');
     if (!el) return;
-    const base = el.dataset.baseName || el.innerText.split(' [')[0];
+    const base = el.dataset.baseName || el.innerText.split(' ')[0];
     el.dataset.baseName = base;
+    let statusText = userStatus;
+    if (statusUntil && statusUntil > Date.now() / 1000) {
+      const diff = statusUntil - Math.floor(Date.now() / 1000);
+      const d = Math.floor(diff / 86400);
+      const h = Math.floor((diff % 86400) / 3600);
+      const m = Math.floor((diff % 3600) / 60);
+      let tl = '';
+      if (d > 0) tl = `${d}д ${h}ч`;
+      else if (h > 0) tl = `${h}ч ${m}м`;
+      else tl = `${m}м`;
+      statusText = `${userStatus} · ${tl}`;
+    }
     const statusClass = 'status-inline ' + userStatus.replace(/[^a-zA-ZА-Яа-яЁё]/g, '');
-    el.innerHTML = `${base}<span class="${statusClass}">${userStatus}</span>`;
+    el.innerHTML = `${base}<span class="${statusClass}">${statusText}</span>`;
   }
 
   async function loadProfile() {
@@ -1309,6 +1322,7 @@ m — минуты, h — часы, d — дни, w — недели
         isOwnerNow = !!d.is_owner;
         businessAttached = !!d.business_attached;
         userStatus = d.status || 'Global';
+        statusUntil = d.status_until || 0;
         renderUserNameStatus();
 
         const subCard = document.getElementById('sub-card');
