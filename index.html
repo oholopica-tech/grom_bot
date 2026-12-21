@@ -7,21 +7,23 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background-color: #1c2531; color: #fff; overflow: hidden; }
+  body { background-color: #1c2531; color: #fff; overflow-x: hidden; }
 
-  #login-overlay { position: fixed; inset: 0; z-index: 10000; background: #1c2531; display: flex; flex-direction: column; padding: 18px 20px; }
-  #login-overlay.hidden { display: none; }
-
+  /* ============ ЭКРАН ВХОДА ============ */
+  #login-overlay {
+    position: fixed; inset: 0; z-index: 10000;
+    background: #1c2531;
+    display: flex; flex-direction: column;
+    padding: 18px 20px;
+  }
   .login-top { display: flex; justify-content: flex-end; margin-bottom: 10px; }
   .lang-switch { background: #232e3c; border-radius: 20px; padding: 3px; display: flex; }
   .lang-btn { padding: 6px 14px; border-radius: 16px; font-size: 13px; font-weight: 600; color: #708499; cursor: pointer; }
   .lang-btn.active { background: #3a6ea5; color: #fff; }
 
   .login-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-
   .bot-avatar { width: 96px; height: 96px; border-radius: 24px; overflow: hidden; margin-bottom: 18px; background: linear-gradient(135deg, #2b5278, #5288c1); display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; box-shadow: 0 8px 28px rgba(0,0,0,0.4); }
   .bot-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
   .login-title { font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 8px; }
   .login-sub { font-size: 14px; color: #7f93a8; text-align: center; line-height: 1.45; margin-bottom: 26px; max-width: 340px; }
   .login-sub a { color: #4da3ff; }
@@ -37,10 +39,9 @@
   .number-code { font-size: 16px; font-weight: 700; color: #fff; }
   .number-input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 16px; letter-spacing: 0.5px; }
   .number-input::placeholder { color: #5b6b7d; }
-
   .login-hint { font-size: 12px; color: #7f93a8; margin-top: 8px; text-align: left; width: 100%; max-width: 380px; }
 
-  /* КНОПКА КАК У SAVEMOD */
+  /* Кнопка-стрелка */
   .next-btn {
     width: 58px; height: 58px; border-radius: 50%;
     background: #4da3ff; border: none; cursor: pointer;
@@ -54,19 +55,10 @@
   }
   .next-btn:active { transform: scale(0.92); }
   .next-btn:disabled { background: #2a3a4a; opacity: 0.5; box-shadow: none; }
-
-  /* ТОЛСТАЯ СТРЕЛКА (SVG как у SaveMod) */
-  .next-btn .arrow-icon {
-    width: 26px; height: 26px;
-    display: block;
-    transition: opacity 0.15s, transform 0.15s;
-  }
+  .next-btn .arrow-icon { width: 26px; height: 26px; display: block; transition: opacity 0.15s, transform 0.15s; }
   .next-btn:active .arrow-icon { transform: translateX(2px); }
-
-  /* СПИННЕР */
   .next-btn .spinner {
-    position: absolute;
-    width: 32px; height: 32px;
+    position: absolute; width: 32px; height: 32px;
     border: 3.5px solid rgba(255,255,255,0.25);
     border-top-color: #fff;
     border-radius: 50%;
@@ -75,7 +67,6 @@
   }
   .next-btn.loading .arrow-icon { opacity: 0; }
   .next-btn.loading .spinner { display: block; }
-
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* Модалка подтверждения */
@@ -88,7 +79,7 @@
   .confirm-btn { background: none; border: none; font-size: 15px; font-weight: 700; cursor: pointer; padding: 6px; }
   .confirm-btn.cancel, .confirm-btn.ok { color: #4da3ff; }
 
-  /* ВВОД КОДА */
+  /* Ввод кода */
   #code-screen { display: none; }
   .code-top-text { font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 6px; }
   .code-sub-text { font-size: 14px; color: #7f93a8; text-align: center; margin-bottom: 26px; line-height: 1.4; }
@@ -102,10 +93,9 @@
   #password-screen { display: none; }
   .pass-input { width: 100%; max-width: 380px; background: #232e3c; border: 1px solid #2b3a4a; border-radius: 14px; padding: 15px 16px; color: #fff; font-size: 16px; outline: none; margin-bottom: 16px; }
   .pass-input:focus { border-color: #4da3ff; }
-
   .login-error { color: #ff6b6b; text-align: center; font-size: 13px; margin-top: 10px; min-height: 18px; }
 
-  /* ВЫБОР СТРАНЫ */
+  /* Выбор страны */
   .country-sheet { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-end; z-index: 10002; }
   .country-sheet.show { display: flex; }
   .country-sheet-inner { background: #1c2531; width: 100%; max-height: 80vh; border-radius: 22px 22px 0 0; padding: 16px 0 24px; display: flex; flex-direction: column; }
@@ -123,7 +113,7 @@
   .country-item-code { font-size: 14px; color: #708499; display: flex; align-items: center; gap: 6px; }
   .country-item-code .check { color: #4da3ff; }
 
-  /* ОСНОВНАЯ ПАНЕЛЬ */
+  /* Основная панель */
   #main-view { display: none; padding: 14px; padding-bottom: 60px; }
   body.logged #main-view { display: block; }
   body.logged #login-overlay { display: none; }
@@ -149,10 +139,11 @@
   .module-card { background-color: #232e3c; border-radius: 16px; padding: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: opacity 0.2s; }
   .module-icon { width: 44px; height: 44px; border-radius: 12px; background-color: #1d3b2a; color: #34c759; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
   .module-icon.purple { background-color: #2a233d; color: #af92ff; }
-  .module-icon.blue { background-color: #1a2f4a; color: #4da3ff; }
+  .module-icon.orange { background-color: #4a2f1a; color: #ff9d3b; }
   .module-info { flex: 1; min-width: 0; }
-  .module-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+  .module-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
   .module-desc { font-size: 12px; color: #708499; line-height: 1.35; }
+  .premium-badge { background: #4a2f1a; color: #ff9d3b; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
   .switch { width: 42px; height: 24px; background: #3a4b5c; border-radius: 12px; position: relative; cursor: pointer; flex-shrink: 0; transition: 0.2s; }
   .switch.on { background: #34c759; }
   .switch::after { content: ''; position: absolute; width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: 0.2s; }
@@ -222,6 +213,7 @@
 <button id="music-btn" onclick="toggleMusic()">🔇</button>
 <canvas id="snow-canvas"></canvas>
 
+<!-- ============ ЭКРАН ВХОДА ============ -->
 <div id="login-overlay">
   <div class="login-top">
     <div class="lang-switch">
@@ -277,13 +269,10 @@
     <div class="login-error" id="login-error-3"></div>
   </div>
 
-  <!-- КНОПКА СО СТРЕЛКОЙ КАК У SAVEMOD -->
   <button class="next-btn" id="next-btn" onclick="handleNext()">
-    <!-- Толстая SVG-стрелка -->
     <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M4 12H20M20 12L13 5M20 12L13 19" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <!-- Спиннер -->
     <div class="spinner"></div>
   </button>
 </div>
@@ -311,6 +300,7 @@
   </div>
 </div>
 
+<!-- ============ ОСНОВНАЯ ПАНЕЛЬ ============ -->
 <div id="main-view">
   <div class="card">
     <div class="profile-header">
@@ -363,9 +353,9 @@
     </div>
 
     <div class="module-card" data-id="dox" onclick="openDox()" data-search="dox докс инфо">
-      <div class="module-icon blue">D</div>
+      <div class="module-icon orange">D</div>
       <div class="module-info">
-        <div class="module-title">Dox</div>
+        <div class="module-title">Dox <span class="premium-badge">PREMIUM</span></div>
         <div class="module-desc" data-i18n="doxDesc">Сбор информации о пользователе (ID, имена, группы, сообщения) в личку владельца</div>
       </div>
       <div class="switch on" data-state="dox" onclick="event.stopPropagation(); toggleModule(this, 'dox')"></div>
@@ -399,7 +389,7 @@
   </div>
 </div>
 
-<!-- ЭКРАН ADMIN -->
+<!-- ============ ЭКРАН ADMIN ============ -->
 <div id="module-view">
   <div class="back-btn" onclick="closeModule()" data-i18n="back">‹ Назад</div>
   <div class="module-header" data-id="admin-header">
@@ -700,13 +690,14 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
+<!-- ============ ЭКРАН DOX ============ -->
 <div id="dox-view">
   <div class="back-btn" onclick="closeDox()" data-i18n="back">‹ Назад</div>
   <div class="module-header" data-id="dox-header">
     <div class="module-header-left">
-      <div class="module-icon blue">D</div>
+      <div class="module-icon orange">D</div>
       <div>
-        <div class="module-header-title">Dox</div>
+        <div class="module-header-title">Dox <span class="premium-badge">PREMIUM</span></div>
         <div class="module-header-desc" data-i18n="doxDesc">Сбор информации о пользователе (ID, имена, группы, сообщения) в личку владельца</div>
       </div>
     </div>
@@ -718,7 +709,8 @@ m — минуты, h — часы, d — дни, w — недели
     <div class="cmd-desc">Собирает информацию о пользователе и отправляет в личку бота (владельцу).
 Можно ответом на сообщение, @ником или цифровым id.
 Работает БЕЗ префикса: просто напишите Dox @user или Dox 123456789.
-Команда сразу удаляется из чата.</div>
+Команда сразу удаляется из чата.
+⭐ Доступно только для PREMIUM.</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">@ник / id / реплай</span><span class="arg-req">обязателен</span></div>
   </div>
 </div>
@@ -1300,7 +1292,12 @@ m — минуты, h — часы, d — дни, w — недели
   function buyPremium() {
     tg.showPopup({
       title: '💎 Купить Premium',
-      message: 'Откройте бота и нажмите «Купить Premium».\n\n30 дней — 250 ⭐\n90 дней — 600 ⭐\n120 дней — 1300 ⭐\n\nВопросы — @Kirill_667766',
+      message: 'Откройте бота и нажмите «Купить Premium».\n\n' +
+               '30 дней — 80 ⭐\n' +
+               '60 дней — 170 ⭐\n' +
+               '90 дней — 255 ⭐\n' +
+               '120 дней — 310 ⭐\n\n' +
+               'Вопросы — @Kirill_667766',
       buttons: [{ type: 'ok' }]
     });
   }
