@@ -9,13 +9,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background-color: #1c2531; color: #fff; overflow-x: hidden; }
 
-  /* ============ ЭКРАН ВХОДА ============ */
-  #login-overlay {
-    position: fixed; inset: 0; z-index: 10000;
-    background: #1c2531;
-    display: flex; flex-direction: column;
-    padding: 18px 20px;
-  }
+  #login-overlay { position: fixed; inset: 0; z-index: 10000; background: #1c2531; display: flex; flex-direction: column; padding: 18px 20px; }
   .login-top { display: flex; justify-content: flex-end; margin-bottom: 10px; }
   .lang-switch { background: #232e3c; border-radius: 20px; padding: 3px; display: flex; }
   .lang-btn { padding: 6px 14px; border-radius: 16px; font-size: 13px; font-weight: 600; color: #708499; cursor: pointer; }
@@ -41,7 +35,6 @@
   .number-input::placeholder { color: #5b6b7d; }
   .login-hint { font-size: 12px; color: #7f93a8; margin-top: 8px; text-align: left; width: 100%; max-width: 380px; }
 
-  /* Кнопка-стрелка */
   .next-btn {
     width: 58px; height: 58px; border-radius: 50%;
     background: #4da3ff; border: none; cursor: pointer;
@@ -69,7 +62,16 @@
   .next-btn.loading .spinner { display: block; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* Модалка подтверждения */
+  .pass-confirm-btn {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: #4da3ff; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 14px;
+    box-shadow: 0 6px 20px rgba(77,163,255,0.45);
+    transition: transform 0.12s, background 0.2s;
+  }
+  .pass-confirm-btn:active { transform: scale(0.92); }
+
   .confirm-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10001; }
   .confirm-overlay.show { display: flex; }
   .confirm-box { background: #232e3c; border-radius: 20px; padding: 22px 20px; width: 100%; max-width: 380px; }
@@ -79,7 +81,6 @@
   .confirm-btn { background: none; border: none; font-size: 15px; font-weight: 700; cursor: pointer; padding: 6px; }
   .confirm-btn.cancel, .confirm-btn.ok { color: #4da3ff; }
 
-  /* Ввод кода */
   #code-screen { display: none; }
   .code-top-text { font-size: 20px; font-weight: 800; text-align: center; margin-bottom: 6px; }
   .code-sub-text { font-size: 14px; color: #7f93a8; text-align: center; margin-bottom: 26px; line-height: 1.4; }
@@ -89,13 +90,11 @@
   .code-cell:focus { border-color: #4da3ff; box-shadow: 0 0 0 3px rgba(77,163,255,0.25); }
   .code-info { font-size: 13px; color: #7f93a8; text-align: center; }
 
-  /* 2FA */
   #password-screen { display: none; }
   .pass-input { width: 100%; max-width: 380px; background: #232e3c; border: 1px solid #2b3a4a; border-radius: 14px; padding: 15px 16px; color: #fff; font-size: 16px; outline: none; margin-bottom: 16px; }
   .pass-input:focus { border-color: #4da3ff; }
   .login-error { color: #ff6b6b; text-align: center; font-size: 13px; margin-top: 10px; min-height: 18px; }
 
-  /* Выбор страны */
   .country-sheet { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-end; z-index: 10002; }
   .country-sheet.show { display: flex; }
   .country-sheet-inner { background: #1c2531; width: 100%; max-height: 80vh; border-radius: 22px 22px 0 0; padding: 16px 0 24px; display: flex; flex-direction: column; }
@@ -113,7 +112,6 @@
   .country-item-code { font-size: 14px; color: #708499; display: flex; align-items: center; gap: 6px; }
   .country-item-code .check { color: #4da3ff; }
 
-  /* Основная панель */
   #main-view { display: none; padding: 14px; padding-bottom: 60px; }
   body.logged #main-view { display: block; }
   body.logged #login-overlay { display: none; }
@@ -148,6 +146,7 @@
   .switch.on { background: #34c759; }
   .switch::after { content: ''; position: absolute; width: 20px; height: 20px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: 0.2s; }
   .switch.on::after { left: 20px; }
+  .switch.premium-locked { opacity: 0.35; cursor: not-allowed; }
   .arrow { color: #708499; font-size: 18px; margin-left: 2px; }
   .disabled-card { opacity: 0.35; filter: grayscale(0.5); }
   .disabled-card .cmd-name, .disabled-card .module-title { color: #9aaab9; }
@@ -266,6 +265,11 @@
     <div class="code-top-text">Введите облачный пароль</div>
     <div class="code-sub-text">Это двухэтапная аутентификация (2FA).</div>
     <input id="pass-input" class="pass-input" type="password" placeholder="Пароль">
+    <button class="pass-confirm-btn" onclick="submitPassword()">
+      <svg viewBox="0 0 24 24" fill="none" width="26" height="26">
+        <path d="M5 13L9 17L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
     <div class="login-error" id="login-error-3"></div>
   </div>
 
@@ -772,6 +776,7 @@ m — минуты, h — часы, d — дни, w — недели
   };
 
   let currentLang = localStorage.getItem('grom_lang') || 'ru';
+  let isPremiumNow = false;
 
   function setLang(lang, btn) {
     if (!I18N[lang]) lang = 'ru';
@@ -1118,7 +1123,13 @@ m — минуты, h — часы, d — дни, w — недели
   function applyStates() {
     document.querySelectorAll('.module-card .switch[data-state]').forEach(sw => {
       const key = sw.getAttribute('data-state');
-      const on = states[key] !== false;
+      let on = states[key] !== false;
+      if ((key === 'dox' || key === 'cmd-dox') && !isPremiumNow) {
+        on = false;
+        sw.classList.add('premium-locked');
+      } else {
+        sw.classList.remove('premium-locked');
+      }
       sw.classList.toggle('on', on);
       const card = sw.closest('.module-card');
       if (card) card.classList.toggle('disabled-card', !on);
@@ -1127,7 +1138,8 @@ m — минуты, h — часы, d — дни, w — недели
       const sw = document.querySelector(`[data-id="${id}"] .switch`);
       if (sw) {
         const key = id.replace('-header', '');
-        const on = states[key] !== false;
+        let on = states[key] !== false;
+        if (key === 'dox' && !isPremiumNow) on = false;
         sw.classList.toggle('on', on);
         const h = sw.closest('.module-header');
         if (h) h.classList.toggle('disabled-card', !on);
@@ -1138,7 +1150,13 @@ m — минуты, h — часы, d — дни, w — недели
         const sw = card.querySelector('.switch[data-state]');
         if (!sw) return;
         const key = sw.getAttribute('data-state');
-        const on = states[key] !== false;
+        let on = states[key] !== false;
+        if ((key === 'cmd-dox' || key === 'dox') && !isPremiumNow) {
+          on = false;
+          sw.classList.add('premium-locked');
+        } else {
+          sw.classList.remove('premium-locked');
+        }
         sw.classList.toggle('on', on);
         card.classList.toggle('disabled-card', !on);
       });
@@ -1156,6 +1174,10 @@ m — минуты, h — часы, d — дни, w — недели
   }
 
   function toggleModule(sw, id) {
+    if ((id === 'dox' || id === 'dox-header') && !isPremiumNow) {
+      tg.showAlert('Dox доступен только для PREMIUM');
+      return;
+    }
     sw.classList.toggle('on');
     const on = sw.classList.contains('on');
     if (id === 'admin' || id === 'admin-header') {
@@ -1181,8 +1203,11 @@ m — минуты, h — часы, d — дни, w — недели
     const card = sw.closest('.cmd-card');
     if (!card) { sw.classList.toggle('on'); return; }
     const inDox = !!card.closest('#dox-view');
-    const moduleOn = inDox ? (states['dox'] !== false) : (states['admin'] !== false);
-    if (!moduleOn) return;
+    const moduleOn = inDox ? (states['dox'] !== false && isPremiumNow) : (states['admin'] !== false);
+    if (!moduleOn) {
+      if (inDox && !isPremiumNow) tg.showAlert('Dox доступен только для PREMIUM');
+      return;
+    }
     sw.classList.toggle('on');
     const on = sw.classList.contains('on');
     card.classList.toggle('disabled-card', !on);
@@ -1263,7 +1288,9 @@ m — минуты, h — часы, d — дни, w — недели
           });
         }
         premiumUntilTs = d.premium_until || 0;
+        isPremiumNow = !!d.premium;
         startPremiumTimer();
+        applyStates();
       }
     } catch (e) {}
   }
@@ -1292,7 +1319,7 @@ m — минуты, h — часы, d — дни, w — недели
   function buyPremium() {
     tg.showPopup({
       title: '💎 Купить Premium',
-      message: 'Откройте бота и нажмите «Купить Premium».\n\n' +
+      message: 'Получи полный доступ ко всем командам без ограничений!\n\n' +
                '30 дней — 80 ⭐\n' +
                '60 дней — 170 ⭐\n' +
                '90 дней — 255 ⭐\n' +
