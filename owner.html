@@ -11,7 +11,6 @@
     background: radial-gradient(circle at top left, #1f2c3a 0%, #131c25 60%, #0d141b 100%);
     color: #fff; padding: 16px; padding-bottom: 70px; min-height: 100vh;
   }
-
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 16px; padding: 14px 16px;
@@ -27,7 +26,6 @@
     display: flex; align-items: center; justify-content: center;
     font-size: 22px; box-shadow: 0 4px 14px rgba(245,166,35,0.45);
   }
-
   .card {
     background: linear-gradient(160deg, #253140 0%, #1c2735 100%);
     border-radius: 18px; padding: 16px; margin-bottom: 14px;
@@ -53,7 +51,6 @@
   .ico.own { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #ff9d3b; }
   .ico.pref { background: linear-gradient(135deg, #2a2f3a, #1e222b); color: #4da3ff; }
   .ico.stat { background: linear-gradient(135deg, #1d3b2a, #142a1e); color: #34c759; }
-
   .field {
     width: 100%; padding: 14px 16px; border-radius: 13px;
     border: 1.5px solid #2b3a4a;
@@ -66,7 +63,6 @@
     border-color: #4da3ff; background: #16222e;
     box-shadow: 0 0 0 4px rgba(77,163,255,0.18);
   }
-
   .btn {
     width: 100%; padding: 14px 16px; border: none; border-radius: 13px;
     color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
@@ -75,26 +71,11 @@
     letter-spacing: 0.2px;
   }
   .btn:active { transform: scale(0.97); filter: brightness(0.95); }
-  .btn.green {
-    background: linear-gradient(135deg, #25c26e, #148a4c);
-    box-shadow: 0 6px 18px rgba(37,194,110,0.35);
-  }
-  .btn.orange {
-    background: linear-gradient(135deg, #f0a423, #b8791a);
-    box-shadow: 0 6px 18px rgba(240,164,35,0.35);
-  }
-  .btn.red {
-    background: linear-gradient(135deg, #e05252, #b83a3a);
-    box-shadow: 0 6px 18px rgba(224,82,82,0.35);
-  }
-  .btn.blue {
-    background: linear-gradient(135deg, #4da3ff, #2b6cb0);
-    box-shadow: 0 6px 18px rgba(77,163,255,0.35);
-  }
-  .btn.purple {
-    background: linear-gradient(135deg, #8b5cf6, #6a3fb5);
-    box-shadow: 0 6px 18px rgba(139,92,246,0.35);
-  }
+  .btn.green { background: linear-gradient(135deg, #25c26e, #148a4c); box-shadow: 0 6px 18px rgba(37,194,110,0.35); }
+  .btn.orange { background: linear-gradient(135deg, #f0a423, #b8791a); box-shadow: 0 6px 18px rgba(240,164,35,0.35); }
+  .btn.red { background: linear-gradient(135deg, #e05252, #b83a3a); box-shadow: 0 6px 18px rgba(224,82,82,0.35); }
+  .btn.blue { background: linear-gradient(135deg, #4da3ff, #2b6cb0); box-shadow: 0 6px 18px rgba(77,163,255,0.35); }
+  .btn.purple { background: linear-gradient(135deg, #8b5cf6, #6a3fb5); box-shadow: 0 6px 18px rgba(139,92,246,0.35); }
   .btn::after {
     content: ''; position: absolute; top: 0; left: -60%;
     width: 50%; height: 100%;
@@ -102,22 +83,14 @@
     transform: skewX(-20deg);
     animation: shine 4s infinite;
   }
-  @keyframes shine {
-    0% { left: -60%; }
-    40% { left: 120%; }
-    100% { left: 120%; }
-  }
-
+  @keyframes shine { 0% { left: -60%; } 40% { left: 120%; } 100% { left: 120%; } }
   .result { font-size: 12px; color: #8aa0b5; margin-top: 4px; min-height: 16px; }
   .result.ok { color: #34c759; font-weight: 600; }
   .result.err { color: #ff6b6b; font-weight: 600; }
-
-  /* Пользователи */
   .user-row {
     display: flex; justify-content: space-between; align-items: center;
     padding: 12px; margin-bottom: 8px; border-radius: 14px;
-    background: #141d27;
-    border: 1px solid #1f2c3a;
+    background: #141d27; border: 1px solid #1f2c3a;
     transition: border-color 0.18s;
   }
   .user-row:hover { border-color: #2b5278; }
@@ -133,8 +106,6 @@
   .badge.prem { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #f5a623; }
   .badge.free { background: #1d2b3a; color: #708499; }
   .badge.owner { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #ff9d3b; }
-
-  /* Селект статуса */
   .status-select {
     width: 100%; padding: 13px 16px; border-radius: 13px;
     border: 1.5px solid #2b3a4a; background: #141d27;
@@ -144,7 +115,6 @@
     background-repeat: no-repeat; background-position: right 16px center;
   }
   .status-select:focus { border-color: #4da3ff; box-shadow: 0 0 0 4px rgba(77,163,255,0.18); }
-
   .status-badge {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 4px 10px; border-radius: 10px;
@@ -155,7 +125,6 @@
   .status-Разработчик { background: linear-gradient(135deg, #1e2a4a, #14203a); color: #4da3ff; }
   .status-Тестер { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #f5a623; }
   .status-BETA { background: linear-gradient(135deg, #2a1f4a, #1e143a); color: #af92ff; }
-
   .empty { color: #708499; font-size: 13px; text-align: center; padding: 10px; }
 </style>
 </head>
@@ -163,78 +132,80 @@
 
 <div class="topbar">
   <div>
-    <h1>👑 Панель владельца</h1>
+    <h1>Панель владельца</h1>
     <div class="sub">ID главного владельца: <span id="owner-id">6111945252</span></div>
   </div>
   <div class="crown">👑</div>
 </div>
 
-<!-- СТАТУСЫ: ОДНОМУ -->
+<!-- СТАТУС ОДНОМУ -->
 <div class="card">
-  <div class="card-title"><div class="ico stat">🌍</div> Выдать статус пользователю</div>
+  <div class="card-title"><div class="ico stat"></div> Выдать статус пользователю</div>
   <input id="status-user" class="field" type="number" placeholder="ID пользователя">
   <select id="status-select" class="status-select">
-    <option value="Global">🌍 Global</option>
-    <option value="Администратор">🛡️ Администратор</option>
-    <option value="Разработчик">💻 Разработчик</option>
-    <option value="Тестер">🧪 Тестер</option>
-    <option value="BETA">⚡ BETA</option>
+    <option value="Global">Global</option>
+    <option value="Администратор">Администратор</option>
+    <option value="Разработчик">Разработчик</option>
+    <option value="Тестер">Тестер</option>
+    <option value="BETA">BETA</option>
   </select>
-  <button class="btn purple" onclick="setStatus()">✨ Применить статус</button>
+  <input id="status-days" class="field" type="number" placeholder="На сколько дней (пусто = бессрочно)" min="1">
+  <button class="btn purple" onclick="setStatus()">Применить статус</button>
   <div class="result" id="status-result"></div>
 </div>
 
-<!-- СТАТУСЫ: ВСЕМ -->
+<!-- СТАТУС ВСЕМ -->
 <div class="card">
-  <div class="card-title"><div class="ico stat">⚡</div> Выдать статус всем сразу</div>
+  <div class="card-title"><div class="ico stat"></div> Выдать статус всем сразу</div>
   <select id="status-all-select" class="status-select">
-    <option value="Global">🌍 Global</option>
-    <option value="Администратор">🛡️ Администратор</option>
-    <option value="Разработчик">💻 Разработчик</option>
-    <option value="Тестер">🧪 Тестер</option>
-    <option value="BETA">⚡ BETA</option>
+    <option value="Global">Global</option>
+    <option value="Администратор">Администратор</option>
+    <option value="Разработчик">Разработчик</option>
+    <option value="Тестер">Тестер</option>
+    <option value="BETA">BETA</option>
   </select>
-  <button class="btn blue" onclick="setStatusAll()">🌐 Выдать всем</button>
+  <input id="status-all-days" class="field" type="number" placeholder="На сколько дней (пусто = бессрочно)" min="1">
+  <button class="btn blue" onclick="setStatusAll()">Выдать всем</button>
   <div class="result" id="status-all-result"></div>
 </div>
 
 <!-- ПРЕМИУМ -->
 <div class="card">
-  <div class="card-title"><div class="ico prem">💎</div> Выдать Premium</div>
+  <div class="card-title"><div class="ico prem"></div> Выдать Premium</div>
   <input id="prem-user" class="field" type="number" placeholder="ID пользователя">
   <input id="prem-days" class="field" type="number" placeholder="Дней (30, 60, 90, 120)" value="30">
-  <button class="btn green" onclick="givePremium()">💎 Выдать Premium</button>
+  <button class="btn green" onclick="givePremium()">Выдать Premium</button>
   <div class="result" id="prem-result"></div>
 </div>
 
 <div class="card">
-  <div class="card-title"><div class="ico red">🚫</div> Забрать Premium</div>
+  <div class="card-title"><div class="ico red"></div> Забрать Premium</div>
   <input id="remove-user" class="field" type="number" placeholder="ID пользователя">
-  <button class="btn red" onclick="removePremium()">🚫 Забрать Premium</button>
+  <button class="btn red" onclick="removePremium()">Забрать Premium</button>
   <div class="result" id="remove-result"></div>
 </div>
 
 <!-- ВЛАДЕЛЬЦЫ -->
 <div class="card">
-  <div class="card-title"><div class="ico own">👑</div> Владельцы</div>
+  <div class="card-title"><div class="ico own"></div> Владельцы</div>
   <input id="owner-user" class="field" type="number" placeholder="ID пользователя">
-  <button class="btn green" onclick="setOwner(true)">👑 Сделать владельцем</button>
-  <button class="btn red" onclick="setOwner(false)">❌ Снять владельца</button>
+  <button class="btn green" onclick="setOwner(true)">Сделать владельцем</button>
+  <button class="btn red" onclick="setOwner(false)">Снять владельца</button>
   <div class="result" id="owner-result"></div>
 </div>
 
 <!-- ПРЕФИКС -->
 <div class="card">
-  <div class="card-title"><div class="ico pref">⚙️</div> Сменить префикс</div>
+  <div class="card-title"><div class="ico pref"></div> Сменить префикс</div>
   <input id="prefix-user" class="field" type="number" placeholder="ID пользователя">
   <input id="prefix-new" class="field" type="text" placeholder="Новый префикс (например -GromMod)">
-  <button class="btn orange" onclick="setPrefix()">💾 Сохранить префикс</button>
+  <button class="btn orange" onclick="setPrefix()">Сохранить префикс</button>
   <div class="result" id="prefix-result"></div>
 </div>
 
 <!-- ПОЛЬЗОВАТЕЛИ -->
 <div class="card">
-  <div class="card-title"><div class="ico pref">👥</div> Пользователи</div>
+  <div class="card-title"><div class="ico pref"></div> Пользователи</div>
   <div id="users-list" class="empty">Загрузка...</div>
 </div>
 
@@ -263,15 +234,16 @@
   async function setStatus() {
     const user_id = document.getElementById('status-user').value;
     const status = document.getElementById('status-select').value;
+    const days = parseInt(document.getElementById('status-days').value || '0');
     if (!user_id) { setResult('status-result', 'Укажите ID пользователя', false); return; }
     try {
       const r = await apiFetch(API_URL + "/api/owner/set_status", {
         method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({user_id: parseInt(user_id), status})
+        body: JSON.stringify({user_id: parseInt(user_id), status, days})
       });
       const d = await r.json();
       if (d.ok) {
-        setResult('status-result', `✅ Статус ${d.emoji} ${d.status} выдан`, true);
+        setResult('status-result', `Статус ${d.status} выдан${d.days ? ' на ' + d.days + ' дн.' : ' (бессрочно)'}`, true);
         loadUsers();
       } else {
         setResult('status-result', d.error || 'Ошибка', false);
@@ -281,14 +253,15 @@
 
   async function setStatusAll() {
     const status = document.getElementById('status-all-select').value;
+    const days = parseInt(document.getElementById('status-all-days').value || '0');
     try {
       const r = await apiFetch(API_URL + "/api/owner/set_status_all", {
         method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({status})
+        body: JSON.stringify({status, days})
       });
       const d = await r.json();
       if (d.ok) {
-        setResult('status-all-result', `✅ Статус ${d.emoji} ${d.status} выдан всем`, true);
+        setResult('status-all-result', `Статус ${d.status} выдан всем${d.days ? ' на ' + d.days + ' дн.' : ' (бессрочно)'}`, true);
         loadUsers();
       } else {
         setResult('status-all-result', d.error || 'Ошибка', false);
@@ -308,7 +281,7 @@
       const d = await r.json();
       if (d.ok) {
         const until = new Date(d.until * 1000).toLocaleString('ru-RU');
-        setResult('prem-result', `✅ Premium выдан до ${until}`, true);
+        setResult('prem-result', `Premium выдан до ${until}`, true);
         loadUsers();
       } else {
         setResult('prem-result', d.error || 'Ошибка', false);
@@ -326,7 +299,7 @@
       });
       const d = await r.json();
       if (d.ok) {
-        setResult('remove-result', `✅ Premium забран у ${user_id}`, true);
+        setResult('remove-result', `Premium забран у ${user_id}`, true);
         loadUsers();
       } else {
         setResult('remove-result', d.error || 'Ошибка', false);
@@ -344,7 +317,7 @@
       });
       const d = await r.json();
       if (d.ok) {
-        setResult('owner-result', val ? '✅ Владелец выдан' : '✅ Владелец снят', true);
+        setResult('owner-result', val ? 'Владелец выдан' : 'Владелец снят', true);
         loadUsers();
       } else {
         setResult('owner-result', d.error || 'Ошибка', false);
@@ -363,7 +336,7 @@
       });
       const d = await r.json();
       if (d.ok) {
-        setResult('prefix-result', `✅ Префикс изменён на ${prefix}`, true);
+        setResult('prefix-result', `Префикс изменён на ${prefix}`, true);
         loadUsers();
       } else {
         setResult('prefix-result', d.error || 'Ошибка', false);
@@ -393,15 +366,15 @@
           premStr = `<span class="badge prem">PREMIUM · ${timeStr.trim() || '≤1м'}</span>`;
         }
         const statusName = u.status || 'Global';
-        const statusEmoji = u.status_emoji || '🌍';
-        const statusClass = 'status-' + statusName.replace(/[^a-zA-ZА-Яа-яЁё]/g, '');
+        const statusTime = u.status_time_left ? ` · ${u.status_time_left}` : '';
+        const statusClass = 'status-badge status-' + statusName.replace(/[^a-zA-ZА-Яа-яЁё]/g, '');
         return `
           <div class="user-row">
             <div class="u-left">
               <div class="u-id">
                 ID: ${u.user_id}
-                ${u.is_owner ? '<span class="badge owner">👑 ВЛАДЕЛЕЦ</span>' : ''}
-                <span class="status-badge ${statusClass}">${statusEmoji} ${statusName}</span>
+                ${u.is_owner ? '<span class="badge owner">ВЛАДЕЛЕЦ</span>' : ''}
+                <span class="${statusClass}">${statusName}${statusTime}</span>
               </div>
               <div class="u-prefix">Префикс: ${u.prefix || '-GromMod'}</div>
             </div>
