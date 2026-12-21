@@ -147,10 +147,11 @@
     <option value="Администратор">Администратор</option>
     <option value="Разработчик">Разработчик</option>
     <option value="Тестер">Тестер</option>
-    <option value="BETA">BETA</option>
+    <option value="BETA">BETA тестирование</option>
   </select>
   <input id="status-days" class="field" type="number" placeholder="На сколько дней (пусто = бессрочно)" min="1">
   <button class="btn purple" onclick="setStatus()">Применить статус</button>
+  <button class="btn red" onclick="removeStatus()">Снять статус</button>
   <div class="result" id="status-result"></div>
 </div>
 
@@ -162,10 +163,11 @@
     <option value="Администратор">Администратор</option>
     <option value="Разработчик">Разработчик</option>
     <option value="Тестер">Тестер</option>
-    <option value="BETA">BETA</option>
+    <option value="BETA">BETA тестирование</option>
   </select>
   <input id="status-all-days" class="field" type="number" placeholder="На сколько дней (пусто = бессрочно)" min="1">
   <button class="btn blue" onclick="setStatusAll()">Выдать всем</button>
+  <button class="btn red" onclick="removeStatusAll()">Снять статус у всех</button>
   <div class="result" id="status-all-result"></div>
 </div>
 
@@ -243,7 +245,25 @@
       });
       const d = await r.json();
       if (d.ok) {
-        setResult('status-result', `Статус ${d.status} выдан${d.days ? ' на ' + d.days + ' дн.' : ' (бессрочно)'}`, true);
+        setResult('status-result', `Статус ${d.status_display || d.status} выдан${d.days ? ' на ' + d.days + ' дн.' : ' (бессрочно)'}`, true);
+        loadUsers();
+      } else {
+        setResult('status-result', d.error || 'Ошибка', false);
+      }
+    } catch (e) { setResult('status-result', 'Нет связи с сервером', false); }
+  }
+
+  async function removeStatus() {
+    const user_id = document.getElementById('status-user').value;
+    if (!user_id) { setResult('status-result', 'Укажите ID пользователя', false); return; }
+    try {
+      const r = await apiFetch(API_URL + "/api/owner/remove_status", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({user_id: parseInt(user_id)})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        setResult('status-result', 'Статус снят', true);
         loadUsers();
       } else {
         setResult('status-result', d.error || 'Ошибка', false);
@@ -261,7 +281,22 @@
       });
       const d = await r.json();
       if (d.ok) {
-        setResult('status-all-result', `Статус ${d.status} выдан всем${d.days ? ' на ' + d.days + ' дн.' : ' (бессрочно)'}`, true);
+        setResult('status-all-result', `Статус ${d.status_display || d.status} выдан всем${d.days ? ' на ' + d.days + ' дн.' : ' (бессрочно)'}`, true);
+        loadUsers();
+      } else {
+        setResult('status-all-result', d.error || 'Ошибка', false);
+      }
+    } catch (e) { setResult('status-all-result', 'Нет связи с сервером', false); }
+  }
+
+  async function removeStatusAll() {
+    try {
+      const r = await apiFetch(API_URL + "/api/owner/remove_status_all", {
+        method: "POST", headers: {"Content-Type": "application/json"}
+      });
+      const d = await r.json();
+      if (d.ok) {
+        setResult('status-all-result', 'Статус снят у всех', true);
         loadUsers();
       } else {
         setResult('status-all-result', d.error || 'Ошибка', false);
@@ -365,16 +400,16 @@
           if (days === 0 && mins > 0) timeStr += `${mins}м`;
           premStr = `<span class="badge prem">PREMIUM · ${timeStr.trim() || '≤1м'}</span>`;
         }
-        const statusName = u.status || 'Global';
+        const statusDisplay = u.status_display || u.status || 'Global';
         const statusTime = u.status_time_left ? ` · ${u.status_time_left}` : '';
-        const statusClass = 'status-badge status-' + statusName.replace(/[^a-zA-ZА-Яа-яЁё]/g, '');
+        const statusClass = 'status-badge status-' + (u.status || 'Global').replace(/[^a-zA-ZА-Яа-яЁё]/g, '');
         return `
           <div class="user-row">
             <div class="u-left">
               <div class="u-id">
                 ID: ${u.user_id}
                 ${u.is_owner ? '<span class="badge owner">ВЛАДЕЛЕЦ</span>' : ''}
-                <span class="${statusClass}">${statusName}${statusTime}</span>
+                <span class="${statusClass}">${statusDisplay}${statusTime}</span>
               </div>
               <div class="u-prefix">Префикс: ${u.prefix || '-GromMod'}</div>
             </div>
