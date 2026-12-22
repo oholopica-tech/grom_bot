@@ -170,18 +170,11 @@
   .login-btn:active { transform: scale(0.97); }
   .login-btn.shine { background: linear-gradient(120deg, #2b5278, #4da3ff, #6ec8ff, #2b5278); background-size: 300% 100%; animation: shine 3.5s linear infinite; box-shadow: 0 8px 20px rgba(77,163,255,0.35); }
   @keyframes shine { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
-  #music-btn { position: fixed; bottom: 14px; right: 14px; z-index: 10000; width: 46px; height: 46px; border-radius: 50%; background: #2b5278; border: none; color: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.4); transition: transform 0.12s ease, background 0.2s; }
-  #music-btn:active { transform: scale(0.92); }
-  #music-btn.playing { background: #1d8a4a; }
   #snow-canvas { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
 </style>
 </head>
 <body>
 
-<audio id="bg-music" loop preload="auto">
-  <source src="soffa.mp3" type="audio/mpeg">
-</audio>
-<button id="music-btn" onclick="toggleMusic()">🔇</button>
 <canvas id="snow-canvas"></canvas>
 
 <!-- ============ ЭКРАН ВХОДА ============ -->
@@ -310,15 +303,6 @@
     </div>
     <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:8px;" onclick="openChannel()">📢 Подписаться на канал</button>
     <button class="login-btn" style="background:#1d8a4a; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkChannelSub()">✅ Проверить подписку</button>
-  </div>
-
-  <div class="card" id="boost-card" style="display:none;">
-    <div class="settings-title" style="margin-bottom:8px;">🚀 Получить 3 дня Premium за буст</div>
-    <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
-      Бустните канал <b>@grommodst</b> и получите <b>3 дня Premium</b> бесплатно.
-    </div>
-    <button class="login-btn" style="background:#6a3fb5; padding:11px; font-size:14px; margin-bottom:8px;" onclick="openBoost()">🚀 Бустнуть канал</button>
-    <button class="login-btn" style="background:#1d8a4a; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkBoost()">✅ Проверить буст</button>
   </div>
 
   <div class="card" id="business-card" style="display:none;">
@@ -741,7 +725,7 @@ m — минуты, h — часы, d — дни, w — недели
       doxDesc: 'Сбор информации о пользователе (ID, имена, группы, сообщения) в личку владельца',
       afkDesc: 'Автоответчик на время отсутствия с КД на каждого собеседника',
       antiauthDesc: 'Удаляет спам-запросы на вход в аккаунт через сайты',
-      buyPremium: 'Купить Premium', logout: 'Завершить сессию (выйти)',
+      logout: 'Завершить сессию (выйти)',
       back: '‹ Назад', settingsTitle: '⌄ НАСТРОЙКИ',
       warnLimit: 'Сколько предупреждений до наказания',
       punishAtLimit: 'Наказание при достижении лимита',
@@ -759,7 +743,7 @@ m — минуты, h — часы, d — дни, w — недели
       doxDesc: 'Collects user info (ID, names, groups, messages) into owner DM',
       afkDesc: 'Auto-reply while away with cooldown per chat partner',
       antiauthDesc: 'Removes spam login requests via websites',
-      buyPremium: 'Buy Premium', logout: 'End session (logout)',
+      logout: 'End session (logout)',
       back: '‹ Back', settingsTitle: '⌄ SETTINGS',
       warnLimit: 'Warnings before punishment',
       punishAtLimit: 'Punishment at limit',
@@ -779,7 +763,6 @@ m — минуты, h — часы, d — дни, w — недели
   let userStatus = 'Global';
   let userStatusDisplay = 'Global';
   let statusUntil = 0;
-  let canUseBot = true;
 
   function setLang(lang, btn) {
     if (!I18N[lang]) lang = 'ru';
@@ -1117,23 +1100,6 @@ m — минуты, h — часы, d — дни, w — недели
     try { await apiFetch(API_URL + "/api/keepalive", { method: "POST" }); } catch (e) {}
   }, 60000);
 
-  let musicOn = false;
-  const audio = document.getElementById('bg-music');
-  const musicBtn = document.getElementById('music-btn');
-  function toggleMusic() {
-    if (!audio) return;
-    if (musicOn) {
-      audio.pause(); musicOn = false;
-      musicBtn.innerText = '🔇'; musicBtn.classList.remove('playing');
-    } else {
-      audio.volume = 0.55;
-      audio.play().then(() => {
-        musicOn = true; musicBtn.innerText = '🔊';
-        musicBtn.classList.add('playing');
-      }).catch(e => tg.showAlert('Не удалось запустить музыку'));
-    }
-  }
-
   if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
     const u = tg.initDataUnsafe.user;
     document.getElementById('user-name').innerText = u.username ? '@' + u.username : u.first_name;
@@ -1355,10 +1321,8 @@ m — минуты, h — часы, d — дни, w — недели
         renderUserNameStatus();
 
         const subCard = document.getElementById('sub-card');
-        const boostCard = document.getElementById('boost-card');
         const bizCard = document.getElementById('business-card');
         if (subCard) subCard.style.display = (!isPremiumNow && !d.bio_ok) ? 'block' : 'none';
-        if (boostCard) boostCard.style.display = isPremiumNow ? 'none' : 'block';
         if (bizCard) bizCard.style.display = businessAttached ? 'none' : 'block';
 
         startPremiumTimer();
@@ -1402,24 +1366,6 @@ m — минуты, h — часы, d — дни, w — недели
         loadProfile();
       } else {
         tg.showAlert(d.error || 'Вы ещё не подписаны на канал @grommodst');
-      }
-    } catch (e) { tg.showAlert('Нет связи с сервером'); }
-  }
-
-  function openBoost() {
-    tg.openTelegramLink('https://t.me/boost/grommodst');
-  }
-  async function checkBoost() {
-    try {
-      const r = await apiFetch(API_URL + "/api/check_boost", { method: "POST" });
-      const d = await r.json();
-      if (d.ok && d.boosted) {
-        tg.showAlert('Буст подтверждён! Вам активирован Premium на ' + (d.days || 3) + ' дня.');
-        loadProfile();
-      } else if (d.already_used) {
-        tg.showAlert('Вы уже получали Premium за буст. Повторно нельзя.');
-      } else {
-        tg.showAlert(d.error || 'Буст не найден. Бустните канал @grommodst и проверьте снова.');
       }
     } catch (e) { tg.showAlert('Нет связи с сервером'); }
   }
