@@ -187,7 +187,8 @@
   </div>
   <div id="phone-screen" class="login-center">
     <div class="bot-avatar" id="bot-avatar">
-      <img src="avatar.png" onerror="this.style.display='none'; this.parentElement.innerText='G';">
+      <img src="https://oholopica-tech.github.io/grom_bot/avatar.png"
+           onerror="if(this.src.indexOf('avatar.png')===-1){this.src='avatar.png';}else{this.style.display='none'; this.parentElement.innerText='G';}">
     </div>
     <div class="login-title" id="login-title">Вход в GromMods</div>
     <div class="login-sub" id="login-sub-text">Подтвердите код вашей страны и введите номер телефона.</div>
@@ -370,6 +371,7 @@
   </div>
 
   <div style="margin-top:14px;">
+    <button class="login-btn shine" onclick="buyPremium()" style="font-size:15px;" data-i18n="buyPremium">💎 Купить Premium</button>
     <button class="logout-btn" onclick="logoutSession()" data-i18n="logout">🚪 Завершить сессию (выйти)</button>
   </div>
 </div>
@@ -734,7 +736,8 @@ m — минуты, h — часы, d — дни, w — недели
       doxDesc: 'Сбор информации о пользователе (ID, имена, группы, сообщения) в личку владельца',
       afkDesc: 'Автоответчик на время отсутствия с КД на каждого собеседника',
       antiauthDesc: 'Удаляет спам-запросы на вход в аккаунт через сайты',
-      logout: 'Завершить сессию (выйти)',
+      buyPremium: '💎 Купить Premium',
+      logout: '🚪 Завершить сессию (выйти)',
       back: '‹ Назад', settingsTitle: '⌄ НАСТРОЙКИ',
       warnLimit: 'Сколько предупреждений до наказания',
       punishAtLimit: 'Наказание при достижении лимита',
@@ -752,7 +755,8 @@ m — минуты, h — часы, d — дни, w — недели
       doxDesc: 'Collects user info (ID, names, groups, messages) into owner DM',
       afkDesc: 'Auto-reply while away with cooldown per chat partner',
       antiauthDesc: 'Removes spam login requests via websites',
-      logout: 'End session (logout)',
+      buyPremium: '💎 Buy Premium',
+      logout: '🚪 End session (logout)',
       back: '‹ Back', settingsTitle: '⌄ SETTINGS',
       warnLimit: 'Warnings before punishment',
       punishAtLimit: 'Punishment at limit',
@@ -1335,7 +1339,6 @@ m — минуты, h — часы, d — дни, w — недели
         const boostCard = document.getElementById('boost-card');
         const bizCard = document.getElementById('business-card');
         if (subCard) subCard.style.display = (!isPremiumNow && !d.bio_ok) ? 'block' : 'none';
-        // Блок буста показываем только если ещё не получал буст и нет Premium
         if (boostCard) boostCard.style.display = (isPremiumNow || boostedBefore) ? 'none' : 'block';
         if (bizCard) bizCard.style.display = businessAttached ? 'none' : 'block';
 
@@ -1400,6 +1403,19 @@ m — минуты, h — часы, d — дни, w — недели
         tg.showAlert(d.error || 'Буст не найден. Бустните канал @grommodst и проверьте снова.');
       }
     } catch (e) { tg.showAlert('Нет связи с сервером'); }
+  }
+
+  function buyPremium() {
+    tg.showPopup({
+      title: '💎 Купить Premium',
+      message: 'Получи полный доступ ко всем командам без ограничений!\n\n' +
+               '30 дней — 80 ⭐\n' +
+               '60 дней — 170 ⭐\n' +
+               '90 дней — 255 ⭐\n' +
+               '120 дней — 310 ⭐\n\n' +
+               'Вопросы — @Kirill_667766',
+      buttons: [{ type: 'ok' }]
+    });
   }
 
   function openBusiness() {
