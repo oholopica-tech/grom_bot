@@ -127,6 +127,11 @@
   .status-Тестер { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #f5a623; }
   .status-BETA { background: linear-gradient(135deg, #2a1f4a, #1e143a); color: #af92ff; }
   .empty { color: #708499; font-size: 13px; text-align: center; padding: 10px; }
+  .access-state {
+    font-size: 12px; color: #8aa0b5; margin-top: 6px; min-height: 16px;
+  }
+  .access-state.open { color: #34c759; font-weight: 700; }
+  .access-state.closed { color: #ff6b6b; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -143,12 +148,12 @@
 <div class="card">
   <div class="card-title"><div class="ico acc"></div> Доступ к боту</div>
   <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
-    <b>Закрыто</b> — доступ только у тех, кому выдан статус (BETA/Тестер/Разработчик/Администратор).<br>
-    <b>Открыто</b> — бот доступен всем (Global).
+    <b>Открыто</b> — бот доступен всем (Global), включая новых пользователей.<br>
+    <b>Закрыто</b> — бот на BETA-тестировании, доступ только тем, кому выдан статус.
   </div>
-  <button class="btn green" onclick="setAccessAll(true)">Открыть доступ всем (Global)</button>
-  <button class="btn red" onclick="setAccessAll(false)">Закрыть доступ (только BETA/статусы)</button>
-  <div class="result" id="access-result"></div>
+  <button class="btn green" onclick="setAccess(true)">🌍 Открыть доступ всем (Global)</button>
+  <button class="btn red" onclick="setAccess(false)">🚧 Закрыть на BETA-тестирование</button>
+  <div class="access-state" id="access-state">Загрузка...</div>
 </div>
 
 <!-- СТАТУС ОДНОМУ -->
@@ -156,32 +161,15 @@
   <div class="card-title"><div class="ico stat"></div> Выдать статус пользователю</div>
   <input id="status-user" class="field" type="number" placeholder="ID пользователя">
   <select id="status-select" class="status-select">
-    <option value="Global">Global</option>
-    <option value="Администратор">Администратор</option>
-    <option value="Разработчик">Разработчик</option>
-    <option value="Тестер">Тестер</option>
     <option value="BETA">BETA тестирование</option>
+    <option value="Тестер">Тестер</option>
+    <option value="Разработчик">Разработчик</option>
+    <option value="Администратор">Администратор</option>
   </select>
   <input id="status-days" class="field" type="number" placeholder="На сколько дней (пусто = бессрочно)" min="1">
   <button class="btn purple" onclick="setStatus()">Применить статус</button>
   <button class="btn red" onclick="removeStatus()">Снять статус</button>
   <div class="result" id="status-result"></div>
-</div>
-
-<!-- СТАТУС ВСЕМ -->
-<div class="card">
-  <div class="card-title"><div class="ico stat"></div> Выдать статус всем сразу</div>
-  <select id="status-all-select" class="status-select">
-    <option value="Global">Global</option>
-    <option value="Администратор">Администратор</option>
-    <option value="Разработчик">Разработчик</option>
-    <option value="Тестер">Тестер</option>
-    <option value="BETA">BETA тестирование</option>
-  </select>
-  <input id="status-all-days" class="field" type="number" placeholder="На сколько дней (пусто = бессрочно)" min="1">
-  <button class="btn blue" onclick="setStatusAll()">Выдать всем</button>
-  <button class="btn red" onclick="removeStatusAll()">Снять статус у всех</button>
-  <div class="result" id="status-all-result"></div>
 </div>
 
 <!-- ПРЕМИУМ -->
@@ -246,34 +234,38 @@
     el.className = 'result ' + (ok === true ? 'ok' : ok === false ? 'err' : '');
   }
 
-  async function setAccessAll(open) {
+  async function loadAccess() {
     try {
-      if (open) {
-        const r = await apiFetch(API_URL + "/api/owner/set_status_all", {
-          method: "POST", headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({status: "Global", days: 0})
-        });
-        const d = await r.json();
-        if (d.ok) {
-          setResult('access-result', 'Доступ открыт всем (Global)', true);
-          loadUsers();
+      const r = await apiFetch(API_URL + "/api/owner/access");
+      const d = await r.json();
+      const el = document.getElementById('access-state');
+      if (d.ok) {
+        if (d.access_open) {
+          el.innerText = '🌍 Доступ открыт всем (Global)';
+          el.className = 'access-state open';
         } else {
-          setResult('access-result', d.error || 'Ошибка', false);
-        }
-      } else {
-        const r = await apiFetch(API_URL + "/api/owner/set_status_all", {
-          method: "POST", headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({status: "BETA", days: 0})
-        });
-        const d = await r.json();
-        if (d.ok) {
-          setResult('access-result', 'Доступ закрыт — только BETA/статусы', true);
-          loadUsers();
-        } else {
-          setResult('access-result', d.error || 'Ошибка', false);
+          el.innerText = '🚧 Доступ закрыт — бот на BETA-тестировании';
+          el.className = 'access-state closed';
         }
       }
-    } catch (e) { setResult('access-result', 'Нет связи с сервером', false); }
+    } catch (e) {
+      document.getElementById('access-state').innerText = 'Не удалось загрузить статус доступа';
+    }
+  }
+
+  async function setAccess(open) {
+    try {
+      const r = await apiFetch(API_URL + "/api/owner/set_access", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({open})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        await loadAccess();
+      } else {
+        alert(d.error || 'Ошибка');
+      }
+    } catch (e) { alert('Нет связи с сервером'); }
   }
 
   async function setStatus() {
@@ -312,39 +304,6 @@
         setResult('status-result', d.error || 'Ошибка', false);
       }
     } catch (e) { setResult('status-result', 'Нет связи с сервером', false); }
-  }
-
-  async function setStatusAll() {
-    const status = document.getElementById('status-all-select').value;
-    const days = parseInt(document.getElementById('status-all-days').value || '0');
-    try {
-      const r = await apiFetch(API_URL + "/api/owner/set_status_all", {
-        method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({status, days})
-      });
-      const d = await r.json();
-      if (d.ok) {
-        setResult('status-all-result', `Статус ${d.status_display || d.status} выдан всем${d.days ? ' на ' + d.days + ' дн.' : ' (бессрочно)'}`, true);
-        loadUsers();
-      } else {
-        setResult('status-all-result', d.error || 'Ошибка', false);
-      }
-    } catch (e) { setResult('status-all-result', 'Нет связи с сервером', false); }
-  }
-
-  async function removeStatusAll() {
-    try {
-      const r = await apiFetch(API_URL + "/api/owner/remove_status_all", {
-        method: "POST", headers: {"Content-Type": "application/json"}
-      });
-      const d = await r.json();
-      if (d.ok) {
-        setResult('status-all-result', 'Статус снят у всех', true);
-        loadUsers();
-      } else {
-        setResult('status-all-result', d.error || 'Ошибка', false);
-      }
-    } catch (e) { setResult('status-all-result', 'Нет связи с сервером', false); }
   }
 
   async function givePremium() {
@@ -464,6 +423,7 @@
     }
   }
 
+  loadAccess();
   loadUsers();
 </script>
 </body>
