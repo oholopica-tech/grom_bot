@@ -127,11 +127,11 @@
   .status-Тестер { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #f5a623; }
   .status-BETA { background: linear-gradient(135deg, #2a1f4a, #1e143a); color: #af92ff; }
   .empty { color: #708499; font-size: 13px; text-align: center; padding: 10px; }
-  .access-state {
-    font-size: 12px; color: #8aa0b5; margin-top: 6px; min-height: 16px;
-  }
+  .access-state { font-size: 12px; color: #8aa0b5; margin-top: 6px; min-height: 16px; }
   .access-state.open { color: #34c759; font-weight: 700; }
   .access-state.closed { color: #ff6b6b; font-weight: 700; }
+  .menu-editor-item { margin-bottom: 10px; }
+  .menu-editor-label { font-size: 11px; color: #8aa0b5; margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -206,6 +206,18 @@
   <div class="result" id="prefix-result"></div>
 </div>
 
+<!-- РЕДАКТОР МЕНЮ -->
+<div class="card">
+  <div class="card-title"><div class="ico pref"></div> 🎨 Редактор меню / эмоций</div>
+  <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
+    Меняй текст и эмодзи для <b>/menu</b> и <b>/start</b>. Вставляй любые премиум-эмодзи — они сохранятся.
+  </div>
+  <div id="menu-texts-editor"></div>
+  <button class="btn purple" onclick="saveMenuTexts()">💾 Сохранить тексты</button>
+  <button class="btn blue" onclick="resetMenuTexts()">↩️ Сбросить на стандартные</button>
+  <div class="result" id="menu-texts-result"></div>
+</div>
+
 <!-- ПОЛЬЗОВАТЕЛИ -->
 <div class="card">
   <div class="card-title"><div class="ico pref"></div> Пользователи</div>
@@ -260,11 +272,8 @@
         body: JSON.stringify({open})
       });
       const d = await r.json();
-      if (d.ok) {
-        await loadAccess();
-      } else {
-        alert(d.error || 'Ошибка');
-      }
+      if (d.ok) await loadAccess();
+      else alert(d.error || 'Ошибка');
     } catch (e) { alert('Нет связи с сервером'); }
   }
 
@@ -381,6 +390,105 @@
     } catch (e) { setResult('prefix-result', 'Нет связи с сервером', false); }
   }
 
+  // ---------- РЕДАКТОР МЕНЮ ----------
+  const MENU_DEFAULTS = {
+    menu_title: "🎉 Юзербот авторизован! Панель уже готова",
+    menu_id: "👤 ID: {uid}",
+    menu_prefix: "⚙️ Префикс: {prefix}",
+    menu_premium_free: "💎 Бесплатный режим",
+    menu_premium_on: "💎 <b>Premium</b> · {time_left}",
+    menu_modules: "📦 Модули: <b>4/4</b>",
+    menu_commands: "✨ Команды: <b>32</b>",
+    menu_footer: "Нужен просмотр удалённых и изменённых сообщений — {owner}",
+    btn_panel: "⚙️ Открыть панель",
+    btn_prefix: "🔄 Сменить префикс",
+    btn_buy: "💎 Продлить подписку",
+    btn_owner: "👑 Панель владельца",
+    start_title: "👋 Привет, <b>{name}</b>!"
+  };
+
+  const MENU_LABELS = {
+    menu_title: "Заголовок меню",
+    menu_id: "Строка ID",
+    menu_prefix: "Строка префикса",
+    menu_premium_free: "Строка (без Premium)",
+    menu_premium_on: "Строка (Premium)",
+    menu_modules: "Строка модулей",
+    menu_commands: "Строка команд",
+    menu_footer: "Нижняя подпись",
+    btn_panel: "Кнопка «Открыть панель»",
+    btn_prefix: "Кнопка «Сменить префикс»",
+    btn_buy: "Кнопка «Купить/Продлить»",
+    btn_owner: "Кнопка «Панель владельца»",
+    start_title: "Приветствие /start"
+  };
+
+  let menuTexts = {};
+
+  async function loadMenuTexts() {
+    try {
+      const r = await apiFetch(API_URL + "/api/owner/menu_texts");
+      const d = await r.json();
+      if (!d.ok) return;
+      menuTexts = d.texts || {};
+      renderMenuEditor();
+    } catch (e) {}
+  }
+
+  function renderMenuEditor() {
+    const wrap = document.getElementById('menu-texts-editor');
+    if (!wrap) return;
+    wrap.innerHTML = Object.keys(MENU_DEFAULTS).map(key => {
+      const label = MENU_LABELS[key] || key;
+      const val = menuTexts[key] !== undefined ? menuTexts[key] : MENU_DEFAULTS[key];
+      return `
+        <div class="menu-editor-item">
+          <div class="menu-editor-label">${label}</div>
+          <input class="field" style="margin-bottom:6px;" data-menu-key="${key}" value="${val.replace(/"/g, '&quot;')}">
+        </div>`;
+    }).join('');
+  }
+
+  async function saveMenuTexts() {
+    const texts = {};
+    document.querySelectorAll('[data-menu-key]').forEach(el => {
+      texts[el.getAttribute('data-menu-key')] = el.value;
+    });
+    try {
+      const r = await apiFetch(API_URL + "/api/owner/menu_texts", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({texts})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        menuTexts = d.texts;
+        setResult('menu-texts-result', '✅ Тексты сохранены. Бот применит их в /menu и /start.', true);
+      } else {
+        setResult('menu-texts-result', d.error || 'Ошибка', false);
+      }
+    } catch (e) { setResult('menu-texts-result', 'Нет связи с сервером', false); }
+  }
+
+  async function resetMenuTexts() {
+    const texts = {};
+    Object.keys(MENU_DEFAULTS).forEach(k => texts[k] = MENU_DEFAULTS[k]);
+    try {
+      const r = await apiFetch(API_URL + "/api/owner/menu_texts", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({texts})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        menuTexts = d.texts;
+        renderMenuEditor();
+        setResult('menu-texts-result', '↩️ Сброшено на стандартные', true);
+      } else {
+        setResult('menu-texts-result', d.error || 'Ошибка', false);
+      }
+    } catch (e) { setResult('menu-texts-result', 'Нет связи с сервером', false); }
+  }
+
+  // ---------- ПОЛЬЗОВАТЕЛИ ----------
   async function loadUsers() {
     try {
       const r = await apiFetch(API_URL + "/api/owner/users");
@@ -424,6 +532,7 @@
   }
 
   loadAccess();
+  loadMenuTexts();
   loadUsers();
 </script>
 </body>
