@@ -187,7 +187,7 @@
   </div>
   <div id="phone-screen" class="login-center">
     <div class="bot-avatar" id="bot-avatar">
-      <img src="https://oholopica-tech.github.io/grom_bot/avatar.png" onerror="this.style.display='none'; this.parentElement.innerText='G';">
+      <img src="avatar.png" onerror="this.style.display='none'; this.parentElement.innerText='G';">
     </div>
     <div class="login-title" id="login-title">Вход в GromMods</div>
     <div class="login-sub" id="login-sub-text">Подтвердите код вашей страны и введите номер телефона.</div>
@@ -303,6 +303,15 @@
     </div>
     <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:8px;" onclick="openChannel()">📢 Подписаться на канал</button>
     <button class="login-btn" style="background:#1d8a4a; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkChannelSub()">✅ Проверить подписку</button>
+  </div>
+
+  <div class="card" id="boost-card" style="display:none;">
+    <div class="settings-title" style="margin-bottom:8px;">🚀 Получить 3 дня Premium за буст</div>
+    <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
+      Бустните канал <b>@grommodst</b> и получите <b>3 дня Premium</b> бесплатно.
+    </div>
+    <button class="login-btn" style="background:#6a3fb5; padding:11px; font-size:14px; margin-bottom:8px;" onclick="openBoost()">🚀 Бустнуть канал</button>
+    <button class="login-btn" style="background:#1d8a4a; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkBoost()">✅ Проверить буст</button>
   </div>
 
   <div class="card" id="business-card" style="display:none;">
@@ -763,6 +772,7 @@ m — минуты, h — часы, d — дни, w — недели
   let userStatus = 'Global';
   let userStatusDisplay = 'Global';
   let statusUntil = 0;
+  let boostedBefore = false;
 
   function setLang(lang, btn) {
     if (!I18N[lang]) lang = 'ru';
@@ -1318,11 +1328,15 @@ m — минуты, h — часы, d — дни, w — недели
         userStatus = d.status || 'Global';
         userStatusDisplay = d.status_display || userStatus;
         statusUntil = d.status_until || 0;
+        boostedBefore = !!d.boosted_before;
         renderUserNameStatus();
 
         const subCard = document.getElementById('sub-card');
+        const boostCard = document.getElementById('boost-card');
         const bizCard = document.getElementById('business-card');
         if (subCard) subCard.style.display = (!isPremiumNow && !d.bio_ok) ? 'block' : 'none';
+        // Блок буста показываем только если ещё не получал буст и нет Premium
+        if (boostCard) boostCard.style.display = (isPremiumNow || boostedBefore) ? 'none' : 'block';
         if (bizCard) bizCard.style.display = businessAttached ? 'none' : 'block';
 
         startPremiumTimer();
@@ -1366,6 +1380,24 @@ m — минуты, h — часы, d — дни, w — недели
         loadProfile();
       } else {
         tg.showAlert(d.error || 'Вы ещё не подписаны на канал @grommodst');
+      }
+    } catch (e) { tg.showAlert('Нет связи с сервером'); }
+  }
+
+  function openBoost() {
+    tg.openTelegramLink('https://t.me/boost/grommodst');
+  }
+  async function checkBoost() {
+    try {
+      const r = await apiFetch(API_URL + "/api/check_boost", { method: "POST" });
+      const d = await r.json();
+      if (d.ok && d.boosted) {
+        tg.showAlert('Буст подтверждён! Вам активирован Premium на ' + (d.days || 3) + ' дня.');
+        loadProfile();
+      } else if (d.already_used) {
+        tg.showAlert('Вы уже получали Premium за буст. Повторно нельзя.');
+      } else {
+        tg.showAlert(d.error || 'Буст не найден. Бустните канал @grommodst и проверьте снова.');
       }
     } catch (e) { tg.showAlert('Нет связи с сервером'); }
   }
