@@ -407,14 +407,14 @@
   </div>
 
   <div class="cmd-card" data-id="cmd-promote" data-search="promote админ права повысить">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModpromote &lt;кто&gt; [уровень] [ранг]</span></div><div class="switch on" data-state="cmd-promote" onclick="toggleCmd(this, 'cmd-promote')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__promote &lt;кто&gt; [уровень] [ранг]</span></div><div class="switch on" data-state="cmd-promote" onclick="toggleCmd(this, 'cmd-promote')"></div></div>
     <div class="cmd-desc">Делает человека администратором чата
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Сколько дать прав:
   min — только значок админа, без прав (так по умолчанию)
   medium — все обычные права, но новых админов назначать не сможет
   full — всё, включая назначение других админов
-Подпись под именем пишется последней: -GromModpromote @vasya full Модератор
+Подпись под именем пишется последней: __PREFIX__promote @vasya full Модератор
 Больше своих прав выдать нельзя — чего нет у вас, того не будет и у него</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого повысить</span><span class="arg-req">обязателен</span></div>
     <div class="cmd-args"><span class="arg-name">уровень</span><span class="arg-name" style="color:#708499">min, medium или full</span><span class="arg-opt">опционально</span></div>
@@ -422,7 +422,7 @@
   </div>
 
   <div class="cmd-card" data-id="cmd-demote" data-search="demote снять админа понизить">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdemote &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-demote" onclick="toggleCmd(this, 'cmd-demote')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__demote &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-demote" onclick="toggleCmd(this, 'cmd-demote')"></div></div>
     <div class="cmd-desc">Забирает у человека права администратора
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Владельца чата понизить нельзя, так устроен Telegram</div>
@@ -430,77 +430,77 @@
   </div>
 
   <div class="cmd-card" data-id="cmd-pin" data-search="pin закрепить сообщение">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModpin [громко]</span></div><div class="switch on" data-state="cmd-pin" onclick="toggleCmd(this, 'cmd-pin')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__pin [громко]</span></div><div class="switch on" data-state="cmd-pin" onclick="toggleCmd(this, 'cmd-pin')"></div></div>
     <div class="cmd-desc">Закрепляет сообщение в шапке чата
-Ответьте -GromModpin на то сообщение, которое нужно закрепить
+Ответьте __PREFIX__pin на то сообщение, которое нужно закрепить
 Тихо или громко:
-  -GromModpin — закрепит без шума
-  -GromModpin loud — всем участникам придёт уведомление
-Открепить обратно: -GromModunpin</div>
+  __PREFIX__pin — закрепит без шума
+  __PREFIX__pin loud — всем участникам придёт уведомление
+Открепить обратно: __PREFIX__unpin</div>
     <div class="cmd-args"><span class="arg-name">громко</span><span class="arg-name" style="color:#708499">loud — с уведомлением</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-unpin" data-search="unpin открепить">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModunpin [все]</span></div><div class="switch on" data-state="cmd-unpin" onclick="toggleCmd(this, 'cmd-unpin')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unpin [все]</span></div><div class="switch on" data-state="cmd-unpin" onclick="toggleCmd(this, 'cmd-unpin')"></div></div>
     <div class="cmd-desc">Снимает сообщение из шапки чата
-Одно — ответьте -GromModunpin на закреплённое сообщение
-Все сразу — -GromModunpin all</div>
+Одно — ответьте __PREFIX__unpin на закреплённое сообщение
+Все сразу — __PREFIX__unpin all</div>
     <div class="cmd-args"><span class="arg-name">все</span><span class="arg-name" style="color:#708499">all — снять все</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-kick" data-search="kick выгнать">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModkick &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-kick" onclick="toggleCmd(this, 'cmd-kick')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__kick &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-kick" onclick="toggleCmd(this, 'cmd-kick')"></div></div>
     <div class="cmd-desc">Выгоняет человека из чата, но вернуться он сможет
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
-Причину можно дописать в конце: -GromModkick @vasya за рекламу
-Нужно, чтобы не вернулся? Тогда -GromModban</div>
+Причину можно дописать в конце: __PREFIX__kick @vasya за рекламу
+Нужно, чтобы не вернулся? Тогда __PREFIX__ban</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого выгнать</span><span class="arg-req">обязателен</span></div>
     <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-dkick" data-search="dkick удалить выгнать">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdkick [причина]</span></div><div class="switch on" data-state="cmd-dkick" onclick="toggleCmd(this, 'cmd-dkick')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dkick [причина]</span></div><div class="switch on" data-state="cmd-dkick" onclick="toggleCmd(this, 'cmd-dkick')"></div></div>
     <div class="cmd-desc">Удаляет сообщение и выгоняет того, кто его написал
 Ответьте этой командой на сообщение — оно пропадёт, а автора выгонит из чата
-Причину можно дописать в конце: -GromModdkick за рекламу
-Вернуться он сможет — чтобы не смог, есть -GromModdban</div>
+Причину можно дописать в конце: __PREFIX__dkick за рекламу
+Вернуться он сможет — чтобы не смог, есть __PREFIX__dban</div>
     <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-ban" data-search="ban забанить">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModban &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-ban" onclick="toggleCmd(this, 'cmd-ban')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__ban &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-ban" onclick="toggleCmd(this, 'cmd-ban')"></div></div>
     <div class="cmd-desc">Выгоняет человека навсегда — вернуться он не сможет
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
-Причину можно дописать в конце: -GromModban @vasya за рекламу
-Передумали — -GromModunban вернёт возможность зайти
-Нужен бан на время? Тогда -GromModtban</div>
+Причину можно дописать в конце: __PREFIX__ban @vasya за рекламу
+Передумали — __PREFIX__unban вернёт возможность зайти
+Нужен бан на время? Тогда __PREFIX__tban</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
     <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-dban" data-search="dban удалить забанить">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdban [причина]</span></div><div class="switch on" data-state="cmd-dban" onclick="toggleCmd(this, 'cmd-dban')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dban [причина]</span></div><div class="switch on" data-state="cmd-dban" onclick="toggleCmd(this, 'cmd-dban')"></div></div>
     <div class="cmd-desc">Удаляет сообщение и банит того, кто его написал
 Ответьте этой командой на сообщение — оно пропадёт, а автор больше не зайдёт
-Причину можно дописать в конце: -GromModdban за рекламу
-Передумали — -GromModunban вернёт возможность зайти</div>
+Причину можно дописать в конце: __PREFIX__dban за рекламу
+Передумали — __PREFIX__unban вернёт возможность зайти</div>
     <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-tban" data-search="tban временный бан">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModtban &lt;кто&gt; &lt;время&gt;</span></div><div class="switch on" data-state="cmd-tban" onclick="toggleCmd(this, 'cmd-tban')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__tban &lt;кто&gt; &lt;время&gt;</span></div><div class="switch on" data-state="cmd-tban" onclick="toggleCmd(this, 'cmd-tban')"></div></div>
     <div class="cmd-desc">Банит человека на время — потом он сможет вернуться сам
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Срок пишется буквой: m — минуты, h — часы, d — дни, w — недели
-  -GromModtban @vasya 2d — на два дня
-  -GromModtban @vasya 1h30m — на полтора часа
-Снять раньше срока: -GromModunban</div>
+  __PREFIX__tban @vasya 2d — на два дня
+  __PREFIX__tban @vasya 1h30m — на полтора часа
+Снять раньше срока: __PREFIX__unban</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
     <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-req">обязателен</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-unban" data-search="unban разбанить">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModunban &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unban" onclick="toggleCmd(this, 'cmd-unban')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unban &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unban" onclick="toggleCmd(this, 'cmd-unban')"></div></div>
     <div class="cmd-desc">Снимает бан — человек снова может зайти в чат
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Сам он в чат не вернётся, придётся зайти заново по ссылке</div>
@@ -508,162 +508,162 @@
   </div>
 
   <div class="cmd-card" data-id="cmd-mute" data-search="mute мут">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModmute &lt;кто&gt; [время]</span></div><div class="switch on" data-state="cmd-mute" onclick="toggleCmd(this, 'cmd-mute')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__mute &lt;кто&gt; [время]</span></div><div class="switch on" data-state="cmd-mute" onclick="toggleCmd(this, 'cmd-mute')"></div></div>
     <div class="cmd-desc">Запрещает человеку писать, но из чата не выгоняет
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Навсегда или на время:
-  -GromModmute @vasya — пока сами не снимете
-  -GromModmute @vasya 30m — на полчаса
+  __PREFIX__mute @vasya — пока сами не снимете
+  __PREFIX__mute @vasya 30m — на полчаса
 m — минуты, h — часы, d — дни, w — недели
-Снять: -GromModunmute</div>
+Снять: __PREFIX__unmute</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого замутить</span><span class="arg-req">обязателен</span></div>
     <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-dmute" data-search="dmute удалить мут">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdmute [время]</span></div><div class="switch on" data-state="cmd-dmute" onclick="toggleCmd(this, 'cmd-dmute')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dmute [время]</span></div><div class="switch on" data-state="cmd-dmute" onclick="toggleCmd(this, 'cmd-dmute')"></div></div>
     <div class="cmd-desc">Удаляет сообщение и запрещает писать тому, кто его написал
 Ответьте этой командой на сообщение — оно пропадёт, а автор замолчит
 Навсегда или на время:
-  -GromModdmute — пока сами не снимете
-  -GromModdmute 30m — на полчаса
+  __PREFIX__dmute — пока сами не снимете
+  __PREFIX__dmute 30m — на полчаса
 m — минуты, h — часы, d — дни, w — недели
-Снять: -GromModunmute</div>
+Снять: __PREFIX__unmute</div>
     <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-unmute" data-search="unmute размутить">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModunmute &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unmute" onclick="toggleCmd(this, 'cmd-unmute')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unmute &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unmute" onclick="toggleCmd(this, 'cmd-unmute')"></div></div>
     <div class="cmd-desc">Возвращает человеку возможность писать в чат
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого размутить</span><span class="arg-req">обязателен</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-mutechat" data-search="mutechat мут чата">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModmutechat</span></div><div class="switch on" data-state="cmd-mutechat" onclick="toggleCmd(this, 'cmd-mutechat')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__mutechat</span></div><div class="switch on" data-state="cmd-mutechat" onclick="toggleCmd(this, 'cmd-mutechat')"></div></div>
     <div class="cmd-desc">Запрещает писать всем участникам чата — говорить смогут только админы
 Остальные ограничения чата не трогает
-Вернуть всем голос: -GromModunmutechat</div>
+Вернуть всем голос: __PREFIX__unmutechat</div>
   </div>
 
   <div class="cmd-card" data-id="cmd-unmutechat" data-search="unmutechat размут чата">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModunmutechat</span></div><div class="switch on" data-state="cmd-unmutechat" onclick="toggleCmd(this, 'cmd-unmutechat')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unmutechat</span></div><div class="switch on" data-state="cmd-unmutechat" onclick="toggleCmd(this, 'cmd-unmutechat')"></div></div>
     <div class="cmd-desc">Снова разрешает всем участникам писать в чат
 Остальные ограничения чата не трогает</div>
   </div>
 
   <div class="cmd-card" data-id="cmd-gban" data-search="gban глобальный бан">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModgban &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-gban" onclick="toggleCmd(this, 'cmd-gban')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__gban &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-gban" onclick="toggleCmd(this, 'cmd-gban')"></div></div>
     <div class="cmd-desc">Банит человека сразу во всех чатах, где вы админ
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
-Причину можно дописать в конце: -GromModgban @vasya спамер
+Причину можно дописать в конце: __PREFIX__gban @vasya спамер
 Что происходит:
   проходит по всем вашим чатам и банит его в каждом
-  заносит его в список — посмотреть можно через -GromModglist
+  заносит его в список — посмотреть можно через __PREFIX__glist
   если он потом напишет в чате, где вы админ, — забанится и там
-Это надолго и во многих чатах сразу. Для одного чата хватит -GromModban
-Снять: -GromModungban</div>
+Это надолго и во многих чатах сразу. Для одного чата хватит __PREFIX__ban
+Снять: __PREFIX__ungban</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
     <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-gmute" data-search="gmute глобальный мут">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModgmute &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-gmute" onclick="toggleCmd(this, 'cmd-gmute')"></div></div>
-    <div class="cmd-desc">То же, что -GromModgban, только человек остаётся в чатах и просто не может писать
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__gmute &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-gmute" onclick="toggleCmd(this, 'cmd-gmute')"></div></div>
+    <div class="cmd-desc">То же, что __PREFIX__gban, только человек остаётся в чатах и просто не может писать
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
-Причину можно дописать в конце: -GromModgmute @vasya флудит
-Проходит по всем вашим чатам, мутит в каждом и заносит в -GromModglist
-Снять: -GromModungmute</div>
+Причину можно дописать в конце: __PREFIX__gmute @vasya флудит
+Проходит по всем вашим чатам, мутит в каждом и заносит в __PREFIX__glist
+Снять: __PREFIX__ungmute</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого замутить</span><span class="arg-req">обязателен</span></div>
     <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-ungban" data-search="ungban снять глобальный бан">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModungban &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-ungban" onclick="toggleCmd(this, 'cmd-ungban')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__ungban &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-ungban" onclick="toggleCmd(this, 'cmd-ungban')"></div></div>
     <div class="cmd-desc">Снимает глобальный бан во всех чатах разом
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
-Убирает его из -GromModglist и снимает ограничения везде, где вы админ</div>
+Убирает его из __PREFIX__glist и снимает ограничения везде, где вы админ</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого простить</span><span class="arg-req">обязателен</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-ungmute" data-search="ungmute снять глобальный мут">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModungmute &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-ungmute" onclick="toggleCmd(this, 'cmd-ungmute')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__ungmute &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-ungmute" onclick="toggleCmd(this, 'cmd-ungmute')"></div></div>
     <div class="cmd-desc">Снимает глобальный мут во всех чатах разом
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
-Убирает его из -GromModglist и снимает ограничения везде, где вы админ</div>
+Убирает его из __PREFIX__glist и снимает ограничения везде, где вы админ</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого простить</span><span class="arg-req">обязателен</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-glist" data-search="glist список глобальных банов">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModglist</span><span class="cmd-alias" onclick="copyCommand(this)">-GromModgbanlist</span></div><div class="switch on" data-state="cmd-glist" onclick="toggleCmd(this, 'cmd-glist')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__glist</span><span class="cmd-alias" onclick="copyCommand(this)">__PREFIX__gbanlist</span></div><div class="switch on" data-state="cmd-glist" onclick="toggleCmd(this, 'cmd-glist')"></div></div>
     <div class="cmd-desc">Показывает всех, кого вы забанили или замутили глобально
 Рядом с каждым — причина, если вы её указывали
-Снять: -GromModungban или -GromModungmute</div>
+Снять: __PREFIX__ungban или __PREFIX__ungmute</div>
   </div>
 
   <div class="cmd-card" data-id="cmd-setgpic" data-search="setgpic аватарка чата">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModsetgpic</span><span class="cmd-alias" onclick="copyCommand(this)">-GromModecp</span></div><div class="switch on" data-state="cmd-setgpic" onclick="toggleCmd(this, 'cmd-setgpic')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__setgpic</span><span class="cmd-alias" onclick="copyCommand(this)">__PREFIX__ecp</span></div><div class="switch on" data-state="cmd-setgpic" onclick="toggleCmd(this, 'cmd-setgpic')"></div></div>
     <div class="cmd-desc">Ставит новую аватарку чату
-Ответьте -GromModsetgpic на сообщение с фото или стикером
+Ответьте __PREFIX__setgpic на сообщение с фото или стикером
 Картинка сама обрежется в квадрат, готовить её заранее не нужно</div>
   </div>
 
   <div class="cmd-card" data-id="cmd-setgtitle" data-search="setgtitle название чата">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModsetgtitle &lt;название&gt;</span></div><div class="switch on" data-state="cmd-setgtitle" onclick="toggleCmd(this, 'cmd-setgtitle')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__setgtitle &lt;название&gt;</span></div><div class="switch on" data-state="cmd-setgtitle" onclick="toggleCmd(this, 'cmd-setgtitle')"></div></div>
     <div class="cmd-desc">Переименовывает чат
 Напишите новое название после команды:
-  -GromModsetgtitle Наш уютный чат</div>
+  __PREFIX__setgtitle Наш уютный чат</div>
     <div class="cmd-args"><span class="arg-name">название</span><span class="arg-name" style="color:#708499">как назвать чат</span><span class="arg-req">обязателен</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-delall" data-search="delall удалить сообщения">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdelall &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-delall" onclick="toggleCmd(this, 'cmd-delall')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__delall &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-delall" onclick="toggleCmd(this, 'cmd-delall')"></div></div>
     <div class="cmd-desc">Стирает все сообщения человека в этом чате
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Удалит всю его переписку за всё время, а не только последнее
-Вернуть ничего нельзя. Из чата при этом не выгонит — для этого -GromModkick или -GromModban
+Вернуть ничего нельзя. Из чата при этом не выгонит — для этого __PREFIX__kick или __PREFIX__ban
 Если сообщений очень много, может не успеть за раз — повторите команду</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">чьи сообщения стереть</span><span class="arg-req">обязателен</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-delusers" data-search="delusers мертвые души удаленные">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdelusers [clean]</span></div><div class="switch on" data-state="cmd-delusers" onclick="toggleCmd(this, 'cmd-delusers')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__delusers [clean]</span></div><div class="switch on" data-state="cmd-delusers" onclick="toggleCmd(this, 'cmd-delusers')"></div></div>
     <div class="cmd-desc">Ищет в чате удалённые аккаунты — «мёртвые души»
 Это люди, стёршие свой Telegram: висят в списке участников, но их уже нет
 Два шага:
-  -GromModdelusers — только посчитает, сколько их
-  -GromModdelusers clean — выгонит найденных
+  __PREFIX__delusers — только посчитает, сколько их
+  __PREFIX__delusers clean — выгонит найденных
 Просто посмотреть может любой, а выгонять — только админ чата</div>
     <div class="cmd-args"><span class="arg-name">clean</span><span class="arg-name" style="color:#708499">clean — выгнать найденных</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-warn" data-search="warn предупреждение">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModwarn &lt;кто&gt; [причина]</span></div><div style="display:flex; align-items:center; gap:8px;"><span onclick="openGearModal('warn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span><div class="switch on" data-state="cmd-warn" onclick="toggleCmd(this, 'cmd-warn')"></div></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__warn &lt;кто&gt; [причина]</span></div><div style="display:flex; align-items:center; gap:8px;"><span onclick="openGearModal('warn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span><div class="switch on" data-state="cmd-warn" onclick="toggleCmd(this, 'cmd-warn')"></div></div></div>
     <div class="cmd-desc">Выносит человеку предупреждение, а после третьего наказывает сам
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
-Причину можно дописать в конце: -GromModwarn @vasya мат
+Причину можно дописать в конце: __PREFIX__warn @vasya мат
 Как это работает:
   каждая команда добавляет одно предупреждение
   набралось три — человек получает бан, счётчик обнуляется
   сколько нужно и что делать в конце — меняется в настройках
 Предупреждения свои в каждом чате
-Посмотреть: -GromModwarns · снять последнее: -GromModunwarn</div>
+Посмотреть: __PREFIX__warns · снять последнее: __PREFIX__unwarn</div>
     <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого предупредить</span><span class="arg-req">обязателен</span></div>
     <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-dwarn" data-search="dwarn предупреждение удалить">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModdwarn [причина]</span></div><div style="display:flex; align-items:center; gap:8px;"><span onclick="openGearModal('dwarn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span><div class="switch on" data-state="cmd-dwarn" onclick="toggleCmd(this, 'cmd-dwarn')"></div></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dwarn [причина]</span></div><div style="display:flex; align-items:center; gap:8px;"><span onclick="openGearModal('dwarn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span><div class="switch on" data-state="cmd-dwarn" onclick="toggleCmd(this, 'cmd-dwarn')"></div></div></div>
     <div class="cmd-desc">Удаляет сообщение и выносит предупреждение тому, кто его написал
 Ответьте этой командой на сообщение — оно пропадёт, а автору добавится предупреждение
-Причину можно дописать в конце: -GromModdwarn мат
-Считается вместе с -GromModwarn: набралось сколько нужно — автор получает наказание
-Посмотреть: -GromModwarns · снять последнее: -GromModunwarn</div>
+Причину можно дописать в конце: __PREFIX__dwarn мат
+Считается вместе с __PREFIX__warn: набралось сколько нужно — автор получает наказание
+Посмотреть: __PREFIX__warns · снять последнее: __PREFIX__unwarn</div>
     <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
   </div>
 
   <div class="cmd-card" data-id="cmd-unwarn" data-search="unwarn снять предупреждение">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModunwarn &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unwarn" onclick="toggleCmd(this, 'cmd-unwarn')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unwarn &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unwarn" onclick="toggleCmd(this, 'cmd-unwarn')"></div></div>
     <div class="cmd-desc">Снимает с человека одно последнее предупреждение
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Снимает по одному: нужно убрать три — напишите команду трижды</div>
@@ -671,7 +671,7 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 
   <div class="cmd-card" data-id="cmd-warns" data-search="warns посмотреть предупреждения">
-    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">-GromModwarns &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-warns" onclick="toggleCmd(this, 'cmd-warns')"></div></div>
+    <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__warns &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-warns" onclick="toggleCmd(this, 'cmd-warns')"></div></div>
     <div class="cmd-desc">Показывает, сколько у человека предупреждений и за что
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id
 Показывает только по этому чату — в других свой счёт</div>
@@ -793,6 +793,18 @@ m — минуты, h — часы, d — дни, w — недели
   let userStatusDisplay = 'Global';
   let statusUntil = 0;
   let boostedBefore = false;
+  let currentPrefix = '-GromMod';
+
+  function applyPrefixToCommands(newPrefix) {
+    currentPrefix = newPrefix || '-GromMod';
+    document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
+      const text = el.innerText;
+      // заменяем либо старый префикс, либо плейсхолдер
+      let updated = text.replaceAll('__PREFIX__', currentPrefix);
+      updated = updated.replaceAll('-GromMod', currentPrefix);
+      el.innerText = updated;
+    });
+  }
 
   function setLang(lang, btn) {
     if (!I18N[lang]) lang = 'ru';
@@ -1337,9 +1349,7 @@ m — минуты, h — часы, d — дни, w — недели
         }
         if (d.prefix) {
           document.getElementById('prefix-val').innerText = d.prefix;
-          document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
-            el.innerText = el.innerText.replaceAll('-GromMod', d.prefix);
-          });
+          applyPrefixToCommands(d.prefix);
         }
         premiumUntilTs = d.premium_until || 0;
         isPremiumNow = !!d.premium;
@@ -1465,6 +1475,7 @@ m — минуты, h — часы, d — дни, w — недели
         if (d.ok) {
           const oldPrefix = document.getElementById('prefix-val').innerText;
           document.getElementById('prefix-val').innerText = newPrefix;
+          // заменяем старый префикс на новый
           document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
             el.innerText = el.innerText.replaceAll(oldPrefix, newPrefix);
           });
@@ -1519,7 +1530,7 @@ m — минуты, h — часы, d — дни, w — недели
   function openGearModal(cmd) {
     const modal = document.getElementById('gear-modal');
     document.getElementById('gear-modal-title').innerText = 'Настройки команды ' + cmd;
-    document.getElementById('gear-modal-sub').innerText = '-GromMod' + cmd;
+    document.getElementById('gear-modal-sub').innerText = currentPrefix + cmd;
     modal.classList.add('open');
   }
   function closeGearModal(e) { if (e && e.target !== e.currentTarget && e.type === 'click') return; document.getElementById('gear-modal').classList.remove('open'); }
