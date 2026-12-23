@@ -140,7 +140,7 @@
   .disabled-card .cmd-name, .disabled-card .module-title { color: #9aaab9; }
   .disabled-card .cmd-desc, .disabled-card .module-desc { color: #5a6a7a; }
   .disabled-card .cmd-alias { background: #2a3440; color: #708499; }
-  #module-view, #dox-view { display: none; }
+  #module-view, #dox-view, #antispy-view { display: none; }
   .back-btn { color: #a7b7c8; font-size: 15px; margin-bottom: 10px; cursor: pointer; display: inline-block; padding: 4px 8px 4px 0; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
   .module-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 0 4px; transition: opacity 0.2s; }
   .module-header-left { display: flex; align-items: center; gap: 12px; }
@@ -303,7 +303,7 @@
       </div>
       <div class="stat-box">
         <div class="stat-label" data-i18n="modules">МОДУЛИ</div>
-        <div class="stat-val" id="modules-count" data-i18n="modulesCount">4 • 32 команды</div>
+        <div class="stat-val" id="modules-count" data-i18n="modulesCount">5 • 33 команды</div>
       </div>
       <div class="stat-box" onclick="copyId()">
         <div class="stat-label" data-i18n="id">ID</div>
@@ -364,6 +364,15 @@
         <div class="module-desc" data-i18n="doxDesc">Сбор информации о пользователе (ID, имена, группы, сообщения) в личку владельца</div>
       </div>
       <div class="switch on" data-state="dox" onclick="event.stopPropagation(); toggleModule(this, 'dox')"></div>
+      <div class="arrow">›</div>
+    </div>
+    <div class="module-card" data-id="antispy" onclick="openAntiSpy()" data-search="antispy антишпион удаленные сообщения">
+      <div class="module-icon purple">👁</div>
+      <div class="module-info">
+        <div class="module-title">Anti-Spy <span class="premium-badge">PREMIUM</span></div>
+        <div class="module-desc" data-i18n="antispyDesc">Ловит удалённые и изменённые сообщения: текст, фото, видео, голос, стикеры</div>
+      </div>
+      <div class="switch on" data-state="antispy" onclick="event.stopPropagation(); toggleModule(this, 'antispy')"></div>
       <div class="arrow">›</div>
     </div>
     <div class="module-card" data-id="afk" onclick="tg.showAlert('Модуль AFK в разработке')" data-search="afk автоответчик отсутствие">
@@ -718,6 +727,39 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
+<!-- ============ ЭКРАН ANTI-SPY ============ -->
+<div id="antispy-view">
+  <div class="back-btn" onclick="closeAntiSpy()" data-i18n="back">‹ Назад</div>
+  <div class="module-header" data-id="antispy-header">
+    <div class="module-header-left">
+      <div class="module-icon purple">👁</div>
+      <div>
+        <div class="module-header-title">Anti-Spy <span class="premium-badge">PREMIUM</span></div>
+        <div class="module-header-desc" data-i18n="antispyDesc">Ловит удалённые и изменённые сообщения: текст, фото, видео, голос, стикеры</div>
+      </div>
+    </div>
+    <div class="switch on" data-state="antispy" onclick="toggleModule(this, 'antispy-header')"></div>
+  </div>
+
+  <div class="cmd-card" data-id="cmd-antispy" data-search="antispy антишпион">
+    <div class="cmd-top">
+      <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__antispy</span></div>
+      <div class="switch on" data-state="cmd-antispy" onclick="toggleCmd(this, 'cmd-antispy')"></div>
+    </div>
+    <div class="cmd-desc">Включает/выключает Анти-шпион.
+Когда включён — бот присылает в ЛС удалённые и изменённые сообщения:
+текст, фото, видео, голосовые, стикеры, документы, гифки.
+В отчёте: кто (Имя + ID), что (текст/медиа), когда (время и сколько секунд было в чате).
+⭐ Доступно только для PREMIUM.</div>
+  </div>
+
+  <div class="settings-box">
+    <div class="settings-title">Статус Анти-шпиона</div>
+    <div id="antispy-status-text" style="font-size:13px; color:#9aaab9;">—</div>
+    <button class="login-btn" style="background:#2b5278; margin-top:10px;" onclick="toggleAntiSpy()">Включить / Выключить</button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="gear-modal" onclick="closeGearModal(event)">
   <div class="modal-sheet" onclick="event.stopPropagation()">
     <div class="modal-title" id="gear-modal-title">Настройки команды</div>
@@ -747,9 +789,10 @@ m — минуты, h — часы, d — дни, w — недели
   const I18N = {
     ru: {
       subscription: 'ПОДПИСКА', prefix: 'ПРЕФИКС', modules: 'МОДУЛИ',
-      modulesCount: '4 • 32 команды', id: 'ID', modulesTitle: 'МОДУЛИ',
+      modulesCount: '5 • 33 команды', id: 'ID', modulesTitle: 'МОДУЛИ',
       adminDesc: 'Администрирование чата: права, баны, муты, пины, предупреждения, глобальные баны',
       doxDesc: 'Сбор информации о пользователе (ID, имена, группы, сообщения) в личку владельца',
+      antispyDesc: 'Ловит удалённые и изменённые сообщения: текст, фото, видео, голос, стикеры',
       afkDesc: 'Автоответчик на время отсутствия с КД на каждого собеседника',
       antiauthDesc: 'Удаляет спам-запросы на вход в аккаунт через сайты',
       buyPremium: '💎 Купить Premium',
@@ -766,9 +809,10 @@ m — минуты, h — часы, d — дни, w — недели
     },
     en: {
       subscription: 'SUBSCRIPTION', prefix: 'PREFIX', modules: 'MODULES',
-      modulesCount: '4 • 32 commands', id: 'ID', modulesTitle: 'MODULES',
+      modulesCount: '5 • 33 commands', id: 'ID', modulesTitle: 'MODULES',
       adminDesc: 'Chat administration: rights, bans, mutes, pins, warnings, global bans',
       doxDesc: 'Collects user info (ID, names, groups, messages) into owner DM',
+      antispyDesc: 'Catches deleted and edited messages: text, photo, video, voice, stickers',
       afkDesc: 'Auto-reply while away with cooldown per chat partner',
       antiauthDesc: 'Removes spam login requests via websites',
       buyPremium: '💎 Buy Premium',
@@ -799,7 +843,6 @@ m — минуты, h — часы, d — дни, w — недели
     currentPrefix = newPrefix || '-GromMod';
     document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
       const text = el.innerText;
-      // заменяем либо старый префикс, либо плейсхолдер
       let updated = text.replaceAll('__PREFIX__', currentPrefix);
       updated = updated.replaceAll('-GromMod', currentPrefix);
       el.innerText = updated;
@@ -1164,7 +1207,7 @@ m — минуты, h — часы, d — дни, w — недели
     document.querySelectorAll('.module-card .switch[data-state]').forEach(sw => {
       const key = sw.getAttribute('data-state');
       let on = states[key] !== false;
-      if ((key === 'dox' || key === 'cmd-dox') && !isPremiumNow) {
+      if ((key === 'dox' || key === 'cmd-dox' || key === 'antispy' || key === 'cmd-antispy') && !isPremiumNow) {
         on = false;
         sw.classList.add('premium-locked');
       } else {
@@ -1174,24 +1217,24 @@ m — минуты, h — часы, d — дни, w — недели
       const card = sw.closest('.module-card');
       if (card) card.classList.toggle('disabled-card', !on);
     });
-    ['admin-header', 'dox-header'].forEach(id => {
+    ['admin-header', 'dox-header', 'antispy-header'].forEach(id => {
       const sw = document.querySelector(`[data-id="${id}"] .switch`);
       if (sw) {
         const key = id.replace('-header', '');
         let on = states[key] !== false;
-        if (key === 'dox' && !isPremiumNow) on = false;
+        if ((key === 'dox' || key === 'antispy') && !isPremiumNow) on = false;
         sw.classList.toggle('on', on);
         const h = sw.closest('.module-header');
         if (h) h.classList.toggle('disabled-card', !on);
       }
     });
-    ['#module-view', '#dox-view'].forEach(sel => {
+    ['#module-view', '#dox-view', '#antispy-view'].forEach(sel => {
       document.querySelectorAll(`${sel} .cmd-card`).forEach(card => {
         const sw = card.querySelector('.switch[data-state]');
         if (!sw) return;
         const key = sw.getAttribute('data-state');
         let on = states[key] !== false;
-        if ((key === 'cmd-dox' || key === 'dox') && !isPremiumNow) {
+        if ((key === 'cmd-dox' || key === 'dox' || key === 'cmd-antispy' || key === 'antispy') && !isPremiumNow) {
           on = false;
           sw.classList.add('premium-locked');
         } else {
@@ -1214,8 +1257,8 @@ m — минуты, h — часы, d — дни, w — недели
   }
 
   function toggleModule(sw, id) {
-    if ((id === 'dox' || id === 'dox-header') && !isPremiumNow) {
-      tg.showAlert('Dox доступен только для PREMIUM');
+    if ((id === 'dox' || id === 'dox-header' || id === 'antispy' || id === 'antispy-header') && !isPremiumNow) {
+      tg.showAlert(id.startsWith('dox') ? 'Dox доступен только для PREMIUM' : 'Anti-Spy доступен только для PREMIUM');
       return;
     }
     sw.classList.toggle('on');
@@ -1232,6 +1275,12 @@ m — минуты, h — часы, d — дни, w — недели
         setStateRemote(s.getAttribute('data-state'), on);
       });
       applyStates();
+    } else if (id === 'antispy' || id === 'antispy-header') {
+      setStateRemote('antispy', on);
+      document.querySelectorAll('#antispy-view .cmd-card .switch[data-state]').forEach(s => {
+        setStateRemote(s.getAttribute('data-state'), on);
+      });
+      applyStates();
     } else {
       setStateRemote(id, on);
       const card = sw.closest('.module-card');
@@ -1243,9 +1292,13 @@ m — минуты, h — часы, d — дни, w — недели
     const card = sw.closest('.cmd-card');
     if (!card) { sw.classList.toggle('on'); return; }
     const inDox = !!card.closest('#dox-view');
-    const moduleOn = inDox ? (states['dox'] !== false && isPremiumNow) : (states['admin'] !== false);
+    const inAnti = !!card.closest('#antispy-view');
+    const moduleOn = inDox ? (states['dox'] !== false && isPremiumNow)
+                    : inAnti ? (states['antispy'] !== false && isPremiumNow)
+                    : (states['admin'] !== false);
     if (!moduleOn) {
       if (inDox && !isPremiumNow) tg.showAlert('Dox доступен только для PREMIUM');
+      if (inAnti && !isPremiumNow) tg.showAlert('Anti-Spy доступен только для PREMIUM');
       return;
     }
     sw.classList.toggle('on');
@@ -1254,10 +1307,23 @@ m — минуты, h — часы, d — дни, w — недели
     setStateRemote(id, on);
   }
 
-  function openAdmin() { document.getElementById('main-view').style.display = 'none'; document.getElementById('dox-view').style.display = 'none'; document.getElementById('module-view').style.display = 'block'; window.scrollTo(0,0); }
+  function openAdmin() { document.getElementById('main-view').style.display = 'none'; document.getElementById('dox-view').style.display = 'none'; document.getElementById('antispy-view').style.display = 'none'; document.getElementById('module-view').style.display = 'block'; window.scrollTo(0,0); }
   function closeModule() { document.getElementById('module-view').style.display = 'none'; document.getElementById('main-view').style.display = 'block'; window.scrollTo(0,0); }
-  function openDox() { document.getElementById('main-view').style.display = 'none'; document.getElementById('module-view').style.display = 'none'; document.getElementById('dox-view').style.display = 'block'; window.scrollTo(0,0); }
+  function openDox() { document.getElementById('main-view').style.display = 'none'; document.getElementById('module-view').style.display = 'none'; document.getElementById('antispy-view').style.display = 'none'; document.getElementById('dox-view').style.display = 'block'; window.scrollTo(0,0); }
   function closeDox() { document.getElementById('dox-view').style.display = 'none'; document.getElementById('main-view').style.display = 'block'; window.scrollTo(0,0); }
+  function openAntiSpy() {
+    if (!isPremiumNow) { tg.showAlert('Anti-Spy доступен только для PREMIUM'); return; }
+    document.getElementById('main-view').style.display = 'none';
+    document.getElementById('module-view').style.display = 'none';
+    document.getElementById('dox-view').style.display = 'none';
+    document.getElementById('antispy-view').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+  function closeAntiSpy() {
+    document.getElementById('antispy-view').style.display = 'none';
+    document.getElementById('main-view').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
 
   (function snow() {
     const canvas = document.getElementById('snow-canvas');
@@ -1368,10 +1434,32 @@ m — минуты, h — часы, d — дни, w — недели
         if (boostCard) boostCard.style.display = (isPremiumNow || boostedBefore) ? 'none' : 'block';
         if (bizCard) bizCard.style.display = businessAttached ? 'none' : 'block';
 
+        const antiText = document.getElementById('antispy-status-text');
+        if (antiText) {
+          antiText.innerText = d.antispy_enabled ? '✅ Включён' : '❌ Выключен';
+        }
+
         startPremiumTimer();
         applyStates();
       }
     } catch (e) {}
+  }
+
+  async function toggleAntiSpy() {
+    if (!isPremiumNow) { tg.showAlert('Anti-Spy доступен только для PREMIUM'); return; }
+    try {
+      const r = await apiFetch(API_URL + "/api/antispy", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({enabled: true})
+      });
+      const d = await r.json();
+      if (d.ok) {
+        tg.showAlert('Anti-Spy переключён');
+        loadProfile();
+      } else {
+        tg.showAlert(d.error || 'Ошибка');
+      }
+    } catch (e) { tg.showAlert('Нет связи'); }
   }
 
   async function checkStatus() {
@@ -1475,7 +1563,6 @@ m — минуты, h — часы, d — дни, w — недели
         if (d.ok) {
           const oldPrefix = document.getElementById('prefix-val').innerText;
           document.getElementById('prefix-val').innerText = newPrefix;
-          // заменяем старый префикс на новый
           document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
             el.innerText = el.innerText.replaceAll(oldPrefix, newPrefix);
           });
