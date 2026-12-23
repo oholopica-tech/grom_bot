@@ -1450,12 +1450,13 @@ m — минуты, h — часы, d — дни, w — недели
     try {
       const r = await apiFetch(API_URL + "/api/antispy", {
         method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({enabled: true})
+        body: JSON.stringify({})
       });
       const d = await r.json();
       if (d.ok) {
-        tg.showAlert('Anti-Spy переключён');
-        loadProfile();
+        const statusEl = document.getElementById('antispy-status-text');
+        if (statusEl) statusEl.innerText = d.enabled ? '✅ Включён' : '❌ Выключен';
+        tg.showAlert(d.enabled ? '👁 Anti-Spy включён' : '👁 Anti-Spy выключен');
       } else {
         tg.showAlert(d.error || 'Ошибка');
       }
