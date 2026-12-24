@@ -340,7 +340,7 @@
     <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="openBusiness()">🔌 Как подключить бота</button>
   </div>
 
-  <!-- НОВАЯ КАРТОЧКА: ограничения на голосовые -->
+  <!-- КАРТОЧКА: ограничение на голосовые (скрывается, если бот сам проверил и всё ок) -->
   <div class="card" id="voice-card" style="display:none;">
     <div class="settings-title" style="margin-bottom:8px;">🎤 Ограничение на голосовые</div>
     <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
@@ -355,7 +355,7 @@
       2️⃣ Выберите <b>«Все»</b> или <b>«Контакты»</b><br>
       3️⃣ В <b>«Всегда разрешать»</b> добавьте <b>@grommods_bot</b>
     </div>
-    <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="openPrivacyVoice()">🔒 Открыть настройки приватности</button>
+    <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkVoiceAndOpen()">🔍 Проверить и открыть настройки</button>
   </div>
 
   <div class="search-box">
@@ -776,8 +776,7 @@ m — минуты, h — часы, d — дни, w — недели
     <button class="login-btn" style="background:#2b5278; margin-top:10px;" onclick="toggleAntiSpy()">Включить / Выключить</button>
   </div>
 
-  <!-- Карточка про ограничение голосовых в самом Anti-Spy -->
-  <div class="settings-box" style="background: rgba(74,47,26,0.85); border: 1px solid rgba(255,157,59,0.35);">
+  <div class="settings-box" id="antispy-voice-warn" style="background: rgba(74,47,26,0.85); border: 1px solid rgba(255,157,59,0.35); display:none;">
     <div class="settings-title" style="color:#ff9d3b;">🎤 Если голосовые не приходят как «голосовое»</div>
     <div style="font-size:12px; color:#d9c3a8; line-height:1.5; margin-bottom:10px;">
       В Telegram есть настройка <b>«Кто может отправлять мне голосовые сообщения»</b>.
@@ -789,7 +788,7 @@ m — минуты, h — часы, d — дни, w — недели
       2️⃣ Выберите <b>«Все»</b><br>
       3️⃣ В <b>«Всегда разрешать»</b> добавьте <b>@grommods_bot</b>
     </div>
-    <button class="login-btn" style="background:#6a3fb5; padding:11px; font-size:14px; margin-bottom:0;" onclick="openPrivacyVoice()">🔒 Открыть приватность голосовых</button>
+    <button class="login-btn" style="background:#6a3fb5; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkVoiceAndOpen()">🔍 Проверить и открыть настройки</button>
   </div>
 </div>
 
@@ -871,6 +870,7 @@ m — минуты, h — часы, d — дни, w — недели
   let statusUntil = 0;
   let boostedBefore = false;
   let currentPrefix = '-GromMod';
+  let voiceAllowed = null;  // true / false / null
 
   function applyPrefixToCommands(newPrefix) {
     currentPrefix = newPrefix || '-GromMod';
@@ -1237,7 +1237,6 @@ m — минуты, h — часы, d — дни, w — недели
   }
 
   function applyStates() {
-    // Anti-Spy теперь НЕ premium — снимаем блокировку
     document.querySelectorAll('.module-card .switch[data-state]').forEach(sw => {
       const key = sw.getAttribute('data-state');
       let on = states[key] !== false;
@@ -1345,11 +1344,12 @@ m — минуты, h — часы, d — дни, w — недели
   function openDox() { document.getElementById('main-view').style.display = 'none'; document.getElementById('module-view').style.display = 'none'; document.getElementById('antispy-view').style.display = 'none'; document.getElementById('dox-view').style.display = 'block'; window.scrollTo(0,0); }
   function closeDox() { document.getElementById('dox-view').style.display = 'none'; document.getElementById('main-view').style.display = 'block'; window.scrollTo(0,0); }
   function openAntiSpy() {
-    // Anti-Spy теперь доступен всем — убрали проверку Premium
     document.getElementById('main-view').style.display = 'none';
     document.getElementById('module-view').style.display = 'none';
     document.getElementById('dox-view').style.display = 'none';
     document.getElementById('antispy-view').style.display = 'block';
+    const voiceWarn = document.getElementById('antispy-voice-warn');
+    if (voiceWarn) voiceWarn.style.display = (voiceAllowed === true) ? 'none' : 'block';
     window.scrollTo(0, 0);
   }
   function closeAntiSpy() {
@@ -1358,8 +1358,69 @@ m — минуты, h — часы, d — дни, w — недели
     window.scrollTo(0, 0);
   }
 
-  function openPrivacyVoice() {
-    tg.openTelegramLink('tg://settings/privacy');
+  // === Проверка голосовых через сервер (бот сам проверяет) ===
+  async function checkVoicePrivacy() {
+    try {
+      const r = await apiFetch(API_URL + "/api/voice_privacy/check", { method: "POST" });
+      const d = await r.json();
+      if (!d.ok) return null;
+      voiceAllowed = d.voice_allowed;
+      // Обновляем показ карточек
+      const mainCard = document.getElementById('voice-card');
+      const antiWarn = document.getElementById('antispy-voice-warn');
+      if (mainCard) mainCard.style.display = (voiceAllowed === true) ? 'none' : 'block';
+      if (antiWarn) antiWarn.style.display = (voiceAllowed === true) ? 'none' : 'block';
+      return d;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function checkVoiceAndOpen() {
+    tg.showAlert('⏳ Проверяю настройки...');
+    const res = await checkVoicePrivacy();
+    if (res && res.voice_allowed === true) {
+      tg.showAlert('✅ Всё настроено! Бот уже может присылать голосовые как обычные. Карточка скрыта.');
+      const mainCard = document.getElementById('voice-card');
+      const antiWarn = document.getElementById('antispy-voice-warn');
+      if (mainCard) mainCard.style.display = 'none';
+      if (antiWarn) antiWarn.style.display = 'none';
+      return;
+    }
+    if (res && res.voice_allowed === false) {
+      tg.showPopup({
+        title: '❌ Ограничение всё ещё стоит',
+        message: 'Причина: ' + (res.reason || 'ограничение') + '\n\n' +
+                 '1. Настройки → Конфиденциальность → Голосовые сообщения\n' +
+                 '2. Выберите «Все»\n' +
+                 '3. В «Всегда разрешать» добавьте @grommods_bot\n\n' +
+                 'После этого нажмите «Проверить» ещё раз.',
+        buttons: [
+          { id: 'open', type: 'default', text: 'Открыть настройки' },
+          { id: 'cancel', type: 'cancel', text: 'Закрыть' }
+        ]
+      }, (id) => {
+        if (id === 'open') {
+          try { tg.openTelegramLink('tg://settings/privacy'); } catch (e) {}
+        }
+      });
+      return;
+    }
+    // Не удалось проверить
+    tg.showPopup({
+      title: '⚠️ Не удалось проверить',
+      message: 'Нет активной сессии или Telegram не ответил.\n\n' +
+               'Откройте вручную: Настройки → Конфиденциальность → Голосовые сообщения → Все, ' +
+               'и добавьте @grommods_bot в «Всегда разрешать».',
+      buttons: [
+        { id: 'open', type: 'default', text: 'Открыть настройки' },
+        { id: 'cancel', type: 'cancel', text: 'Закрыть' }
+      ]
+    }, (id) => {
+      if (id === 'open') {
+        try { tg.openTelegramLink('tg://settings/privacy'); } catch (e) {}
+      }
+    });
   }
 
   (function snow() {
@@ -1471,10 +1532,15 @@ m — минуты, h — часы, d — дни, w — недели
         if (boostCard) boostCard.style.display = (isPremiumNow || boostedBefore) ? 'none' : 'block';
         if (bizCard) bizCard.style.display = businessAttached ? 'none' : 'block';
 
-        // Показываем предупреждение про голосовые, если пользователь не Premium
-        // (или всегда, чтобы напомнить — тут показываем всегда, если не Premium)
+        // Голосовые: показываем карточку только если ограничение стоит или не проверилось
+        if (typeof d.voice_allowed !== 'undefined') {
+          voiceAllowed = d.voice_allowed;
+        }
         const voiceCard = document.getElementById('voice-card');
-        if (voiceCard) voiceCard.style.display = (!isPremiumNow) ? 'block' : 'block';
+        const antiWarn = document.getElementById('antispy-voice-warn');
+        const showVoice = (voiceAllowed === true) ? false : true;
+        if (voiceCard) voiceCard.style.display = showVoice ? 'block' : 'none';
+        if (antiWarn) antiWarn.style.display = showVoice ? 'block' : 'none';
 
         const antiText = document.getElementById('antispy-status-text');
         if (antiText) {
@@ -1488,7 +1554,6 @@ m — минуты, h — часы, d — дни, w — недели
   }
 
   async function toggleAntiSpy() {
-    // Anti-Spy теперь доступен всем
     try {
       const r = await apiFetch(API_URL + "/api/antispy", {
         method: "POST", headers: {"Content-Type": "application/json"},
