@@ -340,6 +340,24 @@
     <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="openBusiness()">🔌 Как подключить бота</button>
   </div>
 
+  <!-- НОВАЯ КАРТОЧКА: ограничения на голосовые -->
+  <div class="card" id="voice-card" style="display:none;">
+    <div class="settings-title" style="margin-bottom:8px;">🎤 Ограничение на голосовые</div>
+    <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
+      В вашем Telegram стоит ограничение на приём голосовых сообщений
+      (<b>Конфиденциальность → Голосовые сообщения → Контакты / Никто</b>).
+      Из-за этого Anti-Spy не может присылать удалённые голосовые как «голосовое» —
+      он присылает их как <b>документ .mp3</b> (файл можно скачать и прослушать).
+      Чтобы получать их как обычное голосовое, разрешите приём:
+    </div>
+    <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
+      1️⃣ <b>Настройки → Конфиденциальность → Голосовые сообщения</b><br>
+      2️⃣ Выберите <b>«Все»</b> или <b>«Контакты»</b><br>
+      3️⃣ В <b>«Всегда разрешать»</b> добавьте <b>@grommods_bot</b>
+    </div>
+    <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="openPrivacyVoice()">🔒 Открыть настройки приватности</button>
+  </div>
+
   <div class="search-box">
     <span>🔍</span>
     <input type="text" id="search-input" placeholder="Поиск команд и настроек" oninput="filterItems(this.value)" data-i18n-placeholder="searchPlaceholder">
@@ -369,7 +387,7 @@
     <div class="module-card" data-id="antispy" onclick="openAntiSpy()" data-search="antispy антишпион удаленные сообщения">
       <div class="module-icon purple">👁</div>
       <div class="module-info">
-        <div class="module-title">Anti-Spy <span class="premium-badge">PREMIUM</span></div>
+        <div class="module-title">Anti-Spy</div>
         <div class="module-desc" data-i18n="antispyDesc">Ловит удалённые и изменённые сообщения: текст, фото, видео, голос, стикеры</div>
       </div>
       <div class="switch on" data-state="antispy" onclick="event.stopPropagation(); toggleModule(this, 'antispy')"></div>
@@ -734,7 +752,7 @@ m — минуты, h — часы, d — дни, w — недели
     <div class="module-header-left">
       <div class="module-icon purple">👁</div>
       <div>
-        <div class="module-header-title">Anti-Spy <span class="premium-badge">PREMIUM</span></div>
+        <div class="module-header-title">Anti-Spy</div>
         <div class="module-header-desc" data-i18n="antispyDesc">Ловит удалённые и изменённые сообщения: текст, фото, видео, голос, стикеры</div>
       </div>
     </div>
@@ -749,14 +767,29 @@ m — минуты, h — часы, d — дни, w — недели
     <div class="cmd-desc">Включает/выключает Анти-шпион.
 Когда включён — бот присылает в ЛС удалённые и изменённые сообщения:
 текст, фото, видео, голосовые, стикеры, документы, гифки.
-В отчёте: кто (Имя + ID), что (текст/медиа), когда (время и сколько секунд было в чате).
-⭐ Доступно только для PREMIUM.</div>
+В отчёте: кто (Имя + ID), что (текст/медиа), когда (время и сколько секунд было в чате).</div>
   </div>
 
   <div class="settings-box">
     <div class="settings-title">Статус Анти-шпиона</div>
     <div id="antispy-status-text" style="font-size:13px; color:#9aaab9;">—</div>
     <button class="login-btn" style="background:#2b5278; margin-top:10px;" onclick="toggleAntiSpy()">Включить / Выключить</button>
+  </div>
+
+  <!-- Карточка про ограничение голосовых в самом Anti-Spy -->
+  <div class="settings-box" style="background: rgba(74,47,26,0.85); border: 1px solid rgba(255,157,59,0.35);">
+    <div class="settings-title" style="color:#ff9d3b;">🎤 Если голосовые не приходят как «голосовое»</div>
+    <div style="font-size:12px; color:#d9c3a8; line-height:1.5; margin-bottom:10px;">
+      В Telegram есть настройка <b>«Кто может отправлять мне голосовые сообщения»</b>.
+      Если стоит <b>«Контакты»</b> или <b>«Никто»</b>, бот не сможет прислать удалённое голосовое как voice note —
+      он отправит его <b>как документ .mp3</b>, который можно скачать и прослушать.
+      <br><br>
+      Чтобы голосовые приходили как обычные голосовые:
+      1️⃣ <b>Настройки → Конфиденциальность → Голосовые сообщения</b><br>
+      2️⃣ Выберите <b>«Все»</b><br>
+      3️⃣ В <b>«Всегда разрешать»</b> добавьте <b>@grommods_bot</b>
+    </div>
+    <button class="login-btn" style="background:#6a3fb5; padding:11px; font-size:14px; margin-bottom:0;" onclick="openPrivacyVoice()">🔒 Открыть приватность голосовых</button>
   </div>
 </div>
 
@@ -1204,10 +1237,11 @@ m — минуты, h — часы, d — дни, w — недели
   }
 
   function applyStates() {
+    // Anti-Spy теперь НЕ premium — снимаем блокировку
     document.querySelectorAll('.module-card .switch[data-state]').forEach(sw => {
       const key = sw.getAttribute('data-state');
       let on = states[key] !== false;
-      if ((key === 'dox' || key === 'cmd-dox' || key === 'antispy' || key === 'cmd-antispy') && !isPremiumNow) {
+      if (key === 'dox' && !isPremiumNow) {
         on = false;
         sw.classList.add('premium-locked');
       } else {
@@ -1222,7 +1256,7 @@ m — минуты, h — часы, d — дни, w — недели
       if (sw) {
         const key = id.replace('-header', '');
         let on = states[key] !== false;
-        if ((key === 'dox' || key === 'antispy') && !isPremiumNow) on = false;
+        if (key === 'dox' && !isPremiumNow) on = false;
         sw.classList.toggle('on', on);
         const h = sw.closest('.module-header');
         if (h) h.classList.toggle('disabled-card', !on);
@@ -1234,7 +1268,7 @@ m — минуты, h — часы, d — дни, w — недели
         if (!sw) return;
         const key = sw.getAttribute('data-state');
         let on = states[key] !== false;
-        if ((key === 'cmd-dox' || key === 'dox' || key === 'cmd-antispy' || key === 'antispy') && !isPremiumNow) {
+        if (key === 'cmd-dox' && !isPremiumNow) {
           on = false;
           sw.classList.add('premium-locked');
         } else {
@@ -1257,8 +1291,8 @@ m — минуты, h — часы, d — дни, w — недели
   }
 
   function toggleModule(sw, id) {
-    if ((id === 'dox' || id === 'dox-header' || id === 'antispy' || id === 'antispy-header') && !isPremiumNow) {
-      tg.showAlert(id.startsWith('dox') ? 'Dox доступен только для PREMIUM' : 'Anti-Spy доступен только для PREMIUM');
+    if ((id === 'dox' || id === 'dox-header') && !isPremiumNow) {
+      tg.showAlert('Dox доступен только для PREMIUM');
       return;
     }
     sw.classList.toggle('on');
@@ -1294,11 +1328,10 @@ m — минуты, h — часы, d — дни, w — недели
     const inDox = !!card.closest('#dox-view');
     const inAnti = !!card.closest('#antispy-view');
     const moduleOn = inDox ? (states['dox'] !== false && isPremiumNow)
-                    : inAnti ? (states['antispy'] !== false && isPremiumNow)
+                    : inAnti ? (states['antispy'] !== false)
                     : (states['admin'] !== false);
     if (!moduleOn) {
       if (inDox && !isPremiumNow) tg.showAlert('Dox доступен только для PREMIUM');
-      if (inAnti && !isPremiumNow) tg.showAlert('Anti-Spy доступен только для PREMIUM');
       return;
     }
     sw.classList.toggle('on');
@@ -1312,7 +1345,7 @@ m — минуты, h — часы, d — дни, w — недели
   function openDox() { document.getElementById('main-view').style.display = 'none'; document.getElementById('module-view').style.display = 'none'; document.getElementById('antispy-view').style.display = 'none'; document.getElementById('dox-view').style.display = 'block'; window.scrollTo(0,0); }
   function closeDox() { document.getElementById('dox-view').style.display = 'none'; document.getElementById('main-view').style.display = 'block'; window.scrollTo(0,0); }
   function openAntiSpy() {
-    if (!isPremiumNow) { tg.showAlert('Anti-Spy доступен только для PREMIUM'); return; }
+    // Anti-Spy теперь доступен всем — убрали проверку Premium
     document.getElementById('main-view').style.display = 'none';
     document.getElementById('module-view').style.display = 'none';
     document.getElementById('dox-view').style.display = 'none';
@@ -1323,6 +1356,10 @@ m — минуты, h — часы, d — дни, w — недели
     document.getElementById('antispy-view').style.display = 'none';
     document.getElementById('main-view').style.display = 'block';
     window.scrollTo(0, 0);
+  }
+
+  function openPrivacyVoice() {
+    tg.openTelegramLink('tg://settings/privacy');
   }
 
   (function snow() {
@@ -1434,6 +1471,11 @@ m — минуты, h — часы, d — дни, w — недели
         if (boostCard) boostCard.style.display = (isPremiumNow || boostedBefore) ? 'none' : 'block';
         if (bizCard) bizCard.style.display = businessAttached ? 'none' : 'block';
 
+        // Показываем предупреждение про голосовые, если пользователь не Premium
+        // (или всегда, чтобы напомнить — тут показываем всегда, если не Premium)
+        const voiceCard = document.getElementById('voice-card');
+        if (voiceCard) voiceCard.style.display = (!isPremiumNow) ? 'block' : 'block';
+
         const antiText = document.getElementById('antispy-status-text');
         if (antiText) {
           antiText.innerText = d.antispy_enabled ? '✅ Включён' : '❌ Выключен';
@@ -1446,7 +1488,7 @@ m — минуты, h — часы, d — дни, w — недели
   }
 
   async function toggleAntiSpy() {
-    if (!isPremiumNow) { tg.showAlert('Anti-Spy доступен только для PREMIUM'); return; }
+    // Anti-Spy теперь доступен всем
     try {
       const r = await apiFetch(API_URL + "/api/antispy", {
         method: "POST", headers: {"Content-Type": "application/json"},
