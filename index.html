@@ -339,8 +339,7 @@
   </div>
   <div id="phone-screen" class="login-center">
     <div class="bot-avatar" id="bot-avatar">
-      <img src="https://oholopica-tech.github.io/grom_bot/avatar.png"
-           onerror="if(this.src.indexOf('avatar.png')===-1){this.src='avatar.png';}else{this.style.display='none'; this.parentElement.innerText='G';}">
+      <img src="avatar.png?v=3" onerror="this.style.display='none'; this.parentElement.innerText='G';">
     </div>
     <div class="login-title" id="login-title">Вход в GromMods</div>
     <div class="login-sub" id="login-sub-text">Подтвердите код вашей страны и введите номер телефона.</div>
@@ -429,7 +428,9 @@
     </div>
     <div class="top-bar">
       <div class="brand">
-        <div class="brand-logo" id="brand-logo"><img src="https://oholopica-tech.github.io/grom_bot/avatar.png" onerror="this.style.display='none'; this.parentElement.innerText='G';"></div>
+        <div class="brand-logo" id="brand-logo">
+          <img src="avatar.png?v=3" onerror="this.style.display='none'; this.parentElement.innerText='G';">
+        </div>
         <div class="brand-name">GromMods</div>
       </div>
       <div class="balance-pill">
@@ -444,10 +445,10 @@
   <div class="page active" id="page-gifts">
     <div class="promo-slider" id="promo-slider">
       <div class="promo-track" id="promo-track">
-        <div class="promo-slide" style="background-image:url('rules.png')">
+        <div class="promo-slide" style="background-image:url('rules.png?v=3')">
           <h2>Управляй чатом <span>с GromMods</span></h2>
         </div>
-        <div class="promo-slide" style="background-image:url('rules2.png')">
+        <div class="promo-slide" style="background-image:url('rules2.png?v=3')">
           <h2>Новые функции <span>каждый день</span></h2>
         </div>
       </div>
@@ -1242,7 +1243,6 @@ m — минуты, h — часы, d — дни, w — недели
   let starsBusy = false;
   let payBusy = false;
 
-  // ===== ТОСТ =====
   let toastTimer = null;
   function showToast(text, ms = 3000) {
     let el = document.getElementById('gm-toast');
@@ -1911,7 +1911,6 @@ m — минуты, h — часы, d — дни, w — недели
   }
   function closeAntiSpy() { switchTab('gifts'); }
 
-  // ===== ПРОГРЕСС ПРОВЕРКИ ГОЛОСОВЫХ =====
   function voiceProgressSet(pct, text) {
     const fill = document.getElementById('voice-progress-fill');
     const pctEl = document.getElementById('voice-progress-pct');
