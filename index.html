@@ -323,6 +323,45 @@
   .voice-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2b5278, #4da3ff); border-radius: 6px; transition: width .25s ease; }
   .voice-progress-pct { font-size: 13px; font-weight: 700; color: #4da3ff; }
 
+  /* Покупки */
+  .purchases-empty { text-align: center; padding: 40px 20px; }
+  .purchases-empty .duck { font-size: 76px; margin-bottom: 14px; }
+  .purchases-empty .txt { font-size: 15px; color: #9aaab9; }
+  .purchase-item { display: flex; align-items: center; gap: 12px; background: #171e26; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+  .purchase-item .pi-title { font-size: 14px; font-weight: 700; }
+  .purchase-item .pi-date { font-size: 11.5px; color: #708499; margin-top: 2px; }
+  .purchase-item .pi-amount { font-size: 14px; font-weight: 800; color: #34c759; margin-left: auto; }
+
+  /* Реферальная ссылка */
+  .ref-link-box {
+    display: flex; align-items: center; gap: 8px;
+    background: #131a21; border-radius: 12px; padding: 10px 12px;
+    border: 1px solid #222d38; margin: 12px 0;
+  }
+  .ref-link-box .ref-link {
+    flex: 1; font-size: 13px; color: #4da3ff; word-break: break-all;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ref-copy-btn {
+    background: #232e3c; border: none; color: #9aaab9; border-radius: 8px;
+    padding: 6px 8px; cursor: pointer; font-size: 14px;
+  }
+  .ref-stats { display: flex; justify-content: space-between; font-size: 12.5px; color: #708499; margin-top: 6px; }
+  .ref-stats b { color: #fff; }
+
+  /* Благодарности */
+  .thanks-block { margin-bottom: 14px; }
+  .thanks-block-title { font-size: 12px; color: #708499; text-transform: uppercase; margin-bottom: 6px; letter-spacing: .5px; }
+  .thanks-list { background: #232b35; border-radius: 16px; overflow: hidden; }
+  .thanks-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+  .thanks-item:last-child { border-bottom: none; }
+  .thanks-avatar { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #2b5278; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
+  .thanks-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .thanks-info { flex: 1; min-width: 0; }
+  .thanks-name { font-size: 14px; font-weight: 700; }
+  .thanks-sub { font-size: 12px; color: #708499; margin-top: 2px; line-height: 1.35; }
+  .thanks-arrow { color: #4da3ff; font-size: 18px; }
+
   #snow-canvas { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
 </style>
 </head>
@@ -657,16 +696,16 @@
 
     <div class="section-title">Покупки</div>
     <div class="settings-group">
-      <div class="settings-item" onclick="switchTab('balance')">
+      <div class="settings-item" onclick="openPurchases()">
         <div class="item-icon ic-blue">🎁</div>
-        <div style="flex:1;"><div class="settings-item-title">Мои заказы</div></div>
-        <div class="settings-item-right">0 ›</div>
+        <div style="flex:1;"><div class="settings-item-title">Мои покупки звёзд</div></div>
+        <div class="settings-item-right" id="purchases-count">0 ›</div>
       </div>
     </div>
 
     <div class="section-title">Приглашения</div>
     <div class="settings-group">
-      <div class="settings-item" onclick="tg.showAlert('Реферальная система: 20% от прибыли с покупок друзей')">
+      <div class="settings-item" onclick="openReferralModal()">
         <div class="item-icon ic-blue">👥</div>
         <div style="flex:1;">
           <div class="settings-item-title">Пригласить друзей</div>
@@ -688,11 +727,6 @@
         <div style="flex:1;" class="settings-item-title">Язык</div>
         <div class="settings-item-right" id="profile-lang">Русский ›</div>
       </div>
-      <div class="settings-item" onclick="tg.showAlert('Валюта цен: GRAM')">
-        <div class="item-icon ic-green">🗄️</div>
-        <div style="flex:1;" class="settings-item-title">Валюта цен</div>
-        <div class="settings-item-right">GRAM ›</div>
-      </div>
       <div class="settings-item">
         <div class="item-icon ic-green">🔔</div>
         <div style="flex:1;">
@@ -700,14 +734,6 @@
           <div class="settings-item-sub">О заказах бот пишет всегда</div>
         </div>
         <div class="switch on" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="settings-item" onclick="tg.showAlert('Кошелёк TON не подключён')">
-        <div class="item-icon ic-green">💎</div>
-        <div style="flex:1;">
-          <div class="settings-item-title">Кошелёк TON</div>
-          <div class="settings-item-sub">Не подключён</div>
-        </div>
-        <div class="settings-item-right">Подключить ›</div>
       </div>
     </div>
 
@@ -723,7 +749,7 @@
         <div style="flex:1;" class="settings-item-title">Поддержка</div>
         <div class="settings-item-right">@Kirill_667766 ›</div>
       </div>
-      <div class="settings-item" onclick="tg.showAlert('Спасибо за поддержку! ❤️')">
+      <div class="settings-item" onclick="openThanksModal()">
         <div class="item-icon ic-pink">❤️</div>
         <div style="flex:1;" class="settings-item-title">Благодарности</div>
         <div class="arrow">›</div>
@@ -731,6 +757,19 @@
     </div>
 
     <button class="logout-btn" onclick="logoutSession()" data-i18n="logout" style="margin-top:10px;">🚪 Завершить сессию (выйти)</button>
+    <div style="height: 40px;"></div>
+  </div>
+
+  <!-- СТРАНИЦА ПОКУПОК -->
+  <div class="page" id="purchases-view">
+    <div class="back-btn" onclick="closePurchases()">‹ Назад</div>
+    <div class="list-head"><div class="list-head-title">Ваши покупки</div></div>
+    <div id="purchases-content">
+      <div class="purchases-empty">
+        <div class="duck">🦆</div>
+        <div class="txt">Заказов пока нет</div>
+      </div>
+    </div>
     <div style="height: 40px;"></div>
   </div>
 
@@ -1135,6 +1174,41 @@ m — минуты, h — часы, d — дни, w — недели
       <div class="center-option" id="theme-opt-light" onclick="chooseTheme('light')">
         <span class="opt-icon">☀️</span><span>Светлая</span><span class="opt-check">✓</span>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА РЕФЕРАЛЫ -->
+<div class="center-modal" id="referral-modal" onclick="if(event.target===this) closeCenter('referral-modal')">
+  <div class="center-card">
+    <div class="center-head">
+      <div class="center-head-title">Пригласить друзей</div>
+      <button class="center-close" onclick="closeCenter('referral-modal')">✕</button>
+    </div>
+    <div style="font-size:13px; color:#c8d2dc; line-height:1.55; margin-bottom:10px;">
+      Приглашай друзей и получай <b style="color:#4da3ff;">20%</b> от прибыли сервиса с их покупок.
+      Если друг зашёл по твоей ссылке впервые — он закрепляется за тобой навсегда.
+    </div>
+    <div class="ref-link-box">
+      <div class="ref-link" id="ref-link-text">https://t.me/grommods_bot?start=ref_0</div>
+      <button class="ref-copy-btn" onclick="copyRefLink()">📋</button>
+    </div>
+    <div class="ref-stats">
+      <span><span id="ref-friends">0</span> друзей</span>
+      <span>заработано <b id="ref-earned">0</b> ✦</span>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА БЛАГОДАРНОСТЕЙ -->
+<div class="center-modal" id="thanks-modal" onclick="if(event.target===this) closeCenter('thanks-modal')">
+  <div class="center-card" style="max-width:380px;">
+    <div class="center-head">
+      <div class="center-head-title">Благодарности</div>
+      <button class="center-close" onclick="closeCenter('thanks-modal')">✕</button>
+    </div>
+    <div id="thanks-content" style="max-height:60vh; overflow-y:auto;">
+      <div style="text-align:center; color:#708499; font-size:13px; padding:20px;">Загрузка…</div>
     </div>
   </div>
 </div>
@@ -1973,6 +2047,122 @@ m — минуты, h — часы, d — дни, w — недели
           { id: 'cancel', type: 'cancel', text: 'Закрыть' }
         ]
       }, id => { if (id === 'open') { try { tg.openTelegramLink('tg://settings/privacy'); } catch (e) {} } });
+    }
+  }
+
+  // ===== ПОКУПКИ =====
+  function openPurchases() {
+    openPage('purchases-view');
+    document.getElementById('bottom-nav').style.display = 'flex';
+    loadPurchases();
+  }
+  function closePurchases() { switchTab('profile'); }
+
+  async function loadPurchases() {
+    const box = document.getElementById('purchases-content');
+    if (!box) return;
+    box.innerHTML = '<div class="purchases-empty"><div class="duck">🦆</div><div class="txt">Загрузка…</div></div>';
+    try {
+      const r = await apiFetch(API_URL + "/api/purchases");
+      const d = await r.json();
+      const list = (d && d.purchases) || [];
+      document.getElementById('purchases-count').innerText = list.length + ' ›';
+      if (!list.length) {
+        box.innerHTML = '<div class="purchases-empty"><div class="duck">🦆</div><div class="txt">Заказов пока нет</div></div>';
+        return;
+      }
+      box.innerHTML = list.map(p => `
+        <div class="purchase-item">
+          <div class="item-icon ${p.icon === 'star' ? 'ic-blue' : 'ic-orange'}">${p.icon === 'star' ? '✦' : '💎'}</div>
+          <div style="flex:1;">
+            <div class="pi-title">${p.title}</div>
+            <div class="pi-date">${p.date}</div>
+          </div>
+          <div class="pi-amount">${p.amount > 0 ? '+' : ''}${p.amount} ✦</div>
+        </div>
+      `).join('');
+    } catch (e) {
+      box.innerHTML = '<div class="purchases-empty"><div class="duck">🦆</div><div class="txt">Не удалось загрузить</div></div>';
+    }
+  }
+
+  // ===== РЕФЕРАЛЫ =====
+  function openReferralModal() {
+    document.getElementById('referral-modal').classList.add('open');
+    const link = `https://t.me/grommods_bot?start=ref_${TG_USER_ID}`;
+    document.getElementById('ref-link-text').innerText = link;
+    apiFetch(API_URL + "/api/referral").then(r => r.json()).then(d => {
+      if (d.ok) {
+        document.getElementById('ref-friends').innerText = d.friends || 0;
+        document.getElementById('ref-earned').innerText = d.earned || 0;
+      }
+    }).catch(() => {});
+  }
+  function copyRefLink() {
+    const link = document.getElementById('ref-link-text').innerText;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(() => showToast('Ссылка скопирована')).catch(() => fallbackCopy(link));
+    } else fallbackCopy(link);
+  }
+
+  // ===== БЛАГОДАРНОСТИ =====
+  function openThanksModal() {
+    document.getElementById('thanks-modal').classList.add('open');
+    const box = document.getElementById('thanks-content');
+    box.innerHTML = '<div style="text-align:center; color:#708499; font-size:13px; padding:20px;">Загрузка…</div>';
+    apiFetch(API_URL + "/api/thanks").then(r => r.json()).then(d => {
+      if (!d || !d.ok) {
+        box.innerHTML = '<div style="text-align:center; color:#708499; font-size:13px; padding:20px;">Не удалось загрузить</div>';
+        return;
+      }
+      const donates = d.donates || [];
+      const boosts = d.boosts || [];
+      let html = '';
+      html += '<div class="thanks-block"><div class="thanks-block-title">Донаты</div>';
+      if (!donates.length) {
+        html += '<div style="color:#708499; font-size:13px; padding:10px 0;">Пока нет донатов</div>';
+      } else {
+        html += '<div class="thanks-list">';
+        donates.forEach(u => {
+          html += `<div class="thanks-item" onclick="openThanksUser('${u.username || ''}')">
+            <div class="thanks-avatar">${u.photo ? `<img src="${u.photo}">` : (u.name || '?')[0]}</div>
+            <div class="thanks-info">
+              <div class="thanks-name">${u.name || 'Пользователь'}</div>
+              <div class="thanks-sub">@${u.username || '—'} · ${u.amount} ✦</div>
+            </div>
+            <div class="thanks-arrow">›</div>
+          </div>`;
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+      html += '<div class="thanks-block"><div class="thanks-block-title">Бусты канала</div>';
+      if (!boosts.length) {
+        html += '<div style="color:#708499; font-size:13px; padding:10px 0;">Пока нет бустов</div>';
+      } else {
+        html += '<div class="thanks-list">';
+        boosts.forEach(u => {
+          html += `<div class="thanks-item" onclick="openThanksUser('${u.username || ''}')">
+            <div class="thanks-avatar">${u.photo ? `<img src="${u.photo}">` : (u.name || '?')[0]}</div>
+            <div class="thanks-info">
+              <div class="thanks-name">${u.name || 'Пользователь'}</div>
+              <div class="thanks-sub">@${u.username || '—'} · ${u.boosts} буст(ов)</div>
+            </div>
+            <div class="thanks-arrow">›</div>
+          </div>`;
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+      box.innerHTML = html;
+    }).catch(() => {
+      box.innerHTML = '<div style="text-align:center; color:#708499; font-size:13px; padding:20px;">Нет связи с сервером</div>';
+    });
+  }
+
+  function openThanksUser(username) {
+    if (username && username !== '—') {
+      try { tg.openTelegramLink('https://t.me/' + username); } catch (e) {}
     }
   }
 
