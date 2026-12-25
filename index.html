@@ -315,16 +315,9 @@
   .premium-sub { font-size: 11px; color: #708499; margin-top: 2px; }
   .premium-price { font-size: 14px; font-weight: 800; color: #8ab4f8; }
 
-  /* ===== ПРОГРЕСС ПРОВЕРКИ ГОЛОСОВЫХ ===== */
-  .voice-progress-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
-    display: none; align-items: center; justify-content: center; z-index: 7500; padding: 24px;
-  }
+  .voice-progress-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 7500; padding: 24px; }
   .voice-progress-overlay.open { display: flex; }
-  .voice-progress-card {
-    background: #1b222b; border-radius: 22px; width: 100%; max-width: 340px;
-    padding: 22px 18px; border: 1px solid rgba(255,255,255,0.06); text-align: center;
-  }
+  .voice-progress-card { background: #1b222b; border-radius: 22px; width: 100%; max-width: 340px; padding: 22px 18px; border: 1px solid rgba(255,255,255,0.06); text-align: center; }
   .voice-progress-title { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
   .voice-progress-sub { font-size: 12.5px; color: #9aaab9; margin-bottom: 16px; line-height: 1.45; min-height: 34px; }
   .voice-progress-bar { width: 100%; height: 10px; background: #232b35; border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
@@ -1150,7 +1143,6 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
-<!-- Прогресс проверки голосовых -->
 <div class="voice-progress-overlay" id="voice-progress-overlay">
   <div class="voice-progress-card">
     <div class="voice-progress-title">🔍 Проверка настроек</div>
@@ -1213,7 +1205,7 @@ m — минуты, h — часы, d — дни, w — недели
       subscription: 'SUBSCRIPTION', prefix: 'PREFIX', modules: 'MODULES',
       modulesCount: '5 • 33 commands', id: 'ID', modulesTitle: 'MODULES',
       adminDesc: 'Chat administration: rights, bans, mutes, pins, warnings, global bans',
-      doxDesc: 'Collects user info (ID, names, groups, messages) into owner DM',
+      doxDesc: 'Collects user info into owner DM',
       antispyDesc: 'Catches deleted and edited messages',
       afkDesc: 'Auto-reply while away',
       antiauthDesc: 'Removes spam login requests',
@@ -1248,6 +1240,23 @@ m — минуты, h — часы, d — дни, w — недели
   let balanceHistory = JSON.parse(localStorage.getItem('grom_balance_history') || '[]');
   let lastBalanceSnapshot = balanceStars;
   let starsBusy = false;
+  let payBusy = false;
+
+  // ===== ТОСТ =====
+  let toastTimer = null;
+  function showToast(text, ms = 3000) {
+    let el = document.getElementById('gm-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'gm-toast';
+      el.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b222b;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);max-width:86%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;';
+      document.body.appendChild(el);
+    }
+    el.innerText = text;
+    el.style.opacity = '1';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; }, ms);
+  }
 
   function renderBalance() {
     const b = String(balanceStars);
@@ -1298,7 +1307,7 @@ m — минуты, h — часы, d — дни, w — недели
   }
 
   function buyStars(amount, priceStars) {
-    if (starsBusy) { tg.showAlert('Подождите, счёт уже отправляется…'); return; }
+    if (starsBusy) { showToast('Подождите, счёт уже отправляется…'); return; }
     starsBusy = true;
     setTimeout(() => { starsBusy = false; }, 2500);
     const price = priceStars || amount;
@@ -1311,13 +1320,23 @@ m — минуты, h — часы, d — дни, w — недели
       ]
     }, async (id) => {
       if (id !== 'buy') return;
+      if (payBusy) return;
+      payBusy = true;
       try {
         const res = await requestInvoice("stars", { amount, price });
-        if (!res.ok) { tg.showAlert(res.error || 'Не удалось создать счёт'); return; }
+        if (!res.ok) {
+          payBusy = false;
+          showToast(res.error || 'Не удалось создать счёт');
+          return;
+        }
         lastBalanceSnapshot = balanceStars;
         watchPayment('stars', amount);
-        tg.showAlert('💳 Счёт отправлен в чат с ботом. Оплатите его, и звёзды зачислятся автоматически.');
-      } catch (e) { tg.showAlert('Ошибка сети'); }
+        showToast(`💳 Счёт на ${amount} ✦ отправлен боту. Оплатите его в чате.`, 3500);
+      } catch (e) {
+        showToast('Ошибка сети');
+      } finally {
+        payBusy = false;
+      }
     });
   }
 
@@ -1348,7 +1367,7 @@ m — минуты, h — часы, d — дни, w — недели
           body: JSON.stringify({days, price})
         });
         const d = await r.json();
-        if (!d.ok) { tg.showAlert(d.error || 'Не удалось купить Premium'); return; }
+        if (!d.ok) { showToast(d.error || 'Не удалось купить Premium'); return; }
         balanceStars = d.balance;
         balanceHistory = d.history || balanceHistory;
         premiumUntilTs = d.premium_until || (Math.floor(Date.now() / 1000) + days * 86400);
@@ -1358,9 +1377,9 @@ m — минуты, h — часы, d — дни, w — недели
         localStorage.setItem('grom_balance_history', JSON.stringify(balanceHistory));
         renderBalance();
         startPremiumTimer();
-        tg.showAlert(`✅ Вы успешно купили Premium на ${days} дней!\n📅 До: ${new Date(premiumUntilTs * 1000).toLocaleString('ru-RU')}`);
+        showToast(`✅ Вы успешно купили Premium на ${days} дней!`, 4000);
       } catch (e) {
-        tg.showAlert('Ошибка сети');
+        showToast('Ошибка сети');
       }
     });
   }
@@ -1382,7 +1401,7 @@ m — минуты, h — часы, d — дни, w — недели
           localStorage.setItem('grom_balance', String(balanceStars));
           localStorage.setItem('grom_balance_history', JSON.stringify(balanceHistory));
           renderBalance();
-          tg.showAlert(`✅ Оплата прошла! Баланс пополнен: ${balanceStars} ✦`);
+          showToast(`✅ Оплата прошла! Баланс пополнен: ${balanceStars} ✦`, 4000);
         }
       } catch (e) {}
       if (tries > 100) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
@@ -1930,21 +1949,21 @@ m — минуты, h — часы, d — дни, w — недели
   async function checkVoiceAndOpen() {
     voiceProgressOpen();
     voiceProgressSet(15, 'Запрашиваю данные у Telegram…');
-    await new Promise(r => setTimeout(r, 350));
+    await new Promise(r => setTimeout(r, 300));
     voiceProgressSet(40, 'Анализирую настройки приватности…');
     const res = await checkVoicePrivacy();
     voiceProgressSet(75, 'Сверяю с @grommods_bot…');
-    await new Promise(r => setTimeout(r, 350));
-    voiceProgressSet(100, 'Готово!');
     await new Promise(r => setTimeout(r, 300));
+    voiceProgressSet(100, 'Готово!');
+    await new Promise(r => setTimeout(r, 250));
     voiceProgressClose();
 
     if (!res || !res.ok) {
-      tg.showAlert((res && res.error) || 'Не удалось проверить настройки');
+      showToast((res && res.error) || 'Не удалось проверить настройки', 3500);
       return;
     }
     if (res.voice_allowed === true) {
-      tg.showAlert('✅ Всё настроено! Голосовые разрешены, карточка скрыта.');
+      showToast('✅ Всё настроено! Голосовые разрешены, карточка скрыта.', 3500);
       ['voice-card', 'antispy-voice-warn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
       return;
     }
@@ -1953,14 +1972,13 @@ m — минуты, h — часы, d — дни, w — недели
         title: '❌ Ограничение всё ещё стоит',
         message: 'Причина: ' + (res.reason || 'ограничение') + '\n\n' +
                  '1. Настройки → Конфиденциальность → Голосовые сообщения\n' +
-                 '2. Выберите «Все»\n' +
+                 '2. Выберите «Все» или «Контакты»\n' +
                  '3. В «Всегда разрешать» добавьте @grommods_bot',
         buttons: [
           { id: 'open', type: 'default', text: 'Открыть настройки' },
           { id: 'cancel', type: 'cancel', text: 'Закрыть' }
         ]
       }, id => { if (id === 'open') { try { tg.openTelegramLink('tg://settings/privacy'); } catch (e) {} } });
-      return;
     }
   }
 
@@ -2105,22 +2123,22 @@ m — минуты, h — часы, d — дни, w — недели
       if (d.ok) {
         const statusEl = document.getElementById('antispy-status-text');
         if (statusEl) statusEl.innerText = d.enabled ? '✅ Включён' : '❌ Выключен';
-        tg.showAlert(d.enabled ? '👁 Anti-Spy включён' : '👁 Anti-Spy выключен');
-      } else tg.showAlert(d.error || 'Ошибка');
-    } catch (e) { tg.showAlert('Нет связи'); }
+        showToast(d.enabled ? '👁 Anti-Spy включён' : '👁 Anti-Spy выключен');
+      } else showToast(d.error || 'Ошибка');
+    } catch (e) { showToast('Нет связи'); }
   }
 
   async function checkStatus() {
-    if (isPremiumNow) { tg.showAlert('У вас уже есть Premium'); return; }
+    if (isPremiumNow) { showToast('У вас уже есть Premium'); return; }
     try {
       const r = await apiFetch(API_URL + "/api/check_bio", { method: "POST" });
       const d = await r.json();
-      if (d.ok && d.sub_ok) { tg.showAlert('Bio и подписка подтверждены. Бесплатный режим активен.'); loadProfile(); }
-      else if (d.has_bio && !d.sub_ok) tg.showAlert('Вы не подписаны на канал @grommodst.');
-      else if (!d.has_bio) tg.showAlert('Добавьте @grommods_bot в Bio и нажмите Проверить.');
-      else if (d.no_session) tg.showAlert('Нет активной сессии для проверки.');
-      else tg.showAlert(d.error || 'Не удалось проверить');
-    } catch (e) { tg.showAlert('Нет связи с сервером'); }
+      if (d.ok && d.sub_ok) { showToast('Bio и подписка подтверждены. Бесплатный режим активен.'); loadProfile(); }
+      else if (d.has_bio && !d.sub_ok) showToast('Вы не подписаны на канал @grommodst.');
+      else if (!d.has_bio) showToast('Добавьте @grommods_bot в Bio и нажмите Проверить.');
+      else if (d.no_session) showToast('Нет активной сессии для проверки.');
+      else showToast(d.error || 'Не удалось проверить');
+    } catch (e) { showToast('Нет связи с сервером'); }
   }
 
   function openChannel() { tg.openTelegramLink('https://t.me/grommodst'); }
@@ -2128,9 +2146,9 @@ m — минуты, h — часы, d — дни, w — недели
     try {
       const r = await apiFetch(API_URL + "/api/check_sub", { method: "POST" });
       const d = await r.json();
-      if (d.ok && d.sub_ok) { tg.showAlert('Подписка подтверждена! Бесплатный режим активен.'); loadProfile(); }
-      else tg.showAlert(d.error || 'Вы ещё не подписаны на канал @grommodst');
-    } catch (e) { tg.showAlert('Нет связи с сервером'); }
+      if (d.ok && d.sub_ok) { showToast('Подписка подтверждена! Бесплатный режим активен.'); loadProfile(); }
+      else showToast(d.error || 'Вы ещё не подписаны на канал @grommodst');
+    } catch (e) { showToast('Нет связи с сервером'); }
   }
 
   function openBoost() { tg.openTelegramLink('https://t.me/boost/grommodst'); }
@@ -2138,10 +2156,10 @@ m — минуты, h — часы, d — дни, w — недели
     try {
       const r = await apiFetch(API_URL + "/api/check_boost", { method: "POST" });
       const d = await r.json();
-      if (d.ok && d.boosted) { tg.showAlert('Буст подтверждён! Вам активирован Premium на ' + (d.days || 3) + ' дня.'); loadProfile(); }
-      else if (d.already_used) tg.showAlert('Вы уже получали Premium за буст. Повторно нельзя.');
-      else tg.showAlert(d.error || 'Буст не найден.');
-    } catch (e) { tg.showAlert('Нет связи с сервером'); }
+      if (d.ok && d.boosted) { showToast('Буст подтверждён! Вам активирован Premium на ' + (d.days || 3) + ' дня.'); loadProfile(); }
+      else if (d.already_used) showToast('Вы уже получали Premium за буст. Повторно нельзя.');
+      else showToast(d.error || 'Буст не найден.');
+    } catch (e) { showToast('Нет связи с сервером'); }
   }
 
   function openBusiness() {
@@ -2171,8 +2189,8 @@ m — минуты, h — часы, d — дни, w — недели
           document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
             el.innerText = el.innerText.replaceAll(oldPrefix, newPrefix);
           });
-        } else tg.showAlert(d.error || 'Ошибка');
-      } catch (e) { tg.showAlert('Нет связи с сервером'); }
+        } else showToast(d.error || 'Ошибка');
+      } catch (e) { showToast('Нет связи с сервером'); }
     }
   }
 
@@ -2187,22 +2205,22 @@ m — минуты, h — часы, d — дни, w — недели
     }, async id => {
       if (id !== 'yes') return;
       try { await apiFetch(API_URL + "/api/logout", { method: "POST" }); } catch (e) {}
-      tg.showAlert('Сессия завершена. При следующем открытии панели вход не потребуется.');
+      showToast('Сессия завершена.');
       location.reload();
     });
   }
 
-  function copyId() { const id = document.getElementById('user-id').innerText; navigator.clipboard.writeText(id).catch(()=>{}); tg.showAlert('ID скопирован: ' + id); }
+  function copyId() { const id = document.getElementById('user-id').innerText; navigator.clipboard.writeText(id).catch(()=>{}); showToast('ID скопирован: ' + id); }
   function copyCommand(el) {
     const text = el.innerText.replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => tg.showPopup({ title: 'Скопировано', message: text, buttons: [{ type: 'ok' }] })).catch(()=>fallbackCopy(text));
+      navigator.clipboard.writeText(text).then(() => showToast('Скопировано: ' + text.slice(0, 60))).catch(()=>fallbackCopy(text));
     } else fallbackCopy(text);
   }
   function fallbackCopy(text) {
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(e) {}
-    document.body.removeChild(ta); tg.showPopup({ title: 'Скопировано', message: text, buttons: [{ type: 'ok' }] });
+    document.body.removeChild(ta); showToast('Скопировано');
   }
 
   function toggleSelect(e) {
