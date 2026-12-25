@@ -17,6 +17,7 @@
     background-attachment: fixed;
     background-repeat: no-repeat;
     padding-bottom: 96px;
+    transition: background-color .3s, color .3s;
   }
   body::before {
     content: '';
@@ -24,27 +25,72 @@
     background: rgba(13, 20, 27, 0.72);
     z-index: -1;
     pointer-events: none;
+    transition: background .3s;
   }
 
+  /* ===== СВЕТЛАЯ ТЕМА ===== */
+  body.light-theme { background-color: #eef2f7; color: #111; }
+  body.light-theme::before { background: rgba(238,242,247,0.85); }
+  body.light-theme .top-bar .brand-name { color: #111; }
+  body.light-theme .balance-pill { background: #dfe6ef; }
+  body.light-theme .balance-val { color: #111; }
+  body.light-theme .item-card,
+  body.light-theme .settings-group,
+  body.light-theme .profile-card,
+  body.light-theme .cmd-card,
+  body.light-theme .settings-box,
+  body.light-theme .search-box,
+  body.light-theme .filter-chip { background: #ffffff; color: #111; border-color: #d8e0ea; }
+  body.light-theme .item-desc,
+  body.light-theme .settings-item-sub,
+  body.light-theme .cmd-desc,
+  body.light-theme .settings-item-right,
+  body.light-theme .item-meta { color: #5b6b7d; }
+  body.light-theme .settings-item { border-color: #e6ecf3; }
+  body.light-theme .bottom-nav { background: rgba(255,255,255,0.96); border-color: #d8e0ea; }
+  body.light-theme .nav-item { color: #6a7b8c; }
+  body.light-theme .nav-item.active { color: #2b7cff; background: rgba(43,124,255,0.1); }
+  body.light-theme .section-title { color: #6a7b8c; text-shadow: none; }
+  body.light-theme .stat-box { background: #eef2f7; }
+  body.light-theme .stat-label { color: #6a7b8c; }
+
   /* ===== ГИРЛЯНДА ===== */
-  .garland {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 0 6px; height: 26px; position: relative; z-index: 5;
+  .garland-wrap { position: relative; height: 34px; margin: 0 -4px; overflow: hidden; }
+  .garland-wire {
+    position: absolute; top: 4px; left: 0; width: 100%; height: 26px;
+    stroke: #3a4a5a; stroke-width: 2; fill: none;
   }
-  .garland span {
-    width: 7px; height: 7px; border-radius: 50%;
-    animation: bulb 1.6s infinite ease-in-out;
+  .garland-bulbs { position: absolute; inset: 0; display: flex; justify-content: space-between; padding: 0 6px; }
+  .bulb {
+    width: 10px; height: 10px; border-radius: 50%;
+    position: relative; top: 14px;
+    animation: bulbGlow 1.8s infinite ease-in-out;
   }
-  .garland span:nth-child(4n+1){ background:#ff4d4d; box-shadow:0 0 8px #ff4d4d; animation-delay:0s; }
-  .garland span:nth-child(4n+2){ background:#ffd93d; box-shadow:0 0 8px #ffd93d; animation-delay:.4s; }
-  .garland span:nth-child(4n+3){ background:#4dff88; box-shadow:0 0 8px #4dff88; animation-delay:.8s; }
-  .garland span:nth-child(4n+4){ background:#4da3ff; box-shadow:0 0 8px #4da3ff; animation-delay:1.2s; }
-  @keyframes bulb { 0%,100%{opacity:1; transform:scale(1);} 50%{opacity:.45; transform:scale(.85);} }
+  .bulb::after {
+    content: ''; position: absolute; top: -2px; left: 2px;
+    width: 3px; height: 3px; border-radius: 50%;
+    background: rgba(255,255,255,0.85); filter: blur(0.5px);
+  }
+  .bulb.r { background: #ff4d4d; box-shadow: 0 0 10px 2px #ff4d4d; animation-delay: 0s; }
+  .bulb.y { background: #ffd93d; box-shadow: 0 0 10px 2px #ffd93d; animation-delay: .35s; }
+  .bulb.g { background: #4dff88; box-shadow: 0 0 10px 2px #4dff88; animation-delay: .7s; }
+  .bulb.b { background: #4da3ff; box-shadow: 0 0 10px 2px #4da3ff; animation-delay: 1.05s; }
+  @keyframes bulbGlow { 0%,100%{opacity:1; transform:scale(1);} 50%{opacity:.4; transform:scale(.82);} }
+
+  /* Нижняя зелёная гирлянда */
+  .garland-bottom {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 22px; z-index: 4000;
+    background: linear-gradient(180deg, transparent, rgba(40,120,70,0.25));
+    pointer-events: none;
+    display: flex; justify-content: space-around; align-items: center; padding: 0 8px;
+    opacity: .55;
+  }
+  .garland-bottom .bulb { top: 0; width: 7px; height: 7px; }
 
   /* ===== ВЕРХНЯЯ ШАПКА ===== */
   .top-bar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 14px 10px;
+    padding: 0 14px 10px;
   }
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand-logo {
@@ -147,20 +193,28 @@
   .page { display: none; }
   .page.active { display: block; }
 
-  /* Баннер как в BeSigned */
-  .promo-banner {
-    border-radius: 18px; padding: 20px 18px; margin-bottom: 14px;
-    background: linear-gradient(135deg, #2848b8 0%, #3a6ef0 55%, #1e36a8 100%);
+  /* Баннер-слайдер */
+  .promo-slider { position: relative; border-radius: 18px; overflow: hidden; margin-bottom: 10px; }
+  .promo-track { display: flex; transition: transform .35s ease; }
+  .promo-slide {
+    min-width: 100%; height: 150px; border-radius: 18px;
+    background-size: cover; background-position: center;
     position: relative; overflow: hidden;
+    display: flex; align-items: center; padding: 20px 18px;
   }
-  .promo-banner::after {
+  .promo-slide::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, #2848b8 0%, #3a6ef0 55%, #1e36a8 100%);
+    z-index: -1;
+  }
+  .promo-slide h2 { font-size: 21px; font-weight: 800; line-height: 1.22; max-width: 68%; position: relative; z-index: 2; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .promo-slide span { color: #7fd0ff; }
+  .promo-slide::after {
     content: '🦆'; position: absolute; right: 14px; bottom: -6px; font-size: 74px; opacity: .95;
-    transform: rotate(-8deg);
+    transform: rotate(-8deg); z-index: 1;
   }
-  .promo-banner h2 { font-size: 21px; font-weight: 800; line-height: 1.22; max-width: 68%; }
-  .promo-banner span { color: #7fd0ff; }
-  .promo-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 16px; }
-  .promo-dots i { width: 6px; height: 6px; border-radius: 50%; background: #2b3a4a; display: block; }
+  .promo-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+  .promo-dots i { width: 6px; height: 6px; border-radius: 50%; background: #2b3a4a; display: block; cursor: pointer; }
   .promo-dots i.on { width: 18px; border-radius: 4px; background: #4da3ff; }
 
   /* Фильтры */
@@ -172,7 +226,6 @@
   }
   .filter-chip.active { background: #4da3ff; color: #fff; border-color: #4da3ff; }
 
-  /* Строка заголовка списка */
   .list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .list-head-title { font-size: 17px; font-weight: 800; }
   .list-head-title span { color: #708499; font-weight: 600; font-size: 14px; margin-left: 6px; }
@@ -182,12 +235,13 @@
     display: flex; align-items: center; justify-content: center; color: #9aaab9; font-size: 15px; cursor: pointer;
   }
 
-  /* Карточки списка (модули/команды) */
   .item-card {
     display: flex; align-items: center; gap: 12px;
     background: #171e26; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px;
     border: 1px solid rgba(255,255,255,0.03); cursor: pointer;
+    transition: background .2s, transform .12s;
   }
+  .item-card:active { transform: scale(.99); }
   .item-card.disabled-card { opacity: .4; filter: grayscale(.4); }
   .item-icon {
     width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
@@ -203,22 +257,15 @@
   .item-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .item-desc { font-size: 12px; color: #708499; line-height: 1.35; margin-top: 2px; }
   .item-meta { font-size: 11.5px; color: #708499; margin-top: 3px; }
-  .item-price {
-    background: #232e3c; border-radius: 14px; padding: 7px 12px; font-size: 13px; font-weight: 700;
-    white-space: nowrap;
-  }
-  .item-price small { display: block; font-size: 10px; font-weight: 500; color: #708499; }
   .arrow { color: #708499; font-size: 18px; }
   .premium-badge { background: #4a2f1a; color: #ff9d3b; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
 
-  /* Переключатели */
   .switch { width: 44px; height: 26px; background: #2b3a4a; border-radius: 13px; position: relative; cursor: pointer; flex-shrink: 0; transition: .2s; }
   .switch.on { background: #4da3ff; }
   .switch::after { content: ''; position: absolute; width: 22px; height: 22px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: .2s; }
   .switch.on::after { left: 20px; }
   .switch.premium-locked { opacity: .35; cursor: not-allowed; }
 
-  /* Поиск */
   .search-box { background: #171e26; border-radius: 14px; padding: 11px 14px; display: flex; align-items: center; gap: 8px; margin-bottom: 14px; border: 1px solid #222d38; }
   .search-box input { background: transparent; border: none; color: #fff; font-size: 14px; width: 100%; outline: none; }
   .search-box input::placeholder { color: #708499; }
@@ -226,9 +273,41 @@
   .section-title { font-size: 12px; color: #708499; text-transform: uppercase; margin: 16px 0 8px 4px; letter-spacing: .5px; font-weight: 700; }
 
   /* ===== ПРОФИЛЬ ===== */
+  .profile-bg-layer {
+    position: relative; margin: 0 -14px 14px; padding: 18px 14px 22px;
+    background-image: url('profbg.png');
+    background-size: cover; background-position: center;
+    transition: filter .3s, background-color .3s;
+    overflow: hidden;
+  }
+  .profile-bg-layer::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(60,40,70,.55), rgba(13,20,27,.95));
+    z-index: 0; transition: background .3s;
+  }
+  .profile-stars {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 25%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1.5px 1.5px at 55% 20%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 75% 70%, rgba(255,255,255,.45), transparent),
+      radial-gradient(1.5px 1.5px at 88% 35%, rgba(255,255,255,.65), transparent),
+      radial-gradient(1px 1px at 20% 80%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 65% 45%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1.5px 1.5px at 42% 88%, rgba(255,255,255,.5), transparent);
+    transition: opacity .35s;
+  }
+  body.scrolled .profile-stars { opacity: .25; }
+  body.scrolled .profile-bg-layer::before { background: linear-gradient(180deg, rgba(10,15,20,.9), rgba(10,15,20,.98)); }
+  body.scrolled .profile-bg-layer { filter: brightness(.55); }
+
   .profile-card {
-    background: #171e26; border-radius: 18px; padding: 16px; margin-bottom: 14px;
-    display: flex; align-items: center; gap: 14px; border: 1px solid rgba(255,255,255,0.04);
+    position: relative; z-index: 2;
+    background: rgba(23,30,38,0.55); border-radius: 18px; padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(6px);
   }
   .avatar {
     width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
@@ -237,8 +316,8 @@
   }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .username { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .bot-tag { font-size: 12px; color: #708499; margin-top: 2px; }
-  .profile-pill { display: inline-flex; align-items: center; gap: 6px; background: #232e3c; border-radius: 12px; padding: 4px 10px; font-size: 12px; font-weight: 700; margin-top: 8px; }
+  .bot-tag { font-size: 12px; color: #a7b7c8; margin-top: 2px; }
+  .profile-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.12); border-radius: 12px; padding: 4px 10px; font-size: 12px; font-weight: 700; margin-top: 8px; color: #fff; }
   .status-inline { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 8px; font-size: 10.5px; font-weight: 800; }
   .status-inline.Global { background: #1d3b2a; color: #34c759; }
   .status-inline.Администратор { background: #3a1f1f; color: #ff6b6b; }
@@ -254,7 +333,6 @@
   .settings-item-sub { font-size: 12px; color: #708499; margin-top: 1px; }
   .settings-item-right { font-size: 13px; color: #708499; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 
-  /* Статы профиля */
   .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
   .stat-box { background: #131a21; border-radius: 12px; padding: 10px 12px; position: relative; cursor: pointer; }
   .stat-label { font-size: 10px; color: #708499; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
@@ -287,7 +365,6 @@
   }
   .nav-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-  /* Корзина (плавающая) */
   .cart-fab {
     position: fixed; right: 16px; bottom: 86px; z-index: 4999;
     background: #1c2733; border: 1px solid #2a3a4a; border-radius: 18px;
@@ -301,7 +378,6 @@
   .cart-fab .cart-txt b { font-size: 13px; display: block; }
   .cart-fab .cart-txt small { font-size: 11px; color: #708499; }
 
-  /* Карточки команд/настроек */
   .cmd-card { background: #171e26; border-radius: 16px; padding: 14px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.03); }
   .cmd-card.disabled-card { opacity: .4; filter: grayscale(.4); }
   .cmd-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -341,6 +417,34 @@
   .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
   .modal-sub { font-size: 12px; color: #708499; margin-bottom: 14px; }
   .modal-close { width: 100%; background: #4da3ff; border: none; border-radius: 12px; padding: 12px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+
+  /* ===== ЦЕНТРИРОВАННОЕ МОДАЛЬНОЕ ОКНО (ЯЗЫК / ТЕМА) ===== */
+  .center-modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 7000; padding: 24px;
+  }
+  .center-modal.open { display: flex; }
+  .center-card {
+    background: #1b222b; border-radius: 22px; width: 100%; max-width: 360px;
+    padding: 16px; animation: popIn .2s ease; border: 1px solid rgba(255,255,255,0.06);
+  }
+  @keyframes popIn { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .center-head { display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 14px; }
+  .center-head-title { font-size: 17px; font-weight: 800; }
+  .center-close {
+    position: absolute; right: 0; top: -2px; width: 30px; height: 30px; border-radius: 50%;
+    background: #2a333e; border: none; color: #9aaab9; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .center-list { background: #232b35; border-radius: 16px; overflow: hidden; }
+  .center-option {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    font-size: 15px; font-weight: 600; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .center-option:last-child { border-bottom: none; }
+  .center-option .opt-icon { width: 22px; text-align: center; color: #9aaab9; font-size: 16px; }
+  .center-option .opt-check { margin-left: auto; color: #4da3ff; font-weight: 800; opacity: 0; }
+  .center-option.selected .opt-check { opacity: 1; }
 
   .logout-btn { background: rgba(184,58,58,0.15); border: 1px solid #b83a3a; color: #ff6b6b; font-size: 14px; font-weight: 600; padding: 13px; border-radius: 14px; width: 100%; cursor: pointer; margin-bottom: 10px; }
   .login-btn { width: 100%; padding: 15px; border: none; border-radius: 14px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-bottom: 10px; position: relative; overflow: hidden; transition: transform .12s, box-shadow .2s; }
@@ -444,26 +548,49 @@
 <!-- ============ ОСНОВНОЙ ИНТЕРФЕЙС ============ -->
 <div id="main-view">
 
-  <!-- ШАПКА -->
-  <div class="garland"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-  <div class="top-bar">
-    <div class="brand">
-      <div class="brand-logo" id="brand-logo"><img src="https://oholopica-tech.github.io/grom_bot/avatar.png" onerror="this.style.display='none'; this.parentElement.innerText='G';"></div>
-      <div class="brand-name">GromMods</div>
+  <!-- ГИРЛЯНДА + ШАПКА -->
+  <div id="top-shell">
+    <div class="garland-wrap">
+      <svg class="garland-wire" viewBox="0 0 400 26" preserveAspectRatio="none">
+        <path d="M0,10 Q100,26 200,12 T400,10" />
+      </svg>
+      <div class="garland-bulbs">
+        <span class="bulb r"></span><span class="bulb y"></span><span class="bulb g"></span><span class="bulb b"></span>
+        <span class="bulb r"></span><span class="bulb y"></span><span class="bulb g"></span><span class="bulb b"></span>
+        <span class="bulb r"></span><span class="bulb y"></span><span class="bulb g"></span><span class="bulb b"></span>
+      </div>
     </div>
-    <div class="balance-pill">
-      <span class="balance-star">✦</span>
-      <span class="balance-val" id="balance-val">0</span>
-      <button class="balance-plus" onclick="buyPremium()">+</button>
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-logo" id="brand-logo"><img src="https://oholopica-tech.github.io/grom_bot/avatar.png" onerror="this.style.display='none'; this.parentElement.innerText='G';"></div>
+        <div class="brand-name">GromMods</div>
+      </div>
+      <div class="balance-pill">
+        <span class="balance-star">✦</span>
+        <span class="balance-val" id="balance-val">0</span>
+        <button class="balance-plus" onclick="buyPremium()">+</button>
+      </div>
     </div>
   </div>
 
   <!-- ========== ВКЛАДКА: ПОДАРКИ (ГЛАВНАЯ) ========== -->
   <div class="page active" id="page-gifts">
-    <div class="promo-banner">
-      <h2>Управляй чатом <span>с GromMods</span></h2>
+
+    <!-- Слайдер из 2 фото: rules.png и rules2.png -->
+    <div class="promo-slider" id="promo-slider">
+      <div class="promo-track" id="promo-track">
+        <div class="promo-slide" style="background-image:url('rules.png')">
+          <h2>Управляй чатом <span>с GromMods</span></h2>
+        </div>
+        <div class="promo-slide" style="background-image:url('rules2.png')">
+          <h2>Новые функции <span>каждый день</span></h2>
+        </div>
+      </div>
     </div>
-    <div class="promo-dots"><i class="on"></i><i></i></div>
+    <div class="promo-dots" id="promo-dots">
+      <i class="on" onclick="goSlide(0)"></i>
+      <i onclick="goSlide(1)"></i>
+    </div>
 
     <div class="filter-row">
       <div class="filter-chip active" onclick="switchFilter('all', this)">Все</div>
@@ -476,8 +603,9 @@
     <div class="list-head">
       <div class="list-head-title">Все <span>5</span></div>
       <div class="list-head-actions">
+        <div class="icon-circle">▦</div>
         <div class="icon-circle">🔍</div>
-        <div class="icon-circle">⚙️</div>
+        <div class="icon-circle">⚙</div>
       </div>
     </div>
 
@@ -491,7 +619,7 @@
         <div class="item-icon ic-green">A</div>
         <div class="item-info">
           <div class="item-title">Admin</div>
-          <div class="item-desc" data-i18n="adminDesc">Администрирование чата: права, баны, муты, пины, предупреждения</div>
+          <div class="item-desc" data-i18n="adminDesc">Администрирование чата: права, баны, муты, пины</div>
           <div class="item-meta">33 команды · 2 настройки</div>
         </div>
         <div class="switch on" data-state="admin" onclick="event.stopPropagation(); toggleModule(this, 'admin')"></div>
@@ -502,7 +630,7 @@
         <div class="item-icon ic-orange">D</div>
         <div class="item-info">
           <div class="item-title">Dox <span class="premium-badge">PREMIUM</span></div>
-          <div class="item-desc" data-i18n="doxDesc">Сбор информации о пользователе в личку владельца</div>
+          <div class="item-desc" data-i18n="doxDesc">Сбор информации о пользователе</div>
           <div class="item-meta">1 команда</div>
         </div>
         <div class="switch on" data-state="dox" onclick="event.stopPropagation(); toggleModule(this, 'dox')"></div>
@@ -520,7 +648,7 @@
         <div class="arrow">›</div>
       </div>
 
-      <div class="item-card" data-id="afk" onclick="tg.showAlert('Модуль AFK в разработке')" data-search="afk автоответчик отсутствие">
+      <div class="item-card" data-id="afk" onclick="tg.showAlert('Модуль AFK в разработке')" data-search="afk автоответчик">
         <div class="item-icon ic-purple">A</div>
         <div class="item-info">
           <div class="item-title">AFK</div>
@@ -530,60 +658,46 @@
         <div class="arrow">›</div>
       </div>
 
-      <div class="item-card" data-id="antiauth" onclick="tg.showAlert('Модуль AntiAuth в разработке')" data-search="antiauth спам вход аккаунт">
+      <div class="item-card" data-id="antiauth" onclick="tg.showAlert('Модуль AntiAuth в разработке')" data-search="antiauth спам вход">
         <div class="item-icon ic-purple">A</div>
         <div class="item-info">
           <div class="item-title">AntiAuth</div>
-          <div class="item-desc" data-i18n="antiauthDesc">Удаляет спам-запросы на вход в аккаунт</div>
+          <div class="item-desc" data-i18n="antiauthDesc">Удаляет спам-запросы на вход</div>
         </div>
         <div class="switch on" data-state="antiauth" onclick="event.stopPropagation(); toggleModule(this, 'antiauth')"></div>
         <div class="arrow">›</div>
       </div>
     </div>
 
-    <!-- Карточки подписки/буста/бизнеса/голосовых -->
     <div class="settings-group" id="sub-card" style="display:none; padding: 14px;">
       <div class="settings-title" style="margin-bottom:8px;">📢 Обязательная подписка</div>
-      <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
-        Для бесплатного режима подпишитесь на наш канал <b>@grommodst</b>.
-      </div>
+      <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">Подпишитесь на <b>@grommodst</b>.</div>
       <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:8px;" onclick="openChannel()">📢 Подписаться на канал</button>
       <button class="login-btn" style="background:#1d8a4a; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkChannelSub()">✅ Проверить подписку</button>
     </div>
 
     <div class="settings-group" id="boost-card" style="display:none; padding: 14px;">
       <div class="settings-title" style="margin-bottom:8px;">🚀 Получить 3 дня Premium за буст</div>
-      <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
-        Бустните канал <b>@grommodst</b> и получите <b>3 дня Premium</b> бесплатно.
-      </div>
       <button class="login-btn" style="background:#6a3fb5; padding:11px; font-size:14px; margin-bottom:8px;" onclick="openBoost()">🚀 Бустнуть канал</button>
       <button class="login-btn" style="background:#1d8a4a; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkBoost()">✅ Проверить буст</button>
     </div>
 
     <div class="settings-group" id="business-card" style="display:none; padding: 14px;">
       <div class="settings-title" style="margin-bottom:8px;">🔌 Telegram Business</div>
-      <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
-        Бот не подключён к вашему Business. Нажмите кнопку ниже — откроется раздел <b>Telegram Business → Чат-боты</b>.
-      </div>
       <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="openBusiness()">🔌 Как подключить бота</button>
     </div>
 
     <div class="settings-group" id="voice-card" style="display:none; padding: 14px;">
       <div class="settings-title" style="margin-bottom:8px;">🎤 Ограничение на голосовые</div>
-      <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
-        В вашем Telegram стоит ограничение на приём голосовых сообщений.
-      </div>
-      <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkVoiceAndOpen()">🔍 Проверить и открыть настройки</button>
+      <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkVoiceAndOpen()">🔍 Проверить настройки</button>
     </div>
   </div>
 
   <!-- ========== ВКЛАДКА: БАЛАНС ========== -->
   <div class="page" id="page-balance">
-    <div class="list-head">
-      <div class="list-head-title">Баланс</div>
-    </div>
+    <div class="list-head"><div class="list-head-title">Баланс</div></div>
 
-    <div class="profile-card" style="justify-content:space-between;">
+    <div class="profile-card" style="justify-content:space-between; background:#171e26;">
       <div>
         <div class="item-meta" style="margin-bottom:4px;">ВАШ БАЛАНС</div>
         <div style="font-size:26px; font-weight:800;">✦ 0</div>
@@ -599,46 +713,25 @@
         90 дней — 255 ⭐<br>
         120 дней — 310 ⭐
       </div>
-      <button class="login-btn shine" style="font-size:15px; margin-bottom:0;" onclick="buyPremium()" data-i18n="buyPremium">💎 Купить Premium</button>
-    </div>
-
-    <div class="settings-group" id="sub-card-balance" style="display:none; padding: 14px;">
-      <div class="settings-title" style="margin-bottom:8px;">📢 Обязательная подписка</div>
-      <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">Подпишитесь на <b>@grommodst</b>.</div>
-      <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:8px;" onclick="openChannel()">📢 Подписаться</button>
-      <button class="login-btn" style="background:#1d8a4a; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkChannelSub()">✅ Проверить</button>
-    </div>
-
-    <div class="settings-group" id="boost-card-balance" style="display:none; padding: 14px;">
-      <div class="settings-title" style="margin-bottom:8px;">🚀 3 дня Premium за буст</div>
-      <button class="login-btn" style="background:#6a3fb5; padding:11px; font-size:14px; margin-bottom:8px;" onclick="openBoost()">🚀 Бустнуть канал</button>
-      <button class="login-btn" style="background:#1d8a4a; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkBoost()">✅ Проверить буст</button>
-    </div>
-
-    <div class="settings-group" id="business-card-balance" style="display:none; padding: 14px;">
-      <div class="settings-title" style="margin-bottom:8px;">🔌 Telegram Business</div>
-      <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="openBusiness()">🔌 Подключить бота</button>
-    </div>
-
-    <div class="settings-group" id="voice-card-balance" style="display:none; padding: 14px;">
-      <div class="settings-title" style="margin-bottom:8px;">🎤 Ограничение на голосовые</div>
-      <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkVoiceAndOpen()">🔍 Проверить настройки</button>
+      <button class="login-btn shine" style="font-size:15px; margin-bottom:0;" onclick="buyPremium()">💎 Купить Premium</button>
     </div>
 
     <div class="section-title">История</div>
-    <div class="settings-group" style="padding: 20px; text-align:center; color:#708499; font-size:13px;">
-      Пока пусто
-    </div>
+    <div class="settings-group" style="padding: 20px; text-align:center; color:#708499; font-size:13px;">Пока пусто</div>
   </div>
 
   <!-- ========== ВКЛАДКА: ПРОФИЛЬ ========== -->
   <div class="page" id="page-profile">
-    <div class="profile-card">
-      <div class="avatar" id="user-avatar">G</div>
-      <div style="flex:1; min-width:0;">
-        <div class="username" id="user-name">@Kirill_667766</div>
-        <div class="bot-tag">🤖 @grommods_bot</div>
-        <div class="profile-pill">✦ <span id="profile-balance">0</span> ›</div>
+    <!-- Фон с звёздами -->
+    <div class="profile-bg-layer" id="profile-bg">
+      <div class="profile-stars"></div>
+      <div class="profile-card">
+        <div class="avatar" id="user-avatar">G</div>
+        <div style="flex:1; min-width:0;">
+          <div class="username" id="user-name">@Kirill_667766</div>
+          <div class="bot-tag">🤖 @grommods_bot</div>
+          <div class="profile-pill">✦ <span id="profile-balance">0</span> ›</div>
+        </div>
       </div>
     </div>
 
@@ -667,10 +760,7 @@
     <div class="settings-group">
       <div class="settings-item" onclick="buyPremium()">
         <div class="item-icon ic-blue">🎁</div>
-        <div style="flex:1;">
-          <div class="settings-item-title">Мои заказы</div>
-          <div class="settings-item-sub">История покупок</div>
-        </div>
+        <div style="flex:1;"><div class="settings-item-title">Мои заказы</div></div>
         <div class="settings-item-right">0 ›</div>
       </div>
     </div>
@@ -689,12 +779,12 @@
 
     <div class="section-title">Настройки</div>
     <div class="settings-group">
-      <div class="settings-item" onclick="tg.showAlert('Тема: Как в Telegram')">
+      <div class="settings-item" onclick="openThemeModal()">
         <div class="item-icon ic-purple">◐</div>
         <div style="flex:1;" class="settings-item-title">Тема</div>
-        <div class="settings-item-right">Как в Telegram ›</div>
+        <div class="settings-item-right" id="profile-theme">Как в Telegram ›</div>
       </div>
-      <div class="settings-item" onclick="toggleLang()">
+      <div class="settings-item" onclick="openLangModal()">
         <div class="item-icon ic-blue">🌐</div>
         <div style="flex:1;" class="settings-item-title">Язык</div>
         <div class="settings-item-right" id="profile-lang">Русский ›</div>
@@ -758,185 +848,42 @@
       <div class="switch on" data-state="admin" onclick="toggleModule(this, 'admin-header')"></div>
     </div>
 
-    <!-- Команды Admin (все сохранены) -->
     <div class="cmd-card" data-id="cmd-promote" data-search="promote админ права повысить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__promote &lt;кто&gt; [уровень] [ранг]</span></div><div class="switch on" data-state="cmd-promote" onclick="toggleCmd(this, 'cmd-promote')"></div></div>
       <div class="cmd-desc">Делает человека администратором чата</div>
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого повысить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">уровень</span><span class="arg-name" style="color:#708499">min, medium или full</span><span class="arg-opt">опционально</span></div>
-      <div class="cmd-args"><span class="arg-name">ранг</span><span class="arg-name" style="color:#708499">подпись под именем</span><span class="arg-opt">опционально</span></div>
     </div>
-
-    <div class="cmd-card" data-id="cmd-demote" data-search="demote снять админа понизить">
+    <div class="cmd-card" data-id="cmd-demote" data-search="demote снять админа">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__demote &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-demote" onclick="toggleCmd(this, 'cmd-demote')"></div></div>
       <div class="cmd-desc">Забирает у человека права администратора</div>
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого понизить</span><span class="arg-req">обязателен</span></div>
     </div>
-
-    <div class="cmd-card" data-id="cmd-pin" data-search="pin закрепить сообщение">
+    <div class="cmd-card" data-id="cmd-pin" data-search="pin закрепить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__pin [громко]</span></div><div class="switch on" data-state="cmd-pin" onclick="toggleCmd(this, 'cmd-pin')"></div></div>
       <div class="cmd-desc">Закрепляет сообщение в шапке чата</div>
-      <div class="cmd-args"><span class="arg-name">громко</span><span class="arg-name" style="color:#708499">loud — с уведомлением</span><span class="arg-opt">опционально</span></div>
     </div>
-
-    <div class="cmd-card" data-id="cmd-unpin" data-search="unpin открепить">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unpin [все]</span></div><div class="switch on" data-state="cmd-unpin" onclick="toggleCmd(this, 'cmd-unpin')"></div></div>
-      <div class="cmd-desc">Снимает сообщение из шапки чата</div>
-      <div class="cmd-args"><span class="arg-name">все</span><span class="arg-name" style="color:#708499">all — снять все</span><span class="arg-opt">опционально</span></div>
-    </div>
-
     <div class="cmd-card" data-id="cmd-kick" data-search="kick выгнать">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__kick &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-kick" onclick="toggleCmd(this, 'cmd-kick')"></div></div>
-      <div class="cmd-desc">Выгоняет человека из чата, но вернуться он сможет</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого выгнать</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+      <div class="cmd-desc">Выгоняет человека из чата</div>
     </div>
-
-    <div class="cmd-card" data-id="cmd-dkick" data-search="dkick удалить выгнать">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dkick [причина]</span></div><div class="switch on" data-state="cmd-dkick" onclick="toggleCmd(this, 'cmd-dkick')"></div></div>
-      <div class="cmd-desc">Удаляет сообщение и выгоняет того, кто его написал</div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
-
     <div class="cmd-card" data-id="cmd-ban" data-search="ban забанить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__ban &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-ban" onclick="toggleCmd(this, 'cmd-ban')"></div></div>
-      <div class="cmd-desc">Выгоняет человека навсегда — вернуться он не сможет</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+      <div class="cmd-desc">Выгоняет человека навсегда</div>
     </div>
-
-    <div class="cmd-card" data-id="cmd-dban" data-search="dban удалить забанить">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dban [причина]</span></div><div class="switch on" data-state="cmd-dban" onclick="toggleCmd(this, 'cmd-dban')"></div></div>
-      <div class="cmd-desc">Удаляет сообщение и банит того, кто его написал</div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-tban" data-search="tban временный бан">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__tban &lt;кто&gt; &lt;время&gt;</span></div><div class="switch on" data-state="cmd-tban" onclick="toggleCmd(this, 'cmd-tban')"></div></div>
-      <div class="cmd-desc">Банит человека на время — потом он сможет вернуться сам</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-req">обязателен</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-unban" data-search="unban разбанить">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unban &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unban" onclick="toggleCmd(this, 'cmd-unban')"></div></div>
-      <div class="cmd-desc">Снимает бан — человек снова может зайти в чат</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого разбанить</span><span class="arg-req">обязателен</span></div>
-    </div>
-
     <div class="cmd-card" data-id="cmd-mute" data-search="mute мут">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__mute &lt;кто&gt; [время]</span></div><div class="switch on" data-state="cmd-mute" onclick="toggleCmd(this, 'cmd-mute')"></div></div>
-      <div class="cmd-desc">Запрещает человеку писать, но из чата не выгоняет</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого замутить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-opt">опционально</span></div>
+      <div class="cmd-desc">Запрещает человеку писать</div>
     </div>
-
-    <div class="cmd-card" data-id="cmd-dmute" data-search="dmute удалить мут">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dmute [время]</span></div><div class="switch on" data-state="cmd-dmute" onclick="toggleCmd(this, 'cmd-dmute')"></div></div>
-      <div class="cmd-desc">Удаляет сообщение и запрещает писать тому, кто его написал</div>
-      <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-opt">опционально</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-unmute" data-search="unmute размутить">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unmute &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unmute" onclick="toggleCmd(this, 'cmd-unmute')"></div></div>
-      <div class="cmd-desc">Возвращает человеку возможность писать в чат</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого размутить</span><span class="arg-req">обязателен</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-mutechat" data-search="mutechat мут чата">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__mutechat</span></div><div class="switch on" data-state="cmd-mutechat" onclick="toggleCmd(this, 'cmd-mutechat')"></div></div>
-      <div class="cmd-desc">Запрещает писать всем участникам чата</div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-unmutechat" data-search="unmutechat размут чата">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unmutechat</span></div><div class="switch on" data-state="cmd-unmutechat" onclick="toggleCmd(this, 'cmd-unmutechat')"></div></div>
-      <div class="cmd-desc">Снова разрешает всем участникам писать в чат</div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-gban" data-search="gban глобальный бан">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__gban &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-gban" onclick="toggleCmd(this, 'cmd-gban')"></div></div>
-      <div class="cmd-desc">Банит человека сразу во всех чатах, где вы админ</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-gmute" data-search="gmute глобальный мут">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__gmute &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-gmute" onclick="toggleCmd(this, 'cmd-gmute')"></div></div>
-      <div class="cmd-desc">Глобальный мут — человек остаётся в чатах, но не может писать</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого замутить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-ungban" data-search="ungban снять глобальный бан">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__ungban &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-ungban" onclick="toggleCmd(this, 'cmd-ungban')"></div></div>
-      <div class="cmd-desc">Снимает глобальный бан во всех чатах разом</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого простить</span><span class="arg-req">обязателен</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-ungmute" data-search="ungmute снять глобальный мут">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__ungmute &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-ungmute" onclick="toggleCmd(this, 'cmd-ungmute')"></div></div>
-      <div class="cmd-desc">Снимает глобальный мут во всех чатах разом</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого простить</span><span class="arg-req">обязателен</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-glist" data-search="glist список глобальных банов">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__glist</span><span class="cmd-alias" onclick="copyCommand(this)">__PREFIX__gbanlist</span></div><div class="switch on" data-state="cmd-glist" onclick="toggleCmd(this, 'cmd-glist')"></div></div>
-      <div class="cmd-desc">Показывает всех, кого вы забанили или замутили глобально</div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-setgpic" data-search="setgpic аватарка чата">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__setgpic</span><span class="cmd-alias" onclick="copyCommand(this)">__PREFIX__ecp</span></div><div class="switch on" data-state="cmd-setgpic" onclick="toggleCmd(this, 'cmd-setgpic')"></div></div>
-      <div class="cmd-desc">Ставит новую аватарку чату</div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-setgtitle" data-search="setgtitle название чата">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__setgtitle &lt;название&gt;</span></div><div class="switch on" data-state="cmd-setgtitle" onclick="toggleCmd(this, 'cmd-setgtitle')"></div></div>
-      <div class="cmd-desc">Переименовывает чат</div>
-      <div class="cmd-args"><span class="arg-name">название</span><span class="arg-name" style="color:#708499">как назвать чат</span><span class="arg-req">обязателен</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-delall" data-search="delall удалить сообщения">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__delall &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-delall" onclick="toggleCmd(this, 'cmd-delall')"></div></div>
-      <div class="cmd-desc">Стирает все сообщения человека в этом чате</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">чьи сообщения стереть</span><span class="arg-req">обязателен</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-delusers" data-search="delusers мертвые души удаленные">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__delusers [clean]</span></div><div class="switch on" data-state="cmd-delusers" onclick="toggleCmd(this, 'cmd-delusers')"></div></div>
-      <div class="cmd-desc">Ищет в чате удалённые аккаунты — «мёртвые души»</div>
-      <div class="cmd-args"><span class="arg-name">clean</span><span class="arg-name" style="color:#708499">clean — выгнать найденных</span><span class="arg-opt">опционально</span></div>
-    </div>
-
     <div class="cmd-card" data-id="cmd-warn" data-search="warn предупреждение">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__warn &lt;кто&gt; [причина]</span></div><div style="display:flex; align-items:center; gap:8px;"><span onclick="openGearModal('warn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span><div class="switch on" data-state="cmd-warn" onclick="toggleCmd(this, 'cmd-warn')"></div></div></div>
-      <div class="cmd-desc">Выносит человеку предупреждение, а после третьего наказывает сам</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого предупредить</span><span class="arg-req">обязателен</span></div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
+      <div class="cmd-desc">Выносит предупреждение, после третьего наказывает</div>
     </div>
 
-    <div class="cmd-card" data-id="cmd-dwarn" data-search="dwarn предупреждение удалить">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dwarn [причина]</span></div><div style="display:flex; align-items:center; gap:8px;"><span onclick="openGearModal('dwarn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span><div class="switch on" data-state="cmd-dwarn" onclick="toggleCmd(this, 'cmd-dwarn')"></div></div></div>
-      <div class="cmd-desc">Удаляет сообщение и выносит предупреждение</div>
-      <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-unwarn" data-search="unwarn снять предупреждение">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unwarn &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unwarn" onclick="toggleCmd(this, 'cmd-unwarn')"></div></div>
-      <div class="cmd-desc">Снимает с человека одно последнее предупреждение</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">с кого снять</span><span class="arg-req">обязателен</span></div>
-    </div>
-
-    <div class="cmd-card" data-id="cmd-warns" data-search="warns посмотреть предупреждения">
-      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__warns &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-warns" onclick="toggleCmd(this, 'cmd-warns')"></div></div>
-      <div class="cmd-desc">Показывает, сколько у человека предупреждений и за что</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">чьи посмотреть</span><span class="arg-req">обязателен</span></div>
-    </div>
-
-    <div class="section-title" style="display: flex; align-items: center; gap: 6px;" data-i18n="settingsTitle"><span>⌄</span> НАСТРОЙКИ <span style="background: #1d3b2a; color: #34c759; padding: 2px 6px; border-radius: 8px; font-size: 11px;">2</span></div>
-    <div class="settings-box"><div class="settings-title" data-i18n="warnLimit">Сколько предупреждений до наказания</div><input type="number" class="settings-input" value="3" min="1" max="10"></div>
+    <div class="section-title">НАСТРОЙКИ <span style="background:#1d3b2a; color:#34c759; padding:2px 6px; border-radius:8px; font-size:11px;">2</span></div>
+    <div class="settings-box"><div class="settings-title">Сколько предупреждений до наказания</div><input type="number" class="settings-input" value="3" min="1" max="10"></div>
     <div class="settings-box settings-row">
-      <div class="settings-title" data-i18n="punishAtLimit">Наказание при достижении лимита</div>
-      <div class="custom-select-wrap" id="punish-wrap">
+      <div class="settings-title">Наказание при лимите</div>
+      <div class="custom-select-wrap">
         <div class="custom-select-btn" id="punish-btn" onclick="toggleSelect(event)"><span id="punish-selected">Бан</span><span class="custom-select-arrow" id="punish-arrow">⌃</span></div>
         <div class="custom-select-menu" id="punish-menu">
           <div class="custom-select-option selected" onclick="selectOption('Бан', this)">Бан <span class="check">✓</span></div>
@@ -949,64 +896,53 @@
 
   <!-- ========== ЭКРАН DOX ========== -->
   <div class="page" id="dox-view">
-    <div class="back-btn" onclick="closeDox()" data-i18n="back">‹ Назад</div>
+    <div class="back-btn" onclick="closeDox()">‹ Назад</div>
     <div class="module-header" data-id="dox-header">
       <div class="module-header-left">
         <div class="item-icon ic-orange">D</div>
         <div>
           <div class="module-header-title">Dox <span class="premium-badge">PREMIUM</span></div>
-          <div class="module-header-desc" data-i18n="doxDesc">Сбор информации о пользователе</div>
+          <div class="module-header-desc">Сбор информации о пользователе</div>
         </div>
       </div>
       <div class="switch on" data-state="dox" onclick="toggleModule(this, 'dox-header')"></div>
     </div>
-
-    <div class="cmd-card" data-id="cmd-dox" data-search="dox докс инфо">
+    <div class="cmd-card" data-id="cmd-dox" data-search="dox докс">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">Dox &lt;@ник / id&gt;</span></div><div class="switch on" data-state="cmd-dox" onclick="toggleCmd(this, 'cmd-dox')"></div></div>
-      <div class="cmd-desc">Собирает информацию о пользователе и отправляет в личку бота (владельцу).</div>
-      <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">@ник / id / реплай</span><span class="arg-req">обязателен</span></div>
+      <div class="cmd-desc">Собирает информацию о пользователе в ЛС владельца.</div>
     </div>
   </div>
 
   <!-- ========== ЭКРАН ANTI-SPY ========== -->
   <div class="page" id="antispy-view">
-    <div class="back-btn" onclick="closeAntiSpy()" data-i18n="back">‹ Назад</div>
+    <div class="back-btn" onclick="closeAntiSpy()">‹ Назад</div>
     <div class="module-header" data-id="antispy-header">
       <div class="module-header-left">
         <div class="item-icon ic-purple">👁</div>
         <div>
           <div class="module-header-title">Anti-Spy</div>
-          <div class="module-header-desc" data-i18n="antispyDesc">Ловит удалённые и изменённые сообщения</div>
+          <div class="module-header-desc">Ловит удалённые и изменённые сообщения</div>
         </div>
       </div>
       <div class="switch on" data-state="antispy" onclick="toggleModule(this, 'antispy-header')"></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-antispy" data-search="antispy антишпион">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__antispy</span></div>
-        <div class="switch on" data-state="cmd-antispy" onclick="toggleCmd(this, 'cmd-antispy')"></div>
-      </div>
+      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__antispy</span></div><div class="switch on" data-state="cmd-antispy" onclick="toggleCmd(this, 'cmd-antispy')"></div></div>
       <div class="cmd-desc">Включает/выключает Анти-шпион.</div>
     </div>
-
     <div class="settings-box">
       <div class="settings-title">Статус Анти-шпиона</div>
       <div id="antispy-status-text" style="font-size:13px; color:#9aaab9;">—</div>
       <button class="login-btn" style="background:#2b5278; margin-top:10px;" onclick="toggleAntiSpy()">Включить / Выключить</button>
     </div>
-
     <div class="settings-box" id="antispy-voice-warn" style="background: rgba(74,47,26,0.85); border: 1px solid rgba(255,157,59,0.35); display:none;">
       <div class="settings-title" style="color:#ff9d3b;">🎤 Если голосовые не приходят как «голосовое»</div>
-      <div style="font-size:12px; color:#d9c3a8; line-height:1.5; margin-bottom:10px;">
-        В Telegram есть настройка «Кто может отправлять мне голосовые сообщения».
-      </div>
       <button class="login-btn" style="background:#6a3fb5; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkVoiceAndOpen()">🔍 Проверить и открыть настройки</button>
     </div>
   </div>
 
   <!-- Корзина -->
-  <div class="cart-fab" onclick="tg.showAlert('Корзина пуста')">
+  <div class="cart-fab" id="cart-fab" onclick="tg.showAlert('Корзина пуста')">
     <div class="cart-ic">🛍</div>
     <div class="cart-txt"><b>Корзина</b><small>пока пусто</small></div>
   </div>
@@ -1026,6 +962,51 @@
   <div class="nav-item" id="nav-profile" onclick="switchTab('profile')">
     <div class="nav-avatar" id="nav-avatar">G</div>
     <span data-i18n="navProfile">Профиль</span>
+  </div>
+</div>
+
+<!-- НИЖНЯЯ ГИРЛЯНДА -->
+<div class="garland-bottom">
+  <span class="bulb r"></span><span class="bulb y"></span><span class="bulb g"></span><span class="bulb b"></span>
+  <span class="bulb r"></span><span class="bulb y"></span><span class="bulb g"></span><span class="bulb b"></span>
+</div>
+
+<!-- ===== МОДАЛКА ЯЗЫК ===== -->
+<div class="center-modal" id="lang-modal" onclick="if(event.target===this) closeCenter('lang-modal')">
+  <div class="center-card">
+    <div class="center-head">
+      <div class="center-head-title" data-i18n="langTitle">Язык</div>
+      <button class="center-close" onclick="closeCenter('lang-modal')">✕</button>
+    </div>
+    <div class="center-list">
+      <div class="center-option selected" id="lang-opt-ru" onclick="chooseLang('ru')">
+        <span class="opt-icon"></span><span>Русский</span><span class="opt-check">✓</span>
+      </div>
+      <div class="center-option" id="lang-opt-en" onclick="chooseLang('en')">
+        <span class="opt-icon"></span><span>English</span><span class="opt-check">✓</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== МОДАЛКА ТЕМА ===== -->
+<div class="center-modal" id="theme-modal" onclick="if(event.target===this) closeCenter('theme-modal')">
+  <div class="center-card">
+    <div class="center-head">
+      <div class="center-head-title" data-i18n="themeTitle">Тема</div>
+      <button class="center-close" onclick="closeCenter('theme-modal')">✕</button>
+    </div>
+    <div class="center-list">
+      <div class="center-option selected" id="theme-opt-tg" onclick="chooseTheme('tg')">
+        <span class="opt-icon">📱</span><span>Как в Telegram</span><span class="opt-check">✓</span>
+      </div>
+      <div class="center-option" id="theme-opt-dark" onclick="chooseTheme('dark')">
+        <span class="opt-icon">🌙</span><span>Тёмная</span><span class="opt-check">✓</span>
+      </div>
+      <div class="center-option" id="theme-opt-light" onclick="chooseTheme('light')">
+        <span class="opt-icon">☀️</span><span>Светлая</span><span class="opt-check">✓</span>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1059,50 +1040,46 @@
     ru: {
       subscription: 'ПОДПИСКА', prefix: 'ПРЕФИКС', modules: 'МОДУЛИ',
       modulesCount: '5 • 33 команды', id: 'ID', modulesTitle: 'МОДУЛИ',
-      adminDesc: 'Администрирование чата: права, баны, муты, пины, предупреждения',
-      doxDesc: 'Сбор информации о пользователе в личку владельца',
+      adminDesc: 'Администрирование чата: права, баны, муты, пины',
+      doxDesc: 'Сбор информации о пользователе',
       antispyDesc: 'Ловит удалённые и изменённые сообщения',
       afkDesc: 'Автоответчик на время отсутствия',
-      antiauthDesc: 'Удаляет спам-запросы на вход в аккаунт',
+      antiauthDesc: 'Удаляет спам-запросы на вход',
       buyPremium: '💎 Купить Premium',
       logout: '🚪 Завершить сессию (выйти)',
-      back: '‹ Назад', settingsTitle: '⌄ НАСТРОЙКИ',
-      warnLimit: 'Сколько предупреждений до наказания',
-      punishAtLimit: 'Наказание при достижении лимита',
+      back: '‹ Назад',
       searchPlaceholder: 'Поиск команд и настроек',
       freeMode: 'бесплатный режим', premium: 'PREMIUM',
       loginTitle: 'Вход в GromMods',
       loginSub: 'Подтвердите код вашей страны и введите номер телефона.',
       loginHint: 'Мы отправим код подтверждения в ваш Telegram.',
       navGifts: 'Подарки', navBalance: 'Баланс', navProfile: 'Профиль',
-      enter: 'Войти', confirm: 'Подтвердить'
+      langTitle: 'Язык', themeTitle: 'Тема'
     },
     en: {
       subscription: 'SUBSCRIPTION', prefix: 'PREFIX', modules: 'MODULES',
       modulesCount: '5 • 33 commands', id: 'ID', modulesTitle: 'MODULES',
-      adminDesc: 'Chat administration: rights, bans, mutes, pins, warnings',
-      doxDesc: 'Collects user info into owner DM',
+      adminDesc: 'Chat administration: rights, bans, mutes, pins',
+      doxDesc: 'Collects user info',
       antispyDesc: 'Catches deleted and edited messages',
       afkDesc: 'Auto-reply while away',
       antiauthDesc: 'Removes spam login requests',
       buyPremium: '💎 Buy Premium',
       logout: '🚪 End session (logout)',
-      back: '‹ Back', settingsTitle: '⌄ SETTINGS',
-      warnLimit: 'Warnings before punishment',
-      punishAtLimit: 'Punishment at limit',
+      back: '‹ Back',
       searchPlaceholder: 'Search commands and settings',
       freeMode: 'free mode', premium: 'PREMIUM',
       loginTitle: 'Sign in to GromMods',
       loginSub: 'Confirm your country code and enter your phone number.',
       loginHint: "We'll send a confirmation code to your Telegram.",
       navGifts: 'Gifts', navBalance: 'Balance', navProfile: 'Profile',
-      enter: 'Enter', confirm: 'Confirm'
+      langTitle: 'Language', themeTitle: 'Theme'
     }
   };
 
   let currentLang = localStorage.getItem('grom_lang') || 'ru';
+  let currentTheme = localStorage.getItem('grom_theme') || 'tg';
   let isPremiumNow = false;
-  let isOwnerNow = false;
   let businessAttached = false;
   let userStatus = 'Global';
   let userStatusDisplay = 'Global';
@@ -1111,31 +1088,69 @@
   let currentPrefix = '-GromMod';
   let voiceAllowed = null;
 
+  // ===== ТЕМА =====
+  function chooseTheme(theme) {
+    currentTheme = theme;
+    localStorage.setItem('grom_theme', theme);
+    applyTheme();
+    document.querySelectorAll('#theme-modal .center-option').forEach(o => o.classList.remove('selected'));
+    document.getElementById('theme-opt-' + theme).classList.add('selected');
+    const names = { tg: currentLang === 'ru' ? 'Как в Telegram' : 'As in Telegram', dark: currentLang === 'ru' ? 'Тёмная' : 'Dark', light: currentLang === 'ru' ? 'Светлая' : 'Light' };
+    document.getElementById('profile-theme').innerText = names[theme] + ' ›';
+    closeCenter('theme-modal');
+  }
+  function applyTheme() {
+    document.body.classList.remove('light-theme');
+    if (currentTheme === 'light') document.body.classList.add('light-theme');
+    tg.setHeaderColor(currentTheme === 'light' ? '#eef2f7' : '#0d141b');
+    tg.setBackgroundColor(currentTheme === 'light' ? '#eef2f7' : '#0d141b');
+  }
+  function openThemeModal() {
+    document.getElementById('theme-modal').classList.add('open');
+  }
+
+  // ===== ЯЗЫК =====
+  function chooseLang(lang) {
+    setLang(lang);
+    document.querySelectorAll('#lang-modal .center-option').forEach(o => o.classList.remove('selected'));
+    document.getElementById('lang-opt-' + lang).classList.add('selected');
+    closeCenter('lang-modal');
+  }
+  function openLangModal() {
+    document.getElementById('lang-modal').classList.add('open');
+  }
+  function closeCenter(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
   // ===== ВКЛАДКИ =====
   function switchTab(tab) {
     document.querySelectorAll('#main-view .page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('top-shell').style.display = 'block';
+    document.getElementById('cart-fab').style.display = (tab === 'gifts') ? 'flex' : 'none';
+    document.body.classList.remove('scrolled');
+
     if (tab === 'gifts') {
       document.getElementById('page-gifts').classList.add('active');
       document.getElementById('nav-gifts').classList.add('active');
-      document.getElementById('bottom-nav').style.display = 'flex';
     } else if (tab === 'balance') {
       document.getElementById('page-balance').classList.add('active');
       document.getElementById('nav-balance').classList.add('active');
-      document.getElementById('bottom-nav').style.display = 'flex';
+      document.getElementById('top-shell').style.display = 'none';
     } else if (tab === 'profile') {
       document.getElementById('page-profile').classList.add('active');
       document.getElementById('nav-profile').classList.add('active');
-      document.getElementById('bottom-nav').style.display = 'flex';
     }
     window.scrollTo(0, 0);
   }
 
-  function toggleLang() {
-    const newLang = currentLang === 'ru' ? 'en' : 'ru';
-    setLang(newLang);
-    document.getElementById('profile-lang').innerText = (newLang === 'ru' ? 'Русский' : 'English') + ' ›';
-  }
+  // Скролл в профиле → затемнение звёзд
+  window.addEventListener('scroll', () => {
+    if (document.getElementById('page-profile').classList.contains('active')) {
+      document.body.classList.toggle('scrolled', window.scrollY > 25);
+    }
+  });
 
   function applyPrefixToCommands(newPrefix) {
     currentPrefix = newPrefix || '-GromMod';
@@ -1151,9 +1166,6 @@
     if (!I18N[lang]) lang = 'ru';
     currentLang = lang;
     localStorage.setItem('grom_lang', lang);
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
-    const target = btn || document.getElementById('lang-' + lang);
-    if (target) target.classList.add('active');
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       if (I18N[lang][key]) el.innerText = I18N[lang][key];
@@ -1162,17 +1174,36 @@
       const key = el.getAttribute('data-i18n-placeholder');
       if (I18N[lang][key]) el.setAttribute('placeholder', I18N[lang][key]);
     });
-    const title = document.getElementById('login-title');
-    const sub = document.getElementById('login-sub-text');
-    const hint = document.getElementById('login-hint');
-    if (title) title.innerText = I18N[lang].loginTitle;
-    if (sub) sub.innerText = I18N[lang].loginSub;
-    if (hint) hint.innerText = I18N[lang].loginHint;
+    document.querySelectorAll('#lang-modal .center-option').forEach(o => o.classList.remove('selected'));
+    document.getElementById('lang-opt-' + lang).classList.add('selected');
     const pl = document.getElementById('profile-lang');
     if (pl) pl.innerText = (lang === 'ru' ? 'Русский' : 'English') + ' ›';
+    const pt = document.getElementById('profile-theme');
+    if (pt) {
+      const names = { tg: lang === 'ru' ? 'Как в Telegram' : 'As in Telegram', dark: lang === 'ru' ? 'Тёмная' : 'Dark', light: lang === 'ru' ? 'Светлая' : 'Light' };
+      pt.innerText = names[currentTheme] + ' ›';
+    }
     updateSubDisplay();
   }
 
+  // ===== БАННЕР СЛАЙДЕР =====
+  let currentSlide = 0;
+  function goSlide(i) {
+    currentSlide = i;
+    document.getElementById('promo-track').style.transform = `translateX(-${i * 100}%)`;
+    document.querySelectorAll('#promo-dots i').forEach((d, idx) => d.classList.toggle('on', idx === i));
+  }
+  let touchStartX = 0;
+  document.getElementById('promo-slider').addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.getElementById('promo-slider').addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40) {
+      if (dx < 0 && currentSlide < 1) goSlide(currentSlide + 1);
+      if (dx > 0 && currentSlide > 0) goSlide(currentSlide - 1);
+    }
+  });
+
+  // ===== СТРАНЫ =====
   const COUNTRIES = [
     { flag: '🇧🇾', name: 'Беларусь', code: '+375', mask: '000 000 00 00' },
     { flag: '🇷🇺', name: 'Россия', code: '+7', mask: '000 000 00 00' },
@@ -1243,9 +1274,7 @@
     document.getElementById('country-sheet').classList.add('show');
     document.getElementById('country-search').value = '';
   }
-  function closeCountries() {
-    document.getElementById('country-sheet').classList.remove('show');
-  }
+  function closeCountries() { document.getElementById('country-sheet').classList.remove('show'); }
   function renderCountries(list) {
     const container = document.getElementById('country-list');
     container.innerHTML = list.map((c) => {
@@ -1256,20 +1285,14 @@
             <span class="country-item-flag">${c.flag}</span>
             <span class="country-item-name">${c.name}</span>
           </div>
-          <div class="country-item-code">
-            ${c.code}
-            ${isSel ? '<span class="check">✓</span>' : ''}
-          </div>
+          <div class="country-item-code">${c.code}${isSel ? '<span class="check">✓</span>' : ''}</div>
         </div>`;
     }).join('');
   }
   function filterCountries(q) {
     q = q.toLowerCase().trim();
     if (!q) { renderCountries(COUNTRIES); return; }
-    const filtered = COUNTRIES.filter(c =>
-      c.name.toLowerCase().includes(q) || c.code.includes(q) || c.flag.includes(q)
-    );
-    renderCountries(filtered);
+    renderCountries(COUNTRIES.filter(c => c.name.toLowerCase().includes(q) || c.code.includes(q)));
   }
   function selectCountry(idx) {
     selectedCountry = COUNTRIES[idx];
@@ -1279,9 +1302,7 @@
     document.getElementById('phone-number').placeholder = selectedCountry.mask;
     closeCountries();
   }
-  document.getElementById('country-sheet').addEventListener('click', (e) => {
-    if (e.target.id === 'country-sheet') closeCountries();
-  });
+  document.getElementById('country-sheet').addEventListener('click', e => { if (e.target.id === 'country-sheet') closeCountries(); });
 
   let currentStep = 'phone';
   let currentPhone = '';
@@ -1311,17 +1332,13 @@
       }
       currentPhone = selectedCountry.code + num;
       currentPhoneDisplay = currentPhone;
-      document.getElementById('confirm-title').innerText =
-        `Отправить код подтверждения на номер ${currentPhoneDisplay}?`;
+      document.getElementById('confirm-title').innerText = `Отправить код подтверждения на номер ${currentPhoneDisplay}?`;
       document.getElementById('confirm-overlay').classList.add('show');
     } else if (currentStep === 'code') {
       submitCode();
     }
   }
-
-  function closeConfirm() {
-    document.getElementById('confirm-overlay').classList.remove('show');
-  }
+  function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('show'); }
 
   async function confirmSend() {
     closeConfirm();
@@ -1348,25 +1365,17 @@
     }
   }
 
-  function clearCodeCells() {
-    document.querySelectorAll('.code-cell').forEach(c => c.value = '');
-  }
-  function getCodeValue() {
-    let v = '';
-    document.querySelectorAll('.code-cell').forEach(c => v += c.value);
-    return v;
-  }
+  function clearCodeCells() { document.querySelectorAll('.code-cell').forEach(c => c.value = ''); }
+  function getCodeValue() { let v = ''; document.querySelectorAll('.code-cell').forEach(c => v += c.value); return v; }
 
   document.querySelectorAll('.code-cell').forEach((cell, idx, arr) => {
-    cell.addEventListener('input', (e) => {
+    cell.addEventListener('input', e => {
       e.target.value = e.target.value.replace(/\D/g, '');
       if (e.target.value && idx < arr.length - 1) arr[idx + 1].focus();
       if (getCodeValue().length === 5) submitCode();
     });
-    cell.addEventListener('keydown', (e) => {
-      if (e.key === 'Backspace' && !e.target.value && idx > 0) arr[idx - 1].focus();
-    });
-    cell.addEventListener('paste', (e) => {
+    cell.addEventListener('keydown', e => { if (e.key === 'Backspace' && !e.target.value && idx > 0) arr[idx - 1].focus(); });
+    cell.addEventListener('paste', e => {
       e.preventDefault();
       const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 5);
       digits.split('').forEach((d, i) => { if (arr[i]) arr[i].value = d; });
@@ -1376,10 +1385,7 @@
 
   async function submitCode() {
     const code = getCodeValue();
-    if (code.length < 5) {
-      document.getElementById('login-error-2').innerText = 'Введите 5-значный код';
-      return;
-    }
+    if (code.length < 5) { document.getElementById('login-error-2').innerText = 'Введите 5-значный код'; return; }
     document.getElementById('login-error-2').innerText = '';
     setLoading(true);
     try {
@@ -1408,16 +1414,11 @@
     }
   }
 
-  document.getElementById('pass-input').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') submitPassword();
-  });
+  document.getElementById('pass-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitPassword(); });
 
   async function submitPassword() {
     const password = document.getElementById('pass-input').value;
-    if (!password) {
-      document.getElementById('login-error-3').innerText = 'Введите пароль';
-      return;
-    }
+    if (!password) { document.getElementById('login-error-3').innerText = 'Введите пароль'; return; }
     document.getElementById('login-error-3').innerText = '';
     try {
       const r = await apiFetch(API_URL + "/api/login/password", {
@@ -1433,19 +1434,14 @@
       } else {
         document.getElementById('login-error-3').innerText = d.error || 'Неверный пароль';
       }
-    } catch (e) {
-      document.getElementById('login-error-3').innerText = 'Нет связи с сервером';
-    }
+    } catch (e) { document.getElementById('login-error-3').innerText = 'Нет связи с сервером'; }
   }
 
   async function checkAuth() {
     try {
       const r = await apiFetch(API_URL + "/api/me");
       const d = await r.json();
-      if (d.ok && d.can_use === false) {
-        showBetaUnavailable();
-        return;
-      }
+      if (d.ok && d.can_use === false) { showBetaUnavailable(); return; }
       if (d.ok && d.logged_in) {
         document.getElementById('login-overlay').style.display = 'none';
         document.body.classList.add('logged');
@@ -1470,20 +1466,12 @@
     document.getElementById('main-view').innerHTML = `
       <div class="settings-group" style="margin-top: 40px; text-align:center; padding: 26px 18px;">
         <div style="font-size: 20px; font-weight: 800; margin-bottom: 14px;">🚧 Вам пока недоступен этот бот!</div>
-        <div style="font-size: 13px; color: #9aaab9; line-height: 1.6; margin-bottom: 20px;">
-          Он находится на <b>BETA-тестировании</b>.<br>
-          Чтобы попасть на бета-тест, присоединяйтесь к нашей группе.
-        </div>
-        <button class="login-btn" style="background:#4da3ff;"
-                onclick="tg.openTelegramLink('https://t.me/grommodst')">
-          👥 Присоединиться к бета-тесту
-        </button>
+        <div style="font-size: 13px; color: #9aaab9; line-height: 1.6; margin-bottom: 20px;">Он находится на <b>BETA-тестировании</b>.</div>
+        <button class="login-btn" style="background:#4da3ff;" onclick="tg.openTelegramLink('https://t.me/grommodst')">👥 Присоединиться</button>
       </div>`;
   }
 
-  setInterval(async () => {
-    try { await apiFetch(API_URL + "/api/keepalive", { method: "POST" }); } catch (e) {}
-  }, 60000);
+  setInterval(async () => { try { await apiFetch(API_URL + "/api/keepalive", { method: "POST" }); } catch (e) {} }, 60000);
 
   if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
     const u = tg.initDataUnsafe.user;
@@ -1515,12 +1503,8 @@
     document.querySelectorAll('.item-card .switch[data-state]').forEach(sw => {
       const key = sw.getAttribute('data-state');
       let on = states[key] !== false;
-      if (key === 'dox' && !isPremiumNow) {
-        on = false;
-        sw.classList.add('premium-locked');
-      } else {
-        sw.classList.remove('premium-locked');
-      }
+      if (key === 'dox' && !isPremiumNow) { on = false; sw.classList.add('premium-locked'); }
+      else sw.classList.remove('premium-locked');
       sw.classList.toggle('on', on);
       const card = sw.closest('.item-card');
       if (card) card.classList.toggle('disabled-card', !on);
@@ -1542,12 +1526,8 @@
         if (!sw) return;
         const key = sw.getAttribute('data-state');
         let on = states[key] !== false;
-        if (key === 'cmd-dox' && !isPremiumNow) {
-          on = false;
-          sw.classList.add('premium-locked');
-        } else {
-          sw.classList.remove('premium-locked');
-        }
+        if (key === 'cmd-dox' && !isPremiumNow) { on = false; sw.classList.add('premium-locked'); }
+        else sw.classList.remove('premium-locked');
         sw.classList.toggle('on', on);
         card.classList.toggle('disabled-card', !on);
       });
@@ -1565,29 +1545,20 @@
   }
 
   function toggleModule(sw, id) {
-    if ((id === 'dox' || id === 'dox-header') && !isPremiumNow) {
-      tg.showAlert('Dox доступен только для PREMIUM');
-      return;
-    }
+    if ((id === 'dox' || id === 'dox-header') && !isPremiumNow) { tg.showAlert('Dox доступен только для PREMIUM'); return; }
     sw.classList.toggle('on');
     const on = sw.classList.contains('on');
     if (id === 'admin' || id === 'admin-header') {
       setStateRemote('admin', on);
-      document.querySelectorAll('#module-view .cmd-card .switch[data-state]').forEach(s => {
-        setStateRemote(s.getAttribute('data-state'), on);
-      });
+      document.querySelectorAll('#module-view .cmd-card .switch[data-state]').forEach(s => setStateRemote(s.getAttribute('data-state'), on));
       applyStates();
     } else if (id === 'dox' || id === 'dox-header') {
       setStateRemote('dox', on);
-      document.querySelectorAll('#dox-view .cmd-card .switch[data-state]').forEach(s => {
-        setStateRemote(s.getAttribute('data-state'), on);
-      });
+      document.querySelectorAll('#dox-view .cmd-card .switch[data-state]').forEach(s => setStateRemote(s.getAttribute('data-state'), on));
       applyStates();
     } else if (id === 'antispy' || id === 'antispy-header') {
       setStateRemote('antispy', on);
-      document.querySelectorAll('#antispy-view .cmd-card .switch[data-state]').forEach(s => {
-        setStateRemote(s.getAttribute('data-state'), on);
-      });
+      document.querySelectorAll('#antispy-view .cmd-card .switch[data-state]').forEach(s => setStateRemote(s.getAttribute('data-state'), on));
       applyStates();
     } else {
       setStateRemote(id, on);
@@ -1601,13 +1572,8 @@
     if (!card) { sw.classList.toggle('on'); return; }
     const inDox = !!card.closest('#dox-view');
     const inAnti = !!card.closest('#antispy-view');
-    const moduleOn = inDox ? (states['dox'] !== false && isPremiumNow)
-                    : inAnti ? (states['antispy'] !== false)
-                    : (states['admin'] !== false);
-    if (!moduleOn) {
-      if (inDox && !isPremiumNow) tg.showAlert('Dox доступен только для PREMIUM');
-      return;
-    }
+    const moduleOn = inDox ? (states['dox'] !== false && isPremiumNow) : inAnti ? (states['antispy'] !== false) : (states['admin'] !== false);
+    if (!moduleOn) { if (inDox && !isPremiumNow) tg.showAlert('Dox доступен только для PREMIUM'); return; }
     sw.classList.toggle('on');
     const on = sw.classList.contains('on');
     card.classList.toggle('disabled-card', !on);
@@ -1617,10 +1583,9 @@
   function openPage(id) {
     document.querySelectorAll('#main-view .page').forEach(p => p.classList.remove('active'));
     document.getElementById(id).classList.add('active');
-    document.getElementById('bottom-nav').style.display = 'flex';
+    document.getElementById('cart-fab').style.display = 'none';
     window.scrollTo(0, 0);
   }
-
   function openAdmin() { openPage('module-view'); }
   function closeModule() { switchTab('gifts'); }
   function openDox() { openPage('dox-view'); }
@@ -1639,10 +1604,8 @@
       if (!d.ok) return null;
       voiceAllowed = d.voice_allowed;
       const mainCard = document.getElementById('voice-card');
-      const balCard = document.getElementById('voice-card-balance');
       const antiWarn = document.getElementById('antispy-voice-warn');
       if (mainCard) mainCard.style.display = (voiceAllowed === true) ? 'none' : 'block';
-      if (balCard) balCard.style.display = (voiceAllowed === true) ? 'none' : 'block';
       if (antiWarn) antiWarn.style.display = (voiceAllowed === true) ? 'none' : 'block';
       return d;
     } catch (e) { return null; }
@@ -1652,42 +1615,29 @@
     tg.showAlert('⏳ Проверяю настройки...');
     const res = await checkVoicePrivacy();
     if (res && res.voice_allowed === true) {
-      tg.showAlert('✅ Всё настроено! Бот уже может присылать голосовые как обычные. Карточка скрыта.');
-      ['voice-card', 'voice-card-balance', 'antispy-voice-warn'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = 'none';
-      });
+      tg.showAlert('✅ Всё настроено!');
+      ['voice-card', 'antispy-voice-warn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
       return;
     }
     if (res && res.voice_allowed === false) {
       tg.showPopup({
         title: '❌ Ограничение всё ещё стоит',
-        message: 'Причина: ' + (res.reason || 'ограничение') + '\n\n' +
-                 '1. Настройки → Конфиденциальность → Голосовые сообщения\n' +
-                 '2. Выберите «Все»\n' +
-                 '3. В «Всегда разрешать» добавьте @grommods_bot\n\n' +
-                 'После этого нажмите «Проверить» ещё раз.',
+        message: 'Причина: ' + (res.reason || 'ограничение') + '\n\n1. Настройки → Конфиденциальность → Голосовые сообщения\n2. Выберите «Все»\n3. Добавьте @grommods_bot',
         buttons: [
           { id: 'open', type: 'default', text: 'Открыть настройки' },
           { id: 'cancel', type: 'cancel', text: 'Закрыть' }
         ]
-      }, (id) => {
-        if (id === 'open') { try { tg.openTelegramLink('tg://settings/privacy'); } catch (e) {} }
-      });
+      }, id => { if (id === 'open') { try { tg.openTelegramLink('tg://settings/privacy'); } catch (e) {} } });
       return;
     }
     tg.showPopup({
       title: '⚠️ Не удалось проверить',
-      message: 'Нет активной сессии или Telegram не ответил.\n\n' +
-               'Откройте вручную: Настройки → Конфиденциальность → Голосовые сообщения → Все, ' +
-               'и добавьте @grommods_bot в «Всегда разрешать».',
+      message: 'Откройте вручную: Настройки → Конфиденциальность → Голосовые сообщения → Все.',
       buttons: [
         { id: 'open', type: 'default', text: 'Открыть настройки' },
         { id: 'cancel', type: 'cancel', text: 'Закрыть' }
       ]
-    }, (id) => {
-      if (id === 'open') { try { tg.openTelegramLink('tg://settings/privacy'); } catch (e) {} }
-    });
+    }, id => { if (id === 'open') { try { tg.openTelegramLink('tg://settings/privacy'); } catch (e) {} } });
   }
 
   (function snow() {
@@ -1769,26 +1719,10 @@
     el.innerHTML = `${base}<span class="${statusClass}">${statusText}</span>`;
   }
 
-  function syncCards(show) {
-    ['sub-card', 'sub-card-balance'].forEach(id => {
-      const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none';
-    });
-  }
-  function syncBoost(show) {
-    ['boost-card', 'boost-card-balance'].forEach(id => {
-      const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none';
-    });
-  }
-  function syncBiz(show) {
-    ['business-card', 'business-card-balance'].forEach(id => {
-      const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none';
-    });
-  }
-  function syncVoice(show) {
-    ['voice-card', 'voice-card-balance'].forEach(id => {
-      const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none';
-    });
-  }
+  function syncCards(show) { ['sub-card'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none'; }); }
+  function syncBoost(show) { ['boost-card'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none'; }); }
+  function syncBiz(show) { ['business-card'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none'; }); }
+  function syncVoice(show) { ['voice-card'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = show ? 'block' : 'none'; }); }
 
   async function loadProfile() {
     try {
@@ -1802,7 +1736,6 @@
         }
         premiumUntilTs = d.premium_until || 0;
         isPremiumNow = !!d.premium;
-        isOwnerNow = !!d.is_owner;
         businessAttached = !!d.business_attached;
         userStatus = d.status || 'Global';
         userStatusDisplay = d.status_display || userStatus;
@@ -1831,10 +1764,7 @@
 
   async function toggleAntiSpy() {
     try {
-      const r = await apiFetch(API_URL + "/api/antispy", {
-        method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({})
-      });
+      const r = await apiFetch(API_URL + "/api/antispy", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({}) });
       const d = await r.json();
       if (d.ok) {
         const statusEl = document.getElementById('antispy-status-text');
@@ -1849,10 +1779,10 @@
     try {
       const r = await apiFetch(API_URL + "/api/check_bio", { method: "POST" });
       const d = await r.json();
-      if (d.ok && d.sub_ok) { tg.showAlert('Bio и подписка подтверждены. Бесплатный режим активен.'); loadProfile(); }
+      if (d.ok && d.sub_ok) { tg.showAlert('Подтверждено!'); loadProfile(); }
       else if (d.has_bio && !d.sub_ok) tg.showAlert('Вы не подписаны на канал @grommodst.');
-      else if (!d.has_bio) tg.showAlert('Добавьте @grommods_bot в Bio и нажмите Проверить.');
-      else if (d.no_session) tg.showAlert('Нет активной сессии для проверки.');
+      else if (!d.has_bio) tg.showAlert('Добавьте @grommods_bot в Bio.');
+      else if (d.no_session) tg.showAlert('Нет активной сессии.');
       else tg.showAlert(d.error || 'Не удалось проверить');
     } catch (e) { tg.showAlert('Нет связи с сервером'); }
   }
@@ -1872,7 +1802,7 @@
     try {
       const r = await apiFetch(API_URL + "/api/check_boost", { method: "POST" });
       const d = await r.json();
-      if (d.ok && d.boosted) { tg.showAlert('Буст подтверждён! Premium на ' + (d.days || 3) + ' дня.'); loadProfile(); }
+      if (d.ok && d.boosted) { tg.showAlert('Буст подтверждён!'); loadProfile(); }
       else if (d.already_used) tg.showAlert('Вы уже получали Premium за буст.');
       else tg.showAlert(d.error || 'Буст не найден.');
     } catch (e) { tg.showAlert('Нет связи с сервером'); }
@@ -1881,9 +1811,7 @@
   function buyPremium() {
     tg.showPopup({
       title: '💎 Купить Premium',
-      message: 'Получи полный доступ ко всем командам!\n\n' +
-               '30 дней — 80 ⭐\n60 дней — 170 ⭐\n90 дней — 255 ⭐\n120 дней — 310 ⭐\n\n' +
-               'Вопросы — @Kirill_667766',
+      message: '30 дней — 80 ⭐\n60 дней — 170 ⭐\n90 дней — 255 ⭐\n120 дней — 310 ⭐\n\nВопросы — @Kirill_667766',
       buttons: [{ type: 'ok' }]
     });
   }
@@ -1891,14 +1819,12 @@
   function openBusiness() {
     tg.showPopup({
       title: 'Подключить Telegram Business',
-      message: '1. Откроется раздел Telegram Business → Чат-боты\n' +
-               '2. Выберите @grommods_bot\n' +
-               '3. Включите разрешения: Сообщения 5/5 и Профиль 4/4',
+      message: '1. Откроется раздел Telegram Business → Чат-боты\n2. Выберите @grommods_bot\n3. Включите разрешения: Сообщения 5/5 и Профиль 4/4',
       buttons: [
         { id: 'go', type: 'default', text: 'Открыть Business' },
         { id: 'cancel', type: 'cancel', text: 'Отмена' }
       ]
-    }, (id) => { if (id === 'go') { try { tg.openTelegramLink('tg://settings/business'); } catch (e) {} } });
+    }, id => { if (id === 'go') { try { tg.openTelegramLink('tg://settings/business'); } catch (e) {} } });
   }
 
   async function editPrefix() {
@@ -1914,9 +1840,7 @@
         if (d.ok) {
           const oldPrefix = document.getElementById('prefix-val').innerText;
           document.getElementById('prefix-val').innerText = newPrefix;
-          document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => {
-            el.innerText = el.innerText.replaceAll(oldPrefix, newPrefix);
-          });
+          document.querySelectorAll('.cmd-name, .cmd-alias, .cmd-desc').forEach(el => el.innerText = el.innerText.replaceAll(oldPrefix, newPrefix));
         } else tg.showAlert(d.error || 'Ошибка');
       } catch (e) { tg.showAlert('Нет связи с сервером'); }
     }
@@ -1930,7 +1854,7 @@
         { id: 'yes', type: 'destructive', text: 'Выйти' },
         { id: 'no', type: 'cancel', text: 'Отмена' }
       ]
-    }, async (id) => {
+    }, async id => {
       if (id !== 'yes') return;
       try { await apiFetch(API_URL + "/api/logout", { method: "POST" }); } catch (e) {}
       location.reload();
@@ -1949,10 +1873,15 @@
     document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(e) {}
     document.body.removeChild(ta); tg.showPopup({ title: 'Скопировано', message: text, buttons: [{ type: 'ok' }] });
   }
+
   function toggleSelect(e) {
     e.stopPropagation();
-    const menu = document.getElementById('punish-menu'); const btn = document.getElementById('punish-btn'); const arrow = document.getElementById('punish-arrow');
-    const isOpen = menu.classList.toggle('open'); btn.classList.toggle('active-border', isOpen); arrow.innerText = isOpen ? '⌄' : '⌃';
+    const menu = document.getElementById('punish-menu');
+    const btn = document.getElementById('punish-btn');
+    const arrow = document.getElementById('punish-arrow');
+    const isOpen = menu.classList.toggle('open');
+    btn.classList.toggle('active-border', isOpen);
+    arrow.innerText = isOpen ? '⌄' : '⌃';
   }
   function selectOption(val, el) {
     document.getElementById('punish-selected').innerText = val;
@@ -1961,9 +1890,12 @@
     toggleSelect({ stopPropagation: () => {} });
   }
   document.addEventListener('click', () => {
-    const menu = document.getElementById('punish-menu'); const btn = document.getElementById('punish-btn'); const arrow = document.getElementById('punish-arrow');
+    const menu = document.getElementById('punish-menu');
+    const btn = document.getElementById('punish-btn');
+    const arrow = document.getElementById('punish-arrow');
     if (menu && menu.classList.contains('open')) { menu.classList.remove('open'); btn.classList.remove('active-border'); arrow.innerText = '⌃'; }
   });
+
   function openGearModal(cmd) {
     const modal = document.getElementById('gear-modal');
     document.getElementById('gear-modal-title').innerText = 'Настройки команды ' + cmd;
@@ -1990,6 +1922,7 @@
     });
   }
 
+  applyTheme();
   setLang(currentLang);
   showStep('phone');
   checkAuth();
