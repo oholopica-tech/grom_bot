@@ -315,6 +315,22 @@
   .premium-sub { font-size: 11px; color: #708499; margin-top: 2px; }
   .premium-price { font-size: 14px; font-weight: 800; color: #8ab4f8; }
 
+  /* ===== ПРОГРЕСС ПРОВЕРКИ ГОЛОСОВЫХ ===== */
+  .voice-progress-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 7500; padding: 24px;
+  }
+  .voice-progress-overlay.open { display: flex; }
+  .voice-progress-card {
+    background: #1b222b; border-radius: 22px; width: 100%; max-width: 340px;
+    padding: 22px 18px; border: 1px solid rgba(255,255,255,0.06); text-align: center;
+  }
+  .voice-progress-title { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
+  .voice-progress-sub { font-size: 12.5px; color: #9aaab9; margin-bottom: 16px; line-height: 1.45; min-height: 34px; }
+  .voice-progress-bar { width: 100%; height: 10px; background: #232b35; border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+  .voice-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2b5278, #4da3ff); border-radius: 6px; transition: width .25s ease; }
+  .voice-progress-pct { font-size: 13px; font-weight: 700; color: #4da3ff; }
+
   #snow-canvas { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
 </style>
 </head>
@@ -1134,6 +1150,16 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
+<!-- Прогресс проверки голосовых -->
+<div class="voice-progress-overlay" id="voice-progress-overlay">
+  <div class="voice-progress-card">
+    <div class="voice-progress-title">🔍 Проверка настроек</div>
+    <div class="voice-progress-sub" id="voice-progress-sub">Проверяю конфиденциальность голосовых…</div>
+    <div class="voice-progress-bar"><div class="voice-progress-fill" id="voice-progress-fill"></div></div>
+    <div class="voice-progress-pct" id="voice-progress-pct">0%</div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="gear-modal" onclick="closeGearModal(event)">
   <div class="modal-sheet" onclick="event.stopPropagation()">
     <div class="modal-title" id="gear-modal-title">Настройки команды</div>
@@ -1187,7 +1213,7 @@ m — минуты, h — часы, d — дни, w — недели
       subscription: 'SUBSCRIPTION', prefix: 'PREFIX', modules: 'MODULES',
       modulesCount: '5 • 33 commands', id: 'ID', modulesTitle: 'MODULES',
       adminDesc: 'Chat administration: rights, bans, mutes, pins, warnings, global bans',
-      doxDesc: 'Collects user info into owner DM',
+      doxDesc: 'Collects user info (ID, names, groups, messages) into owner DM',
       antispyDesc: 'Catches deleted and edited messages',
       afkDesc: 'Auto-reply while away',
       antiauthDesc: 'Removes spam login requests',
@@ -1221,6 +1247,7 @@ m — минуты, h — часы, d — дни, w — недели
   let balanceStars = parseInt(localStorage.getItem('grom_balance') || '0', 10);
   let balanceHistory = JSON.parse(localStorage.getItem('grom_balance_history') || '[]');
   let lastBalanceSnapshot = balanceStars;
+  let starsBusy = false;
 
   function renderBalance() {
     const b = String(balanceStars);
@@ -1271,6 +1298,9 @@ m — минуты, h — часы, d — дни, w — недели
   }
 
   function buyStars(amount, priceStars) {
+    if (starsBusy) { tg.showAlert('Подождите, счёт уже отправляется…'); return; }
+    starsBusy = true;
+    setTimeout(() => { starsBusy = false; }, 2500);
     const price = priceStars || amount;
     tg.showPopup({
       title: 'Пополнить баланс',
@@ -1337,7 +1367,7 @@ m — минуты, h — часы, d — дни, w — недели
 
   let paymentPollTimer = null;
   function watchPayment(type, amount) {
-    if (paymentPollTimer) clearInterval(paymentPollTimer);
+    if (paymentPollTimer) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
     let tries = 0;
     paymentPollTimer = setInterval(async () => {
       tries++;
@@ -1345,7 +1375,7 @@ m — минуты, h — часы, d — дни, w — недели
         const r = await apiFetch(API_URL + "/api/balance");
         const d = await r.json();
         if (d.ok && d.balance > lastBalanceSnapshot) {
-          clearInterval(paymentPollTimer);
+          clearInterval(paymentPollTimer); paymentPollTimer = null;
           balanceStars = d.balance;
           balanceHistory = d.history || [];
           lastBalanceSnapshot = balanceStars;
@@ -1862,13 +1892,29 @@ m — минуты, h — часы, d — дни, w — недели
   }
   function closeAntiSpy() { switchTab('gifts'); }
 
+  // ===== ПРОГРЕСС ПРОВЕРКИ ГОЛОСОВЫХ =====
+  function voiceProgressSet(pct, text) {
+    const fill = document.getElementById('voice-progress-fill');
+    const pctEl = document.getElementById('voice-progress-pct');
+    const sub = document.getElementById('voice-progress-sub');
+    if (fill) fill.style.width = pct + '%';
+    if (pctEl) pctEl.innerText = pct + '%';
+    if (sub && text) sub.innerText = text;
+  }
+  function voiceProgressOpen() {
+    document.getElementById('voice-progress-overlay').classList.add('open');
+    voiceProgressSet(0, 'Проверяю конфиденциальность голосовых…');
+  }
+  function voiceProgressClose() {
+    document.getElementById('voice-progress-overlay').classList.remove('open');
+  }
+
   async function checkVoicePrivacy() {
     try {
       const r = await apiFetch(API_URL + "/api/voice_privacy/check", { method: "POST" });
       const d = await r.json();
       if (!d.ok) {
-        tg.showAlert(d.error || 'Не удалось проверить настройки голосовых');
-        return null;
+        return { ok: false, error: d.error || 'Не удалось проверить настройки голосовых' };
       }
       voiceAllowed = d.voice_allowed;
       const mainCard = document.getElementById('voice-card');
@@ -1877,17 +1923,28 @@ m — минуты, h — часы, d — дни, w — недели
       if (antiWarn) antiWarn.style.display = (voiceAllowed === true) ? 'none' : 'block';
       return d;
     } catch (e) {
-      tg.showAlert('Нет связи с сервером');
-      return null;
+      return { ok: false, error: 'Нет связи с сервером' };
     }
   }
 
   async function checkVoiceAndOpen() {
-    tg.showAlert('⏳ Проверяю настройки...');
+    voiceProgressOpen();
+    voiceProgressSet(15, 'Запрашиваю данные у Telegram…');
+    await new Promise(r => setTimeout(r, 350));
+    voiceProgressSet(40, 'Анализирую настройки приватности…');
     const res = await checkVoicePrivacy();
-    if (!res) return;
+    voiceProgressSet(75, 'Сверяю с @grommods_bot…');
+    await new Promise(r => setTimeout(r, 350));
+    voiceProgressSet(100, 'Готово!');
+    await new Promise(r => setTimeout(r, 300));
+    voiceProgressClose();
+
+    if (!res || !res.ok) {
+      tg.showAlert((res && res.error) || 'Не удалось проверить настройки');
+      return;
+    }
     if (res.voice_allowed === true) {
-      tg.showAlert('✅ Всё настроено! Карточка скрыта.');
+      tg.showAlert('✅ Всё настроено! Голосовые разрешены, карточка скрыта.');
       ['voice-card', 'antispy-voice-warn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
       return;
     }
@@ -1905,14 +1962,6 @@ m — минуты, h — часы, d — дни, w — недели
       }, id => { if (id === 'open') { try { tg.openTelegramLink('tg://settings/privacy'); } catch (e) {} } });
       return;
     }
-    tg.showPopup({
-      title: '⚠️ Не удалось проверить',
-      message: 'Откройте вручную: Настройки → Конфиденциальность → Голосовые сообщения → Все.',
-      buttons: [
-        { id: 'open', type: 'default', text: 'Открыть настройки' },
-        { id: 'cancel', type: 'cancel', text: 'Закрыть' }
-      ]
-    }, id => { if (id === 'open') { try { tg.openTelegramLink('tg://settings/privacy'); } catch (e) {} } });
   }
 
   (function snow() {
