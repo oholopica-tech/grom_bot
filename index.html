@@ -20,7 +20,6 @@
     transition: background-color .3s, color .3s;
   }
   body::before { content: ''; position: fixed; inset: 0; background: rgba(13, 20, 27, 0.72); z-index: -1; pointer-events: none; transition: background .3s; }
-
   body.light-theme { background-color: #eef2f7; color: #111; }
   body.light-theme::before { background: rgba(238,242,247,0.85); }
   body.light-theme .top-bar .brand-name { color: #111; }
@@ -1188,7 +1187,7 @@ m — минуты, h — часы, d — дни, w — недели
       subscription: 'SUBSCRIPTION', prefix: 'PREFIX', modules: 'MODULES',
       modulesCount: '5 • 33 commands', id: 'ID', modulesTitle: 'MODULES',
       adminDesc: 'Chat administration: rights, bans, mutes, pins, warnings, global bans',
-      doxDesc: 'Collects user info (ID, names, groups, messages) into owner DM',
+      doxDesc: 'Collects user info into owner DM',
       antispyDesc: 'Catches deleted and edited messages',
       afkDesc: 'Auto-reply while away',
       antiauthDesc: 'Removes spam login requests',
@@ -1221,6 +1220,7 @@ m — минуты, h — часы, d — дни, w — недели
 
   let balanceStars = parseInt(localStorage.getItem('grom_balance') || '0', 10);
   let balanceHistory = JSON.parse(localStorage.getItem('grom_balance_history') || '[]');
+  let lastBalanceSnapshot = balanceStars;
 
   function renderBalance() {
     const b = String(balanceStars);
@@ -1255,6 +1255,7 @@ m — минуты, h — часы, d — дни, w — недели
       if (d.ok) {
         balanceStars = d.balance || 0;
         balanceHistory = d.history || [];
+        lastBalanceSnapshot = balanceStars;
         localStorage.setItem('grom_balance', String(balanceStars));
         localStorage.setItem('grom_balance_history', JSON.stringify(balanceHistory));
         renderBalance();
@@ -1262,7 +1263,6 @@ m — минуты, h — часы, d — дни, w — недели
     }).catch(() => {});
   }
 
-  // Настоящий инвойс Telegram Stars через бота + polling после оплаты
   function requestInvoice(payloadType, params) {
     return apiFetch(API_URL + "/api/invoice", {
       method: "POST", headers: {"Content-Type": "application/json"},
@@ -1274,7 +1274,7 @@ m — минуты, h — часы, d — дни, w — недели
     const price = priceStars || amount;
     tg.showPopup({
       title: 'Пополнить баланс',
-      message: `Купить ${amount} ✦ за ${price} ⭐ Telegram Stars?\n\nОткроется подтверждение оплаты Telegram. Звёзды зачислятся после оплаты.`,
+      message: `Купить ${amount} ✦ за ${price} ⭐ Telegram Stars?\n\nОткроется счёт в чате с ботом. Звёзды зачислятся после оплаты.`,
       buttons: [
         { id: 'buy', type: 'default', text: `Оплатить ${price} ⭐` },
         { id: 'cancel', type: 'cancel', text: 'Отмена' }
@@ -1284,8 +1284,9 @@ m — минуты, h — часы, d — дни, w — недели
       try {
         const res = await requestInvoice("stars", { amount, price });
         if (!res.ok) { tg.showAlert(res.error || 'Не удалось создать счёт'); return; }
-        // После отправки счёта ботом ждём оплату
+        lastBalanceSnapshot = balanceStars;
         watchPayment('stars', amount);
+        tg.showAlert('💳 Счёт отправлен в чат с ботом. Оплатите его, и звёзды зачислятся автоматически.');
       } catch (e) { tg.showAlert('Ошибка сети'); }
     });
   }
@@ -1323,9 +1324,11 @@ m — минуты, h — часы, d — дни, w — недели
         premiumUntilTs = d.premium_until || (Math.floor(Date.now() / 1000) + days * 86400);
         isPremiumNow = true;
         localStorage.setItem('grom_premium_until', String(premiumUntilTs));
+        localStorage.setItem('grom_balance', String(balanceStars));
+        localStorage.setItem('grom_balance_history', JSON.stringify(balanceHistory));
         renderBalance();
         startPremiumTimer();
-        tg.showAlert(`✅ Premium активирован на ${days} дней!`);
+        tg.showAlert(`✅ Вы успешно купили Premium на ${days} дней!\n📅 До: ${new Date(premiumUntilTs * 1000).toLocaleString('ru-RU')}`);
       } catch (e) {
         tg.showAlert('Ошибка сети');
       }
@@ -1341,17 +1344,18 @@ m — минуты, h — часы, d — дни, w — недели
       try {
         const r = await apiFetch(API_URL + "/api/balance");
         const d = await r.json();
-        if (d.ok && d.balance > balanceStars) {
+        if (d.ok && d.balance > lastBalanceSnapshot) {
           clearInterval(paymentPollTimer);
           balanceStars = d.balance;
           balanceHistory = d.history || [];
+          lastBalanceSnapshot = balanceStars;
           localStorage.setItem('grom_balance', String(balanceStars));
           localStorage.setItem('grom_balance_history', JSON.stringify(balanceHistory));
           renderBalance();
-          tg.showAlert(`✅ Оплата прошла! Баланс: ${balanceStars} ✦`);
+          tg.showAlert(`✅ Оплата прошла! Баланс пополнен: ${balanceStars} ✦`);
         }
       } catch (e) {}
-      if (tries > 60) clearInterval(paymentPollTimer);
+      if (tries > 100) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
     }, 3000);
   }
 
@@ -1362,7 +1366,6 @@ m — минуты, h — часы, d — дни, w — недели
 
   function buyPremium() { switchTab('balance'); setTimeout(scrollToBuyStars, 120); }
 
-  // ===== ТЕМА =====
   function chooseTheme(theme) {
     currentTheme = theme;
     localStorage.setItem('grom_theme', theme);
@@ -1381,7 +1384,6 @@ m — минуты, h — часы, d — дни, w — недели
   }
   function openThemeModal() { document.getElementById('theme-modal').classList.add('open'); }
 
-  // ===== ЯЗЫК =====
   function chooseLang(lang) {
     setLang(lang);
     document.querySelectorAll('#lang-modal .center-option').forEach(o => o.classList.remove('selected'));
@@ -1391,7 +1393,6 @@ m — минуты, h — часы, d — дни, w — недели
   function openLangModal() { document.getElementById('lang-modal').classList.add('open'); }
   function closeCenter(id) { document.getElementById(id).classList.remove('open'); }
 
-  // ===== ВКЛАДКИ =====
   function switchTab(tab) {
     document.querySelectorAll('#main-view .page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -1865,25 +1866,32 @@ m — минуты, h — часы, d — дни, w — недели
     try {
       const r = await apiFetch(API_URL + "/api/voice_privacy/check", { method: "POST" });
       const d = await r.json();
-      if (!d.ok) return null;
+      if (!d.ok) {
+        tg.showAlert(d.error || 'Не удалось проверить настройки голосовых');
+        return null;
+      }
       voiceAllowed = d.voice_allowed;
       const mainCard = document.getElementById('voice-card');
       const antiWarn = document.getElementById('antispy-voice-warn');
       if (mainCard) mainCard.style.display = (voiceAllowed === true) ? 'none' : 'block';
       if (antiWarn) antiWarn.style.display = (voiceAllowed === true) ? 'none' : 'block';
       return d;
-    } catch (e) { return null; }
+    } catch (e) {
+      tg.showAlert('Нет связи с сервером');
+      return null;
+    }
   }
 
   async function checkVoiceAndOpen() {
     tg.showAlert('⏳ Проверяю настройки...');
     const res = await checkVoicePrivacy();
-    if (res && res.voice_allowed === true) {
+    if (!res) return;
+    if (res.voice_allowed === true) {
       tg.showAlert('✅ Всё настроено! Карточка скрыта.');
       ['voice-card', 'antispy-voice-warn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
       return;
     }
-    if (res && res.voice_allowed === false) {
+    if (res.voice_allowed === false) {
       tg.showPopup({
         title: '❌ Ограничение всё ещё стоит',
         message: 'Причина: ' + (res.reason || 'ограничение') + '\n\n' +
@@ -2005,6 +2013,7 @@ m — минуты, h — часы, d — дни, w — недели
         }
         if (typeof d.balance !== 'undefined') {
           balanceStars = d.balance;
+          lastBalanceSnapshot = balanceStars;
           localStorage.setItem('grom_balance', String(balanceStars));
         }
         if (d.premium_until) {
