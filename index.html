@@ -19,14 +19,7 @@
     padding-bottom: 170px;
     transition: background-color .3s, color .3s;
   }
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background: rgba(13, 20, 27, 0.72);
-    z-index: -1;
-    pointer-events: none;
-    transition: background .3s;
-  }
+  body::before { content: ''; position: fixed; inset: 0; background: rgba(13, 20, 27, 0.72); z-index: -1; pointer-events: none; transition: background .3s; }
 
   body.light-theme { background-color: #eef2f7; color: #111; }
   body.light-theme::before { background: rgba(238,242,247,0.85); }
@@ -327,10 +320,8 @@
 </style>
 </head>
 <body>
-
 <canvas id="snow-canvas"></canvas>
 
-<!-- ============ ЭКРАН ВХОДА ============ -->
 <div id="login-overlay">
   <div class="login-top">
     <div class="lang-switch">
@@ -416,9 +407,7 @@
   </div>
 </div>
 
-<!-- ============ ОСНОВНОЙ ИНТЕРФЕЙС ============ -->
 <div id="main-view">
-
   <div id="top-shell">
     <div class="garland-wrap">
       <svg class="garland-wire" viewBox="0 0 400 26" preserveAspectRatio="none">
@@ -443,6 +432,7 @@
     </div>
   </div>
 
+  <!-- КОМАНДЫ -->
   <div class="page active" id="page-gifts">
     <div class="promo-slider" id="promo-slider">
       <div class="promo-track" id="promo-track">
@@ -467,9 +457,7 @@
       <div class="filter-chip" onclick="switchFilter('other', this)">Другое</div>
     </div>
 
-    <div class="list-head">
-      <div class="list-head-title">Все <span>5</span></div>
-    </div>
+    <div class="list-head"><div class="list-head-title">Все <span>5</span></div></div>
 
     <div class="search-box">
       <span>🔍</span>
@@ -551,6 +539,9 @@
 
     <div class="settings-group" id="voice-card" style="display:none; padding: 14px;">
       <div class="settings-title" style="margin-bottom:8px;">🎤 Ограничение на голосовые</div>
+      <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
+        Разрешите приём голосовых от @grommods_bot в настройках приватности — карточка сама исчезнет.
+      </div>
       <button class="login-btn" style="background:#2b5278; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkVoiceAndOpen()">🔍 Проверить настройки</button>
     </div>
   </div>
@@ -767,7 +758,6 @@
       <div class="cmd-args"><span class="arg-name">уровень</span><span class="arg-name" style="color:#708499">min, medium или full</span><span class="arg-opt">опционально</span></div>
       <div class="cmd-args"><span class="arg-name">ранг</span><span class="arg-name" style="color:#708499">подпись под именем</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-demote" data-search="demote снять админа понизить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__demote &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-demote" onclick="toggleCmd(this, 'cmd-demote')"></div></div>
       <div class="cmd-desc">Забирает у человека права администратора
@@ -775,7 +765,6 @@
 Владельца чата понизить нельзя, так устроен Telegram</div>
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого понизить</span><span class="arg-req">обязателен</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-pin" data-search="pin закрепить сообщение">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__pin [громко]</span></div><div class="switch on" data-state="cmd-pin" onclick="toggleCmd(this, 'cmd-pin')"></div></div>
       <div class="cmd-desc">Закрепляет сообщение в шапке чата
@@ -786,7 +775,6 @@
 Открепить обратно: __PREFIX__unpin</div>
       <div class="cmd-args"><span class="arg-name">громко</span><span class="arg-name" style="color:#708499">loud — с уведомлением</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-unpin" data-search="unpin открепить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unpin [все]</span></div><div class="switch on" data-state="cmd-unpin" onclick="toggleCmd(this, 'cmd-unpin')"></div></div>
       <div class="cmd-desc">Снимает сообщение из шапки чата
@@ -794,7 +782,6 @@
 Все сразу — __PREFIX__unpin all</div>
       <div class="cmd-args"><span class="arg-name">все</span><span class="arg-name" style="color:#708499">all — снять все</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-kick" data-search="kick выгнать">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__kick &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-kick" onclick="toggleCmd(this, 'cmd-kick')"></div></div>
       <div class="cmd-desc">Выгоняет человека из чата, но вернуться он сможет
@@ -804,7 +791,6 @@
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого выгнать</span><span class="arg-req">обязателен</span></div>
       <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-dkick" data-search="dkick удалить выгнать">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dkick [причина]</span></div><div class="switch on" data-state="cmd-dkick" onclick="toggleCmd(this, 'cmd-dkick')"></div></div>
       <div class="cmd-desc">Удаляет сообщение и выгоняет того, кто его написал
@@ -813,7 +799,6 @@
 Вернуться он сможет — чтобы не смог, есть __PREFIX__dban</div>
       <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-ban" data-search="ban забанить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__ban &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-ban" onclick="toggleCmd(this, 'cmd-ban')"></div></div>
       <div class="cmd-desc">Выгоняет человека навсегда — вернуться он не сможет
@@ -824,7 +809,6 @@
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
       <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-dban" data-search="dban удалить забанить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dban [причина]</span></div><div class="switch on" data-state="cmd-dban" onclick="toggleCmd(this, 'cmd-dban')"></div></div>
       <div class="cmd-desc">Удаляет сообщение и банит того, кто его написал
@@ -833,7 +817,6 @@
 Передумали — __PREFIX__unban вернёт возможность зайти</div>
       <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-tban" data-search="tban временный бан">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__tban &lt;кто&gt; &lt;время&gt;</span></div><div class="switch on" data-state="cmd-tban" onclick="toggleCmd(this, 'cmd-tban')"></div></div>
       <div class="cmd-desc">Банит человека на время — потом он сможет вернуться сам
@@ -845,7 +828,6 @@
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
       <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-req">обязателен</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-unban" data-search="unban разбанить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unban &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unban" onclick="toggleCmd(this, 'cmd-unban')"></div></div>
       <div class="cmd-desc">Снимает бан — человек снова может зайти в чат
@@ -853,7 +835,6 @@
 Сам он в чат не вернётся, придётся зайти заново по ссылке</div>
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого разбанить</span><span class="arg-req">обязателен</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-mute" data-search="mute мут">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__mute &lt;кто&gt; [время]</span></div><div class="switch on" data-state="cmd-mute" onclick="toggleCmd(this, 'cmd-mute')"></div></div>
       <div class="cmd-desc">Запрещает человеку писать, но из чата не выгоняет
@@ -866,7 +847,6 @@ m — минуты, h — часы, d — дни, w — недели
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого замутить</span><span class="arg-req">обязателен</span></div>
       <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-dmute" data-search="dmute удалить мут">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dmute [время]</span></div><div class="switch on" data-state="cmd-dmute" onclick="toggleCmd(this, 'cmd-dmute')"></div></div>
       <div class="cmd-desc">Удаляет сообщение и запрещает писать тому, кто его написал
@@ -878,27 +858,23 @@ m — минуты, h — часы, d — дни, w — недели
 Снять: __PREFIX__unmute</div>
       <div class="cmd-args"><span class="arg-name">время</span><span class="arg-name" style="color:#708499">на сколько</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-unmute" data-search="unmute размутить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unmute &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unmute" onclick="toggleCmd(this, 'cmd-unmute')"></div></div>
       <div class="cmd-desc">Возвращает человеку возможность писать в чат
 Кого — ответьте на его сообщение или напишите @ник либо цифровой id</div>
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого размутить</span><span class="arg-req">обязателен</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-mutechat" data-search="mutechat мут чата">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__mutechat</span></div><div class="switch on" data-state="cmd-mutechat" onclick="toggleCmd(this, 'cmd-mutechat')"></div></div>
       <div class="cmd-desc">Запрещает писать всем участникам чата — говорить смогут только админы
 Остальные ограничения чата не трогает
 Вернуть всем голос: __PREFIX__unmutechat</div>
     </div>
-
     <div class="cmd-card" data-id="cmd-unmutechat" data-search="unmutechat размут чата">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unmutechat</span></div><div class="switch on" data-state="cmd-unmutechat" onclick="toggleCmd(this, 'cmd-unmutechat')"></div></div>
       <div class="cmd-desc">Снова разрешает всем участникам писать в чат
 Остальные ограничения чата не трогает</div>
     </div>
-
     <div class="cmd-card" data-id="cmd-gban" data-search="gban глобальный бан">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__gban &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-gban" onclick="toggleCmd(this, 'cmd-gban')"></div></div>
       <div class="cmd-desc">Банит человека сразу во всех чатах, где вы админ
@@ -913,7 +889,6 @@ m — минуты, h — часы, d — дни, w — недели
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого забанить</span><span class="arg-req">обязателен</span></div>
       <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-gmute" data-search="gmute глобальный мут">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__gmute &lt;кто&gt; [причина]</span></div><div class="switch on" data-state="cmd-gmute" onclick="toggleCmd(this, 'cmd-gmute')"></div></div>
       <div class="cmd-desc">То же, что __PREFIX__gban, только человек остаётся в чатах и просто не может писать
@@ -924,7 +899,6 @@ m — минуты, h — часы, d — дни, w — недели
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого замутить</span><span class="arg-req">обязателен</span></div>
       <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-ungban" data-search="ungban снять глобальный бан">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__ungban &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-ungban" onclick="toggleCmd(this, 'cmd-ungban')"></div></div>
       <div class="cmd-desc">Снимает глобальный бан во всех чатах разом
@@ -932,7 +906,6 @@ m — минуты, h — часы, d — дни, w — недели
 Убирает его из __PREFIX__glist и снимает ограничения везде, где вы админ</div>
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого простить</span><span class="arg-req">обязателен</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-ungmute" data-search="ungmute снять глобальный мут">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__ungmute &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-ungmute" onclick="toggleCmd(this, 'cmd-ungmute')"></div></div>
       <div class="cmd-desc">Снимает глобальный мут во всех чатах разом
@@ -940,21 +913,18 @@ m — минуты, h — часы, d — дни, w — недели
 Убирает его из __PREFIX__glist и снимает ограничения везде, где вы админ</div>
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого простить</span><span class="arg-req">обязателен</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-glist" data-search="glist список глобальных банов">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__glist</span><span class="cmd-alias" onclick="copyCommand(this)">__PREFIX__gbanlist</span></div><div class="switch on" data-state="cmd-glist" onclick="toggleCmd(this, 'cmd-glist')"></div></div>
       <div class="cmd-desc">Показывает всех, кого вы забанили или замутили глобально
 Рядом с каждым — причина, если вы её указывали
 Снять: __PREFIX__ungban или __PREFIX__ungmute</div>
     </div>
-
     <div class="cmd-card" data-id="cmd-setgpic" data-search="setgpic аватарка чата">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__setgpic</span><span class="cmd-alias" onclick="copyCommand(this)">__PREFIX__ecp</span></div><div class="switch on" data-state="cmd-setgpic" onclick="toggleCmd(this, 'cmd-setgpic')"></div></div>
       <div class="cmd-desc">Ставит новую аватарку чату
 Ответьте __PREFIX__setgpic на сообщение с фото или стикером
 Картинка сама обрежется в квадрат, готовить её заранее не нужно</div>
     </div>
-
     <div class="cmd-card" data-id="cmd-setgtitle" data-search="setgtitle название чата">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__setgtitle &lt;название&gt;</span></div><div class="switch on" data-state="cmd-setgtitle" onclick="toggleCmd(this, 'cmd-setgtitle')"></div></div>
       <div class="cmd-desc">Переименовывает чат
@@ -962,7 +932,6 @@ m — минуты, h — часы, d — дни, w — недели
   __PREFIX__setgtitle Наш уютный чат</div>
       <div class="cmd-args"><span class="arg-name">название</span><span class="arg-name" style="color:#708499">как назвать чат</span><span class="arg-req">обязателен</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-delall" data-search="delall удалить сообщения">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__delall &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-delall" onclick="toggleCmd(this, 'cmd-delall')"></div></div>
       <div class="cmd-desc">Стирает все сообщения человека в этом чате
@@ -972,7 +941,6 @@ m — минуты, h — часы, d — дни, w — недели
 Если сообщений очень много, может не успеть за раз — повторите команду</div>
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">чьи сообщения стереть</span><span class="arg-req">обязателен</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-delusers" data-search="delusers мертвые души удаленные">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__delusers [clean]</span></div><div class="switch on" data-state="cmd-delusers" onclick="toggleCmd(this, 'cmd-delusers')"></div></div>
       <div class="cmd-desc">Ищет в чате удалённые аккаунты — «мёртвые души»
@@ -983,7 +951,6 @@ m — минуты, h — часы, d — дни, w — недели
 Просто посмотреть может любой, а выгонять — только админ чата</div>
       <div class="cmd-args"><span class="arg-name">clean</span><span class="arg-name" style="color:#708499">clean — выгнать найденных</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-warn" data-search="warn предупреждение">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__warn &lt;кто&gt; [причина]</span></div><div style="display:flex; align-items:center; gap:8px;"><span onclick="openGearModal('warn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span><div class="switch on" data-state="cmd-warn" onclick="toggleCmd(this, 'cmd-warn')"></div></div></div>
       <div class="cmd-desc">Выносит человеку предупреждение, а после третьего наказывает сам
@@ -998,7 +965,6 @@ m — минуты, h — часы, d — дни, w — недели
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">кого предупредить</span><span class="arg-req">обязателен</span></div>
       <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-dwarn" data-search="dwarn предупреждение удалить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__dwarn [причина]</span></div><div style="display:flex; align-items:center; gap:8px;"><span onclick="openGearModal('dwarn')" style="color:#708499; font-size:16px; cursor:pointer;">⚙️</span><div class="switch on" data-state="cmd-dwarn" onclick="toggleCmd(this, 'cmd-dwarn')"></div></div></div>
       <div class="cmd-desc">Удаляет сообщение и выносит предупреждение тому, кто его написал
@@ -1008,7 +974,6 @@ m — минуты, h — часы, d — дни, w — недели
 Посмотреть: __PREFIX__warns · снять последнее: __PREFIX__unwarn</div>
       <div class="cmd-args"><span class="arg-name">причина</span><span class="arg-name" style="color:#708499">за что</span><span class="arg-opt">опционально</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-unwarn" data-search="unwarn снять предупреждение">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__unwarn &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-unwarn" onclick="toggleCmd(this, 'cmd-unwarn')"></div></div>
       <div class="cmd-desc">Снимает с человека одно последнее предупреждение
@@ -1016,7 +981,6 @@ m — минуты, h — часы, d — дни, w — недели
 Снимает по одному: нужно убрать три — напишите команду трижды</div>
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">с кого снять</span><span class="arg-req">обязателен</span></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-warns" data-search="warns посмотреть предупреждения">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__warns &lt;кто&gt;</span></div><div class="switch on" data-state="cmd-warns" onclick="toggleCmd(this, 'cmd-warns')"></div></div>
       <div class="cmd-desc">Показывает, сколько у человека предупреждений и за что
@@ -1112,7 +1076,6 @@ m — минуты, h — часы, d — дни, w — недели
     <div class="cart-ic">🛍</div>
     <div class="cart-txt"><b>Корзина</b><small>пока пусто</small></div>
   </div>
-
 </div>
 
 <div class="bottom-nav" id="bottom-nav">
@@ -1225,7 +1188,7 @@ m — минуты, h — часы, d — дни, w — недели
       subscription: 'SUBSCRIPTION', prefix: 'PREFIX', modules: 'MODULES',
       modulesCount: '5 • 33 commands', id: 'ID', modulesTitle: 'MODULES',
       adminDesc: 'Chat administration: rights, bans, mutes, pins, warnings, global bans',
-      doxDesc: 'Collects user info into owner DM',
+      doxDesc: 'Collects user info (ID, names, groups, messages) into owner DM',
       antispyDesc: 'Catches deleted and edited messages',
       afkDesc: 'Auto-reply while away',
       antiauthDesc: 'Removes spam login requests',
@@ -1256,7 +1219,6 @@ m — минуты, h — часы, d — дни, w — недели
   let currentPrefix = '-GromMod';
   let voiceAllowed = null;
 
-  // ===== БАЛАНС ЗВЁЗД =====
   let balanceStars = parseInt(localStorage.getItem('grom_balance') || '0', 10);
   let balanceHistory = JSON.parse(localStorage.getItem('grom_balance_history') || '[]');
 
@@ -1288,30 +1250,31 @@ m — минуты, h — часы, d — дни, w — недели
     `).join('');
   }
 
-  function saveBalance() {
-    localStorage.setItem('grom_balance', String(balanceStars));
-    localStorage.setItem('grom_balance_history', JSON.stringify(balanceHistory.slice(-30)));
-    renderBalance();
-    try {
-      apiFetch(API_URL + "/api/balance", {
-        method: "POST", headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({balance: balanceStars})
-      }).catch(() => {});
-    } catch (e) {}
+  function refreshBalanceFromServer() {
+    apiFetch(API_URL + "/api/balance").then(r => r.json()).then(d => {
+      if (d.ok) {
+        balanceStars = d.balance || 0;
+        balanceHistory = d.history || [];
+        localStorage.setItem('grom_balance', String(balanceStars));
+        localStorage.setItem('grom_balance_history', JSON.stringify(balanceHistory));
+        renderBalance();
+      }
+    }).catch(() => {});
   }
 
-  function addHistory(title, amount, type) {
-    const now = new Date();
-    const date = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
-    balanceHistory.push({ title, amount, type, date });
-    saveBalance();
+  // Настоящий инвойс Telegram Stars через бота + polling после оплаты
+  function requestInvoice(payloadType, params) {
+    return apiFetch(API_URL + "/api/invoice", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({type: payloadType, ...params})
+    }).then(r => r.json());
   }
 
   function buyStars(amount, priceStars) {
     const price = priceStars || amount;
     tg.showPopup({
       title: 'Пополнить баланс',
-      message: `Купить ${amount} ✦ за ${price} ⭐ Telegram Stars?\n\nПосле оплаты звёзды сразу зачислятся на ваш баланс.`,
+      message: `Купить ${amount} ✦ за ${price} ⭐ Telegram Stars?\n\nОткроется подтверждение оплаты Telegram. Звёзды зачислятся после оплаты.`,
       buttons: [
         { id: 'buy', type: 'default', text: `Оплатить ${price} ⭐` },
         { id: 'cancel', type: 'cancel', text: 'Отмена' }
@@ -1319,32 +1282,12 @@ m — минуты, h — часы, d — дни, w — недели
     }, async (id) => {
       if (id !== 'buy') return;
       try {
-        const r = await apiFetch(API_URL + "/api/balance/topup", {
-          method: "POST", headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({amount})
-        });
-        const d = await r.json();
-        if (d.ok) {
-          balanceStars = d.balance;
-          balanceHistory = d.history || balanceHistory;
-          addHistory(`Покупка ${amount} ✦`, amount, 'in');
-          tg.showAlert(`✅ Баланс пополнен на ${amount} ✦\nТекущий баланс: ${balanceStars} ✦`);
-        } else {
-          balanceStars += amount;
-          addHistory(`Покупка ${amount} ✦`, amount, 'in');
-          tg.showAlert(`✅ Баланс пополнен на ${amount} ✦`);
-        }
-      } catch (e) {
-        balanceStars += amount;
-        addHistory(`Покупка ${amount} ✦`, amount, 'in');
-        tg.showAlert(`✅ Баланс пополнен на ${amount} ✦`);
-      }
+        const res = await requestInvoice("stars", { amount, price });
+        if (!res.ok) { tg.showAlert(res.error || 'Не удалось создать счёт'); return; }
+        // После отправки счёта ботом ждём оплату
+        watchPayment('stars', amount);
+      } catch (e) { tg.showAlert('Ошибка сети'); }
     });
-  }
-
-  function scrollToBuyStars() {
-    const el = document.getElementById('buy-stars-title');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function buyPremiumWithStars(days, price) {
@@ -1356,9 +1299,7 @@ m — минуты, h — часы, d — дни, w — недели
           { id: 'topup', type: 'default', text: 'Пополнить' },
           { id: 'cancel', type: 'cancel', text: 'Закрыть' }
         ]
-      }, (id) => {
-        if (id === 'topup') scrollToBuyStars();
-      });
+      }, (id) => { if (id === 'topup') scrollToBuyStars(); });
       return;
     }
     tg.showPopup({
@@ -1376,34 +1317,50 @@ m — минуты, h — часы, d — дни, w — недели
           body: JSON.stringify({days, price})
         });
         const d = await r.json();
-        if (!d.ok) {
-          tg.showAlert(d.error || 'Не удалось купить Premium');
-          return;
-        }
+        if (!d.ok) { tg.showAlert(d.error || 'Не удалось купить Premium'); return; }
         balanceStars = d.balance;
         balanceHistory = d.history || balanceHistory;
         premiumUntilTs = d.premium_until || (Math.floor(Date.now() / 1000) + days * 86400);
         isPremiumNow = true;
         localStorage.setItem('grom_premium_until', String(premiumUntilTs));
-        addHistory(`Premium на ${days} дней`, -price, 'out');
+        renderBalance();
         startPremiumTimer();
         tg.showAlert(`✅ Premium активирован на ${days} дней!`);
       } catch (e) {
-        balanceStars -= price;
-        addHistory(`Premium на ${days} дней`, -price, 'out');
-        premiumUntilTs = Math.floor(Date.now() / 1000) + days * 86400;
-        isPremiumNow = true;
-        localStorage.setItem('grom_premium_until', String(premiumUntilTs));
-        startPremiumTimer();
-        tg.showAlert(`✅ Premium активирован на ${days} дней!`);
+        tg.showAlert('Ошибка сети');
       }
     });
   }
 
-  function buyPremium() {
-    switchTab('balance');
-    setTimeout(scrollToBuyStars, 120);
+  let paymentPollTimer = null;
+  function watchPayment(type, amount) {
+    if (paymentPollTimer) clearInterval(paymentPollTimer);
+    let tries = 0;
+    paymentPollTimer = setInterval(async () => {
+      tries++;
+      try {
+        const r = await apiFetch(API_URL + "/api/balance");
+        const d = await r.json();
+        if (d.ok && d.balance > balanceStars) {
+          clearInterval(paymentPollTimer);
+          balanceStars = d.balance;
+          balanceHistory = d.history || [];
+          localStorage.setItem('grom_balance', String(balanceStars));
+          localStorage.setItem('grom_balance_history', JSON.stringify(balanceHistory));
+          renderBalance();
+          tg.showAlert(`✅ Оплата прошла! Баланс: ${balanceStars} ✦`);
+        }
+      } catch (e) {}
+      if (tries > 60) clearInterval(paymentPollTimer);
+    }, 3000);
   }
+
+  function scrollToBuyStars() {
+    const el = document.getElementById('buy-stars-title');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function buyPremium() { switchTab('balance'); setTimeout(scrollToBuyStars, 120); }
 
   // ===== ТЕМА =====
   function chooseTheme(theme) {
@@ -1495,7 +1452,6 @@ m — минуты, h — часы, d — дни, w — недели
     updateSubDisplay();
   }
 
-  // ===== БАННЕР СЛАЙДЕР =====
   let currentSlide = 0;
   function goSlide(i) {
     currentSlide = i;
@@ -1923,7 +1879,7 @@ m — минуты, h — часы, d — дни, w — недели
     tg.showAlert('⏳ Проверяю настройки...');
     const res = await checkVoicePrivacy();
     if (res && res.voice_allowed === true) {
-      tg.showAlert('✅ Всё настроено! Бот уже может присылать голосовые как обычные. Карточка скрыта.');
+      tg.showAlert('✅ Всё настроено! Карточка скрыта.');
       ['voice-card', 'antispy-voice-warn'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
       return;
     }
@@ -1943,7 +1899,7 @@ m — минуты, h — часы, d — дни, w — недели
     }
     tg.showPopup({
       title: '⚠️ Не удалось проверить',
-      message: 'Откройте вручную: Настройки → Конфиденциальность → Голосовые сообщения → Все, и добавьте @grommods_bot.',
+      message: 'Откройте вручную: Настройки → Конфиденциальность → Голосовые сообщения → Все.',
       buttons: [
         { id: 'open', type: 'default', text: 'Открыть настройки' },
         { id: 'cancel', type: 'cancel', text: 'Закрыть' }
@@ -2079,18 +2035,7 @@ m — минуты, h — часы, d — дни, w — недели
 
         startPremiumTimer();
         applyStates();
-
-        try {
-          const br = await apiFetch(API_URL + "/api/balance");
-          const bd = await br.json();
-          if (bd.ok) {
-            balanceStars = bd.balance || 0;
-            balanceHistory = bd.history || [];
-            localStorage.setItem('grom_balance', String(balanceStars));
-            localStorage.setItem('grom_balance_history', JSON.stringify(balanceHistory));
-            renderBalance();
-          }
-        } catch (e) {}
+        refreshBalanceFromServer();
       }
     } catch (e) {}
   }
@@ -2137,17 +2082,14 @@ m — минуты, h — часы, d — дни, w — недели
       const d = await r.json();
       if (d.ok && d.boosted) { tg.showAlert('Буст подтверждён! Вам активирован Premium на ' + (d.days || 3) + ' дня.'); loadProfile(); }
       else if (d.already_used) tg.showAlert('Вы уже получали Premium за буст. Повторно нельзя.');
-      else tg.showAlert(d.error || 'Буст не найден. Бустните канал @grommodst и проверьте снова.');
+      else tg.showAlert(d.error || 'Буст не найден.');
     } catch (e) { tg.showAlert('Нет связи с сервером'); }
   }
 
   function openBusiness() {
     tg.showPopup({
       title: 'Подключить Telegram Business',
-      message: '1. Откроется раздел Telegram Business → Чат-боты\n' +
-               '2. Выберите @grommods_bot\n' +
-               '3. Включите разрешения: Сообщения 5/5 и Профиль 4/4\n\n' +
-               'После подключения блок исчезнет сам.',
+      message: '1. Откроется раздел Telegram Business → Чат-боты\n2. Выберите @grommods_bot\n3. Включите разрешения: Сообщения 5/5 и Профиль 4/4',
       buttons: [
         { id: 'go', type: 'default', text: 'Открыть Business' },
         { id: 'cancel', type: 'cancel', text: 'Отмена' }
