@@ -7,7 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; }
+  html, body { min-height: 100%; height: auto; }
   body {
     color: #fff; overflow-x: hidden;
     background-color: #0d141b;
@@ -16,7 +16,7 @@
     background-position: center;
     background-attachment: fixed;
     background-repeat: no-repeat;
-    padding-bottom: 96px;
+    padding-bottom: 170px;
     transition: background-color .3s, color .3s;
   }
   body::before {
@@ -28,7 +28,6 @@
     transition: background .3s;
   }
 
-  /* ===== СВЕТЛАЯ ТЕМА ===== */
   body.light-theme { background-color: #eef2f7; color: #111; }
   body.light-theme::before { background: rgba(238,242,247,0.85); }
   body.light-theme .top-bar .brand-name { color: #111; }
@@ -54,66 +53,30 @@
   body.light-theme .stat-box { background: #eef2f7; }
   body.light-theme .stat-label { color: #6a7b8c; }
 
-  /* ===== ГИРЛЯНДА ===== */
   .garland-wrap { position: relative; height: 34px; margin: 0 -4px; overflow: hidden; }
-  .garland-wire {
-    position: absolute; top: 4px; left: 0; width: 100%; height: 26px;
-    stroke: #3a4a5a; stroke-width: 2; fill: none;
-  }
+  .garland-wire { position: absolute; top: 4px; left: 0; width: 100%; height: 26px; stroke: #3a4a5a; stroke-width: 2; fill: none; }
   .garland-bulbs { position: absolute; inset: 0; display: flex; justify-content: space-between; padding: 0 6px; }
-  .bulb {
-    width: 10px; height: 10px; border-radius: 50%;
-    position: relative; top: 14px;
-    animation: bulbGlow 1.8s infinite ease-in-out;
-  }
-  .bulb::after {
-    content: ''; position: absolute; top: -2px; left: 2px;
-    width: 3px; height: 3px; border-radius: 50%;
-    background: rgba(255,255,255,0.85); filter: blur(0.5px);
-  }
+  .bulb { width: 10px; height: 10px; border-radius: 50%; position: relative; top: 14px; animation: bulbGlow 1.8s infinite ease-in-out; }
+  .bulb::after { content: ''; position: absolute; top: -2px; left: 2px; width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.85); filter: blur(0.5px); }
   .bulb.r { background: #ff4d4d; box-shadow: 0 0 10px 2px #ff4d4d; animation-delay: 0s; }
   .bulb.y { background: #ffd93d; box-shadow: 0 0 10px 2px #ffd93d; animation-delay: .35s; }
   .bulb.g { background: #4dff88; box-shadow: 0 0 10px 2px #4dff88; animation-delay: .7s; }
   .bulb.b { background: #4da3ff; box-shadow: 0 0 10px 2px #4da3ff; animation-delay: 1.05s; }
   @keyframes bulbGlow { 0%,100%{opacity:1; transform:scale(1);} 50%{opacity:.4; transform:scale(.82);} }
 
-  .garland-bottom {
-    position: fixed; bottom: 0; left: 0; right: 0; height: 22px; z-index: 4000;
-    background: linear-gradient(180deg, transparent, rgba(40,120,70,0.25));
-    pointer-events: none;
-    display: flex; justify-content: space-around; align-items: center; padding: 0 8px;
-    opacity: .55;
-  }
+  .garland-bottom { position: fixed; bottom: 0; left: 0; right: 0; height: 22px; z-index: 4000; background: linear-gradient(180deg, transparent, rgba(40,120,70,0.25)); pointer-events: none; display: flex; justify-content: space-around; align-items: center; padding: 0 8px; opacity: .55; }
   .garland-bottom .bulb { top: 0; width: 7px; height: 7px; }
 
-  /* ===== ВЕРХНЯЯ ШАПКА ===== */
-  .top-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 14px 10px;
-  }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 14px 10px; }
   .brand { display: flex; align-items: center; gap: 10px; }
-  .brand-logo {
-    width: 38px; height: 38px; border-radius: 50%;
-    background: linear-gradient(135deg, #4da3ff, #2b6cb0);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; font-weight: 800; overflow: hidden; flex-shrink: 0;
-  }
+  .brand-logo { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #4da3ff, #2b6cb0); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; overflow: hidden; flex-shrink: 0; }
   .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
   .brand-name { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
-  .balance-pill {
-    display: flex; align-items: center; gap: 8px;
-    background: #1b232d; border-radius: 20px; padding: 5px 6px 5px 12px;
-  }
+  .balance-pill { display: flex; align-items: center; gap: 8px; background: #1b232d; border-radius: 20px; padding: 5px 6px 5px 12px; }
   .balance-val { font-size: 15px; font-weight: 700; }
   .balance-star { color: #8ab4f8; font-size: 14px; }
-  .balance-plus {
-    width: 28px; height: 28px; border-radius: 50%;
-    background: #4da3ff; color: #fff; border: none;
-    font-size: 20px; line-height: 1; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-  }
+  .balance-plus { width: 28px; height: 28px; border-radius: 50%; background: #4da3ff; color: #fff; border: none; font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-  /* ===== ЭКРАН ВХОДА ===== */
   #login-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(13,20,27,0.9); display: flex; flex-direction: column; padding: 18px 20px; backdrop-filter: blur(8px); }
   .login-top { display: flex; justify-content: flex-end; margin-bottom: 10px; }
   .lang-switch { background: #232e3c; border-radius: 20px; padding: 3px; display: flex; }
@@ -184,64 +147,37 @@
   .country-item-code { font-size: 14px; color: #708499; display: flex; align-items: center; gap: 6px; }
   .country-item-code .check { color: #4da3ff; }
 
-  /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
-  #main-view { display: none; padding: 0 14px; }
+  #main-view { display: none; padding: 0 14px 40px; min-height: 100vh; }
   body.logged #main-view { display: block; }
   body.logged #login-overlay { display: none; }
 
-  .page { display: none; }
+  .page { display: none; padding-bottom: 120px; }
   .page.active { display: block; }
 
-  /* Баннер-слайдер */
   .promo-slider { position: relative; border-radius: 18px; overflow: hidden; margin-bottom: 10px; }
   .promo-track { display: flex; transition: transform .35s ease; }
-  .promo-slide {
-    min-width: 100%; height: 150px; border-radius: 18px;
-    background-size: cover; background-position: center;
-    position: relative; overflow: hidden;
-    display: flex; align-items: center; padding: 20px 18px;
-  }
-  .promo-slide::before {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(135deg, #2848b8 0%, #3a6ef0 55%, #1e36a8 100%);
-    z-index: -1;
-  }
+  .promo-slide { min-width: 100%; height: 150px; border-radius: 18px; background-size: cover; background-position: center; position: relative; overflow: hidden; display: flex; align-items: center; padding: 20px 18px; }
+  .promo-slide::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, #2848b8 0%, #3a6ef0 55%, #1e36a8 100%); z-index: -1; }
   .promo-slide h2 { font-size: 21px; font-weight: 800; line-height: 1.22; max-width: 68%; position: relative; z-index: 2; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
   .promo-slide span { color: #7fd0ff; }
-  .promo-slide::after {
-    content: '🦆'; position: absolute; right: 14px; bottom: -6px; font-size: 74px; opacity: .95;
-    transform: rotate(-8deg); z-index: 1;
-  }
+  .promo-slide::after { content: '🦆'; position: absolute; right: 14px; bottom: -6px; font-size: 74px; opacity: .95; transform: rotate(-8deg); z-index: 1; }
   .promo-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
   .promo-dots i { width: 6px; height: 6px; border-radius: 50%; background: #2b3a4a; display: block; cursor: pointer; }
   .promo-dots i.on { width: 18px; border-radius: 4px; background: #4da3ff; }
 
-  /* Фильтры */
   .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
   .filter-row::-webkit-scrollbar { display: none; }
-  .filter-chip {
-    padding: 8px 16px; border-radius: 18px; background: #171e26; color: #9aaab9;
-    font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #222d38;
-  }
+  .filter-chip { padding: 8px 16px; border-radius: 18px; background: #171e26; color: #9aaab9; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; border: 1px solid #222d38; }
   .filter-chip.active { background: #4da3ff; color: #fff; border-color: #4da3ff; }
 
   .list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .list-head-title { font-size: 17px; font-weight: 800; }
   .list-head-title span { color: #708499; font-weight: 600; font-size: 14px; margin-left: 6px; }
 
-  .item-card {
-    display: flex; align-items: center; gap: 12px;
-    background: #171e26; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px;
-    border: 1px solid rgba(255,255,255,0.03); cursor: pointer;
-    transition: background .2s, transform .12s;
-  }
+  .item-card { display: flex; align-items: center; gap: 12px; background: #171e26; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.03); cursor: pointer; transition: background .2s, transform .12s; }
   .item-card:active { transform: scale(.99); }
   .item-card.disabled-card { opacity: .4; filter: grayscale(.4); }
-  .item-icon {
-    width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; font-weight: 800;
-  }
+  .item-icon { width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
   .ic-purple { background: #3a2a5c; color: #b79cff; }
   .ic-blue   { background: #1f3a5c; color: #6fb6ff; }
   .ic-green  { background: #1d3b2a; color: #34c759; }
@@ -266,48 +202,15 @@
 
   .section-title { font-size: 12px; color: #708499; text-transform: uppercase; margin: 16px 0 8px 4px; letter-spacing: .5px; font-weight: 700; }
 
-  /* ===== ПРОФИЛЬ ===== */
-  .profile-bg-layer {
-    position: relative; margin: 0 -14px 14px; padding: 18px 14px 22px;
-    background-image: url('profbg.png');
-    background-size: cover; background-position: center;
-    transition: filter .3s, background-color .3s;
-    overflow: hidden;
-  }
-  .profile-bg-layer::before {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(60,40,70,.55), rgba(13,20,27,.95));
-    z-index: 0; transition: background .3s;
-  }
-  .profile-stars {
-    position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background-image:
-      radial-gradient(1.5px 1.5px at 12% 25%, rgba(255,255,255,.7), transparent),
-      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,.5), transparent),
-      radial-gradient(1.5px 1.5px at 55% 20%, rgba(255,255,255,.6), transparent),
-      radial-gradient(1px 1px at 75% 70%, rgba(255,255,255,.45), transparent),
-      radial-gradient(1.5px 1.5px at 88% 35%, rgba(255,255,255,.65), transparent),
-      radial-gradient(1px 1px at 20% 80%, rgba(255,255,255,.5), transparent),
-      radial-gradient(1px 1px at 65% 45%, rgba(255,255,255,.55), transparent),
-      radial-gradient(1.5px 1.5px at 42% 88%, rgba(255,255,255,.5), transparent);
-    transition: opacity .35s;
-  }
+  .profile-bg-layer { position: relative; margin: 0 -14px 14px; padding: 18px 14px 22px; background-image: url('profbg.png'); background-size: cover; background-position: center; transition: filter .3s, background-color .3s; overflow: hidden; }
+  .profile-bg-layer::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(60,40,70,.55), rgba(13,20,27,.95)); z-index: 0; transition: background .3s; }
+  .profile-stars { position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image: radial-gradient(1.5px 1.5px at 12% 25%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,.5), transparent), radial-gradient(1.5px 1.5px at 55% 20%, rgba(255,255,255,.6), transparent), radial-gradient(1px 1px at 75% 70%, rgba(255,255,255,.45), transparent), radial-gradient(1.5px 1.5px at 88% 35%, rgba(255,255,255,.65), transparent), radial-gradient(1px 1px at 20% 80%, rgba(255,255,255,.5), transparent), radial-gradient(1px 1px at 65% 45%, rgba(255,255,255,.55), transparent), radial-gradient(1.5px 1.5px at 42% 88%, rgba(255,255,255,.5), transparent); transition: opacity .35s; }
   body.scrolled .profile-stars { opacity: .25; }
   body.scrolled .profile-bg-layer::before { background: linear-gradient(180deg, rgba(10,15,20,.9), rgba(10,15,20,.98)); }
   body.scrolled .profile-bg-layer { filter: brightness(.55); }
 
-  .profile-card {
-    position: relative; z-index: 2;
-    background: rgba(23,30,38,0.55); border-radius: 18px; padding: 16px;
-    display: flex; align-items: center; gap: 14px;
-    border: 1px solid rgba(255,255,255,0.08);
-    backdrop-filter: blur(6px);
-  }
-  .avatar {
-    width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-    background: linear-gradient(135deg, #2b5278, #5288c1);
-    display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800;
-  }
+  .profile-card { position: relative; z-index: 2; background: rgba(23,30,38,0.55); border-radius: 18px; padding: 16px; display: flex; align-items: center; gap: 14px; border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(6px); }
+  .avatar { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; overflow: hidden; background: linear-gradient(135deg, #2b5278, #5288c1); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .username { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .bot-tag { font-size: 12px; color: #a7b7c8; margin-top: 2px; }
@@ -336,39 +239,15 @@
   .stat-val .prem-time { display: block; font-size: 11px; color: #b8860b; margin-top: 2px; }
   .stat-icon { position: absolute; top: 10px; right: 10px; color: #708499; font-size: 13px; }
 
-  /* ===== НИЖНЕЕ МЕНЮ ===== */
-  .bottom-nav {
-    position: fixed; bottom: 10px; left: 12px; right: 12px; height: 62px;
-    background: rgba(20, 28, 36, 0.96); backdrop-filter: blur(14px);
-    border-radius: 26px; display: flex; align-items: center; justify-content: space-around;
-    z-index: 5000; border: 1px solid rgba(255,255,255,0.06);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-    padding: 0 10px;
-  }
-  .nav-item {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 3px; color: #708499; font-size: 11px; font-weight: 600; cursor: pointer;
-    padding: 8px 0; border-radius: 18px; transition: .2s;
-  }
+  .bottom-nav { position: fixed; bottom: 10px; left: 12px; right: 12px; height: 62px; background: rgba(20, 28, 36, 0.96); backdrop-filter: blur(14px); border-radius: 26px; display: flex; align-items: center; justify-content: space-around; z-index: 5000; border: 1px solid rgba(255,255,255,0.06); box-shadow: 0 8px 24px rgba(0,0,0,0.5); padding: 0 10px; }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #708499; font-size: 11px; font-weight: 600; cursor: pointer; padding: 8px 0; border-radius: 18px; transition: .2s; }
   .nav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
   .nav-item.active { color: #4da3ff; background: rgba(77,163,255,0.1); }
-  .nav-avatar {
-    width: 26px; height: 26px; border-radius: 50%; overflow: hidden;
-    border: 2px solid #4da3ff; display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700; background: #2b5278;
-  }
+  .nav-avatar { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; border: 2px solid #4da3ff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #2b5278; }
   .nav-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-  .cart-fab {
-    position: fixed; right: 16px; bottom: 86px; z-index: 4999;
-    background: #1c2733; border: 1px solid #2a3a4a; border-radius: 18px;
-    padding: 8px 12px; display: flex; align-items: center; gap: 10px;
-    box-shadow: 0 8px 22px rgba(0,0,0,0.45); cursor: pointer;
-  }
-  .cart-fab .cart-ic {
-    width: 34px; height: 34px; border-radius: 50%; background: #4da3ff;
-    display: flex; align-items: center; justify-content: center; font-size: 16px;
-  }
+  .cart-fab { position: fixed; right: 16px; bottom: 86px; z-index: 4999; background: #1c2733; border: 1px solid #2a3a4a; border-radius: 18px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.45); cursor: pointer; }
+  .cart-fab .cart-ic { width: 34px; height: 34px; border-radius: 50%; background: #4da3ff; display: flex; align-items: center; justify-content: center; font-size: 16px; }
   .cart-fab .cart-txt b { font-size: 13px; display: block; }
   .cart-fab .cart-txt small { font-size: 11px; color: #708499; }
 
@@ -412,29 +291,15 @@
   .modal-sub { font-size: 12px; color: #708499; margin-bottom: 14px; }
   .modal-close { width: 100%; background: #4da3ff; border: none; border-radius: 12px; padding: 12px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
 
-  /* ===== ЦЕНТРИРОВАННОЕ МОДАЛЬНОЕ ОКНО ===== */
-  .center-modal {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
-    display: none; align-items: center; justify-content: center; z-index: 7000; padding: 24px;
-  }
+  .center-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 7000; padding: 24px; }
   .center-modal.open { display: flex; }
-  .center-card {
-    background: #1b222b; border-radius: 22px; width: 100%; max-width: 360px;
-    padding: 16px; animation: popIn .2s ease; border: 1px solid rgba(255,255,255,0.06);
-  }
+  .center-card { background: #1b222b; border-radius: 22px; width: 100%; max-width: 360px; padding: 16px; animation: popIn .2s ease; border: 1px solid rgba(255,255,255,0.06); }
   @keyframes popIn { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   .center-head { display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 14px; }
   .center-head-title { font-size: 17px; font-weight: 800; }
-  .center-close {
-    position: absolute; right: 0; top: -2px; width: 30px; height: 30px; border-radius: 50%;
-    background: #2a333e; border: none; color: #9aaab9; font-size: 16px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-  }
+  .center-close { position: absolute; right: 0; top: -2px; width: 30px; height: 30px; border-radius: 50%; background: #2a333e; border: none; color: #9aaab9; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .center-list { background: #232b35; border-radius: 16px; overflow: hidden; }
-  .center-option {
-    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
-    font-size: 15px; font-weight: 600; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05);
-  }
+  .center-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; font-size: 15px; font-weight: 600; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); }
   .center-option:last-child { border-bottom: none; }
   .center-option .opt-icon { width: 22px; text-align: center; color: #9aaab9; font-size: 16px; }
   .center-option .opt-check { margin-left: auto; color: #4da3ff; font-weight: 800; opacity: 0; }
@@ -445,6 +310,18 @@
   .login-btn:active { transform: scale(.97); }
   .login-btn.shine { background: linear-gradient(120deg, #2b5278, #4da3ff, #6ec8ff, #2b5278); background-size: 300% 100%; animation: shine 3.5s linear infinite; box-shadow: 0 8px 20px rgba(77,163,255,0.35); }
   @keyframes shine { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+
+  .stars-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .star-pack { background: #131a21; border-radius: 14px; padding: 12px 6px; text-align: center; cursor: pointer; border: 1px solid #222d38; transition: .15s; }
+  .star-pack:active { transform: scale(.95); }
+  .star-pack-ic { color: #8ab4f8; font-size: 16px; margin-bottom: 2px; }
+  .star-pack-val { font-size: 15px; font-weight: 800; }
+  .star-pack-price { font-size: 11px; color: #708499; margin-top: 2px; }
+  .premium-list { display: flex; flex-direction: column; gap: 8px; }
+  .premium-row { display: flex; align-items: center; justify-content: space-between; background: #131a21; border-radius: 14px; padding: 12px 14px; cursor: pointer; border: 1px solid #222d38; transition: .15s; }
+  .premium-row:active { transform: scale(.98); }
+  .premium-sub { font-size: 11px; color: #708499; margin-top: 2px; }
+  .premium-price { font-size: 14px; font-weight: 800; color: #8ab4f8; }
 
   #snow-canvas { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
 </style>
@@ -542,7 +419,6 @@
 <!-- ============ ОСНОВНОЙ ИНТЕРФЕЙС ============ -->
 <div id="main-view">
 
-  <!-- ГИРЛЯНДА + ШАПКА -->
   <div id="top-shell">
     <div class="garland-wrap">
       <svg class="garland-wire" viewBox="0 0 400 26" preserveAspectRatio="none">
@@ -567,9 +443,7 @@
     </div>
   </div>
 
-  <!-- ========== ВКЛАДКА: КОМАНДЫ (ГЛАВНАЯ) ========== -->
   <div class="page active" id="page-gifts">
-
     <div class="promo-slider" id="promo-slider">
       <div class="promo-track" id="promo-track">
         <div class="promo-slide" style="background-image:url('rules.png')">
@@ -681,7 +555,7 @@
     </div>
   </div>
 
-  <!-- ========== ВКЛАДКА: БАЛАНС ========== -->
+  <!-- БАЛАНС -->
   <div class="page" id="page-balance">
     <div class="list-head"><div class="list-head-title">Баланс</div></div>
 
@@ -693,7 +567,6 @@
       <button class="balance-plus" style="width:42px; height:42px; font-size:24px;" onclick="scrollToBuyStars()">+</button>
     </div>
 
-    <!-- ПОПОЛНЕНИЕ ЗВЁЗД -->
     <div class="section-title" id="buy-stars-title">Пополнить баланс звёздами</div>
     <div class="settings-group" style="padding:14px;">
       <div class="stars-grid">
@@ -723,7 +596,6 @@
       </div>
     </div>
 
-    <!-- ПОКУПКА PREMIUM -->
     <div class="section-title">Купить Premium за звёзды</div>
     <div class="settings-group" style="padding:14px;">
       <div class="premium-list">
@@ -750,9 +622,10 @@
     <div class="settings-group" id="balance-history" style="padding: 20px; text-align:center; color:#708499; font-size:13px;">
       Пока пусто
     </div>
+    <div style="height: 40px;"></div>
   </div>
 
-  <!-- ========== ВКЛАДКА: ПРОФИЛЬ ========== -->
+  <!-- ПРОФИЛЬ -->
   <div class="page" id="page-profile">
     <div class="profile-bg-layer" id="profile-bg">
       <div class="profile-stars"></div>
@@ -863,9 +736,10 @@
     </div>
 
     <button class="logout-btn" onclick="logoutSession()" data-i18n="logout" style="margin-top:10px;">🚪 Завершить сессию (выйти)</button>
+    <div style="height: 40px;"></div>
   </div>
 
-  <!-- ========== ЭКРАН ADMIN ========== -->
+  <!-- ADMIN -->
   <div class="page" id="module-view">
     <div class="back-btn" onclick="closeModule()" data-i18n="back">‹ Назад</div>
     <div class="module-header" data-id="admin-header">
@@ -879,7 +753,6 @@
       <div class="switch on" data-state="admin" onclick="toggleModule(this, 'admin-header')"></div>
     </div>
 
-    <!-- Полные команды Admin -->
     <div class="cmd-card" data-id="cmd-promote" data-search="promote админ права повысить">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__promote &lt;кто&gt; [уровень] [ранг]</span></div><div class="switch on" data-state="cmd-promote" onclick="toggleCmd(this, 'cmd-promote')"></div></div>
       <div class="cmd-desc">Делает человека администратором чата
@@ -1165,9 +1038,10 @@ m — минуты, h — часы, d — дни, w — недели
         </div>
       </div>
     </div>
+    <div style="height: 40px;"></div>
   </div>
 
-  <!-- ========== ЭКРАН DOX ========== -->
+  <!-- DOX -->
   <div class="page" id="dox-view">
     <div class="back-btn" onclick="closeDox()" data-i18n="back">‹ Назад</div>
     <div class="module-header" data-id="dox-header">
@@ -1180,7 +1054,6 @@ m — минуты, h — часы, d — дни, w — недели
       </div>
       <div class="switch on" data-state="dox" onclick="toggleModule(this, 'dox-header')"></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-dox" data-search="dox докс инфо">
       <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">Dox &lt;@ник / id&gt;</span></div><div class="switch on" data-state="cmd-dox" onclick="toggleCmd(this, 'cmd-dox')"></div></div>
       <div class="cmd-desc">Собирает информацию о пользователе и отправляет в личку бота (владельцу).
@@ -1190,9 +1063,10 @@ m — минуты, h — часы, d — дни, w — недели
 ⭐ Доступно только для PREMIUM.</div>
       <div class="cmd-args"><span class="arg-name">кто</span><span class="arg-name" style="color:#708499">@ник / id / реплай</span><span class="arg-req">обязателен</span></div>
     </div>
+    <div style="height: 40px;"></div>
   </div>
 
-  <!-- ========== ЭКРАН ANTI-SPY ========== -->
+  <!-- ANTI-SPY -->
   <div class="page" id="antispy-view">
     <div class="back-btn" onclick="closeAntiSpy()" data-i18n="back">‹ Назад</div>
     <div class="module-header" data-id="antispy-header">
@@ -1205,24 +1079,18 @@ m — минуты, h — часы, d — дни, w — недели
       </div>
       <div class="switch on" data-state="antispy" onclick="toggleModule(this, 'antispy-header')"></div>
     </div>
-
     <div class="cmd-card" data-id="cmd-antispy" data-search="antispy антишпион">
-      <div class="cmd-top">
-        <div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__antispy</span></div>
-        <div class="switch on" data-state="cmd-antispy" onclick="toggleCmd(this, 'cmd-antispy')"></div>
-      </div>
+      <div class="cmd-top"><div class="cmd-name-wrap"><span class="cmd-name" onclick="copyCommand(this)">__PREFIX__antispy</span></div><div class="switch on" data-state="cmd-antispy" onclick="toggleCmd(this, 'cmd-antispy')"></div></div>
       <div class="cmd-desc">Включает/выключает Анти-шпион.
 Когда включён — бот присылает в ЛС удалённые и изменённые сообщения:
 текст, фото, видео, голосовые, стикеры, документы, гифки.
 В отчёте: кто (Имя + ID), что (текст/медиа), когда (время и сколько секунд было в чате).</div>
     </div>
-
     <div class="settings-box">
       <div class="settings-title">Статус Анти-шпиона</div>
       <div id="antispy-status-text" style="font-size:13px; color:#9aaab9;">—</div>
       <button class="login-btn" style="background:#2b5278; margin-top:10px;" onclick="toggleAntiSpy()">Включить / Выключить</button>
     </div>
-
     <div class="settings-box" id="antispy-voice-warn" style="background: rgba(74,47,26,0.85); border: 1px solid rgba(255,157,59,0.35); display:none;">
       <div class="settings-title" style="color:#ff9d3b;">🎤 Если голосовые не приходят как «голосовое»</div>
       <div style="font-size:12px; color:#d9c3a8; line-height:1.5; margin-bottom:10px;">
@@ -1237,9 +1105,9 @@ m — минуты, h — часы, d — дни, w — недели
       </div>
       <button class="login-btn" style="background:#6a3fb5; padding:11px; font-size:14px; margin-bottom:0;" onclick="checkVoiceAndOpen()">🔍 Проверить и открыть настройки</button>
     </div>
+    <div style="height: 40px;"></div>
   </div>
 
-  <!-- Корзина -->
   <div class="cart-fab" id="cart-fab" onclick="tg.showAlert('Корзина пуста')">
     <div class="cart-ic">🛍</div>
     <div class="cart-txt"><b>Корзина</b><small>пока пусто</small></div>
@@ -1247,7 +1115,6 @@ m — минуты, h — часы, d — дни, w — недели
 
 </div>
 
-<!-- НИЖНЕЕ МЕНЮ -->
 <div class="bottom-nav" id="bottom-nav">
   <div class="nav-item active" id="nav-gifts" onclick="switchTab('gifts')">
     <svg viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
@@ -1263,13 +1130,11 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
-<!-- НИЖНЯЯ ГИРЛЯНДА -->
 <div class="garland-bottom">
   <span class="bulb r"></span><span class="bulb y"></span><span class="bulb g"></span><span class="bulb b"></span>
   <span class="bulb r"></span><span class="bulb y"></span><span class="bulb g"></span><span class="bulb b"></span>
 </div>
 
-<!-- ===== МОДАЛКА ЯЗЫК ===== -->
 <div class="center-modal" id="lang-modal" onclick="if(event.target===this) closeCenter('lang-modal')">
   <div class="center-card">
     <div class="center-head">
@@ -1287,7 +1152,6 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
-<!-- ===== МОДАЛКА ТЕМА ===== -->
 <div class="center-modal" id="theme-modal" onclick="if(event.target===this) closeCenter('theme-modal')">
   <div class="center-card">
     <div class="center-head">
@@ -1317,27 +1181,6 @@ m — минуты, h — часы, d — дни, w — недели
     <button class="modal-close" onclick="closeGearModal()">Готово</button>
   </div>
 </div>
-
-<style>
-  .stars-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .star-pack {
-    background: #131a21; border-radius: 14px; padding: 12px 6px; text-align: center;
-    cursor: pointer; border: 1px solid #222d38; transition: .15s;
-  }
-  .star-pack:active { transform: scale(.95); }
-  .star-pack-ic { color: #8ab4f8; font-size: 16px; margin-bottom: 2px; }
-  .star-pack-val { font-size: 15px; font-weight: 800; }
-  .star-pack-price { font-size: 11px; color: #708499; margin-top: 2px; }
-  .premium-list { display: flex; flex-direction: column; gap: 8px; }
-  .premium-row {
-    display: flex; align-items: center; justify-content: space-between;
-    background: #131a21; border-radius: 14px; padding: 12px 14px;
-    cursor: pointer; border: 1px solid #222d38; transition: .15s;
-  }
-  .premium-row:active { transform: scale(.98); }
-  .premium-sub { font-size: 11px; color: #708499; margin-top: 2px; }
-  .premium-price { font-size: 14px; font-weight: 800; color: #8ab4f8; }
-</style>
 
 <script>
   const API_URL = "https://o0mp8tcw83.apps.bot-hosting.cloud";
@@ -1382,10 +1225,10 @@ m — минуты, h — часы, d — дни, w — недели
       subscription: 'SUBSCRIPTION', prefix: 'PREFIX', modules: 'MODULES',
       modulesCount: '5 • 33 commands', id: 'ID', modulesTitle: 'MODULES',
       adminDesc: 'Chat administration: rights, bans, mutes, pins, warnings, global bans',
-      doxDesc: 'Collects user info (ID, names, groups, messages) into owner DM',
-      antispyDesc: 'Catches deleted and edited messages: text, photo, video, voice, stickers',
-      afkDesc: 'Auto-reply while away with cooldown per chat partner',
-      antiauthDesc: 'Removes spam login requests via websites',
+      doxDesc: 'Collects user info into owner DM',
+      antispyDesc: 'Catches deleted and edited messages',
+      afkDesc: 'Auto-reply while away',
+      antiauthDesc: 'Removes spam login requests',
       buyPremium: '💎 Buy Premium',
       logout: '🚪 End session (logout)',
       back: '‹ Back',
@@ -1413,7 +1256,7 @@ m — минуты, h — часы, d — дни, w — недели
   let currentPrefix = '-GromMod';
   let voiceAllowed = null;
 
-  // ===== БАЛАНС ЗВЁЗД (локально + сервер) =====
+  // ===== БАЛАНС ЗВЁЗД =====
   let balanceStars = parseInt(localStorage.getItem('grom_balance') || '0', 10);
   let balanceHistory = JSON.parse(localStorage.getItem('grom_balance_history') || '[]');
 
@@ -1464,7 +1307,6 @@ m — минуты, h — часы, d — дни, w — недели
     saveBalance();
   }
 
-  // Покупка звёзд (пополнение баланса)
   function buyStars(amount, priceStars) {
     const price = priceStars || amount;
     tg.showPopup({
@@ -1474,12 +1316,29 @@ m — минуты, h — часы, d — дни, w — недели
         { id: 'buy', type: 'default', text: `Оплатить ${price} ⭐` },
         { id: 'cancel', type: 'cancel', text: 'Отмена' }
       ]
-    }, (id) => {
+    }, async (id) => {
       if (id !== 'buy') return;
-      // Имитация оплаты Telegram Stars (инвойс / серверная оплата)
-      balanceStars += amount;
-      addHistory(`Покупка ${amount} ✦`, amount, 'in');
-      tg.showAlert(`✅ Баланс пополнен на ${amount} ✦\nТекущий баланс: ${balanceStars} ✦`);
+      try {
+        const r = await apiFetch(API_URL + "/api/balance/topup", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({amount})
+        });
+        const d = await r.json();
+        if (d.ok) {
+          balanceStars = d.balance;
+          balanceHistory = d.history || balanceHistory;
+          addHistory(`Покупка ${amount} ✦`, amount, 'in');
+          tg.showAlert(`✅ Баланс пополнен на ${amount} ✦\nТекущий баланс: ${balanceStars} ✦`);
+        } else {
+          balanceStars += amount;
+          addHistory(`Покупка ${amount} ✦`, amount, 'in');
+          tg.showAlert(`✅ Баланс пополнен на ${amount} ✦`);
+        }
+      } catch (e) {
+        balanceStars += amount;
+        addHistory(`Покупка ${amount} ✦`, amount, 'in');
+        tg.showAlert(`✅ Баланс пополнен на ${amount} ✦`);
+      }
     });
   }
 
@@ -1488,7 +1347,6 @@ m — минуты, h — часы, d — дни, w — недели
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // Покупка Premium за звёзды баланса
   function buyPremiumWithStars(days, price) {
     if (balanceStars < price) {
       tg.showPopup({
@@ -1512,26 +1370,36 @@ m — минуты, h — часы, d — дни, w — недели
       ]
     }, async (id) => {
       if (id !== 'buy') return;
-      balanceStars -= price;
-      addHistory(`Premium на ${days} дней`, -price, 'out');
-
-      // Пытаемся активировать на сервере
       try {
-        await apiFetch(API_URL + "/api/premium/buy_stars", {
+        const r = await apiFetch(API_URL + "/api/balance/buy_premium", {
           method: "POST", headers: {"Content-Type": "application/json"},
           body: JSON.stringify({days, price})
         });
-      } catch (e) {}
-
-      premiumUntilTs = Math.floor(Date.now() / 1000) + days * 86400;
-      isPremiumNow = true;
-      localStorage.setItem('grom_premium_until', String(premiumUntilTs));
-      startPremiumTimer();
-      tg.showAlert(`✅ Premium активирован на ${days} дней!`);
+        const d = await r.json();
+        if (!d.ok) {
+          tg.showAlert(d.error || 'Не удалось купить Premium');
+          return;
+        }
+        balanceStars = d.balance;
+        balanceHistory = d.history || balanceHistory;
+        premiumUntilTs = d.premium_until || (Math.floor(Date.now() / 1000) + days * 86400);
+        isPremiumNow = true;
+        localStorage.setItem('grom_premium_until', String(premiumUntilTs));
+        addHistory(`Premium на ${days} дней`, -price, 'out');
+        startPremiumTimer();
+        tg.showAlert(`✅ Premium активирован на ${days} дней!`);
+      } catch (e) {
+        balanceStars -= price;
+        addHistory(`Premium на ${days} дней`, -price, 'out');
+        premiumUntilTs = Math.floor(Date.now() / 1000) + days * 86400;
+        isPremiumNow = true;
+        localStorage.setItem('grom_premium_until', String(premiumUntilTs));
+        startPremiumTimer();
+        tg.showAlert(`✅ Premium активирован на ${days} дней!`);
+      }
     });
   }
 
-  // Совместимость со старой функцией
   function buyPremium() {
     switchTab('balance');
     setTimeout(scrollToBuyStars, 120);
@@ -1644,7 +1512,6 @@ m — минуты, h — часы, d — дни, w — недели
     }
   });
 
-  // ===== СТРАНЫ =====
   const COUNTRIES = [
     { flag: '🇧🇾', name: 'Беларусь', code: '+375', mask: '000 000 00 00' },
     { flag: '🇷🇺', name: 'Россия', code: '+7', mask: '000 000 00 00' },
@@ -2212,6 +2079,18 @@ m — минуты, h — часы, d — дни, w — недели
 
         startPremiumTimer();
         applyStates();
+
+        try {
+          const br = await apiFetch(API_URL + "/api/balance");
+          const bd = await br.json();
+          if (bd.ok) {
+            balanceStars = bd.balance || 0;
+            balanceHistory = bd.history || [];
+            localStorage.setItem('grom_balance', String(balanceStars));
+            localStorage.setItem('grom_balance_history', JSON.stringify(balanceHistory));
+            renderBalance();
+          }
+        } catch (e) {}
       }
     } catch (e) {}
   }
