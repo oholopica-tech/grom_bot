@@ -1203,6 +1203,495 @@
   background: #371818;
 }
 
+
+/* ========================================================
+   MCPEHUB PROFILE MODAL & CHAT STYLES (EXACT PIXEL REPLICA)
+   ======================================================== */
+.mcpe-profile-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.mcpe-profile-card {
+  background: #ffffff;
+  color: #1e293b;
+  width: 100%;
+  max-width: 390px;
+  border-radius: 24px;
+  padding: 22px 20px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+  position: relative;
+  box-sizing: border-box;
+  animation: mcpeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.dark-theme .mcpe-profile-card {
+  background: #18202d;
+  color: #f1f5f9;
+  border: 1px solid #2d3a4f;
+}
+
+@keyframes mcpeSlideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.mcpe-card-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #94a3b8;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.mcpe-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.mcpe-avatar-box {
+  width: 82px;
+  height: 82px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  border: 3px solid #86efac;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
+  flex-shrink: 0;
+}
+
+body.dark-theme .mcpe-avatar-box {
+  background: #232c3d;
+  border-color: #22c55e;
+}
+
+.mcpe-avatar-inner {
+  font-size: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.mcpe-avatar-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mcpe-header-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mcpe-user-title {
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  color: #0f172a;
+  letter-spacing: -0.3px;
+}
+body.dark-theme .mcpe-user-title {
+  color: #f8fafc;
+}
+
+.mcpe-badges-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.mcpe-pill-role {
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+body.dark-theme .mcpe-pill-role {
+  background: #14532d;
+  color: #86efac;
+}
+
+.mcpe-pill-level {
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+body.dark-theme .mcpe-pill-level {
+  background: #273344;
+  color: #94a3b8;
+}
+
+.mcpe-status-online {
+  font-size: 12px;
+  font-weight: 600;
+  color: #10b981;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.mcpe-status-dot {
+  width: 7px;
+  height: 7px;
+  background: #10b981;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Таблица параметров как на скриншоте 1 и 4 */
+.mcpe-details-table {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+  border-top: 1px solid #f1f5f9;
+}
+body.dark-theme .mcpe-details-table {
+  border-top-color: #273344;
+}
+
+.mcpe-table-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13px;
+}
+body.dark-theme .mcpe-table-row {
+  border-bottom-color: #273344;
+}
+
+.mcpe-col-label {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.mcpe-col-val {
+  font-weight: 700;
+  color: #0f172a;
+}
+body.dark-theme .mcpe-col-val {
+  color: #f1f5f9;
+}
+
+/* Секция медали 2 из 16 */
+.mcpe-medals-section {
+  margin-bottom: 18px;
+}
+
+.mcpe-medals-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  color: #0f172a;
+}
+body.dark-theme .mcpe-medals-title {
+  color: #f8fafc;
+}
+
+.mcpe-medals-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: #10b981;
+}
+
+.mcpe-medals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.mcpe-medal-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #f8fafc;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+body.dark-theme .mcpe-medal-item {
+  background: #1f2838;
+  border-color: #2e3a4e;
+}
+
+.mcpe-medal-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.mcpe-medal-icon.icon-tree {
+  background: #dcfce7;
+  color: #15803d;
+}
+.mcpe-medal-icon.icon-bolt {
+  background: #f1f5f9;
+  color: #475569;
+}
+body.dark-theme .mcpe-medal-icon.icon-bolt {
+  background: #2b384c;
+  color: #94a3b8;
+}
+
+.mcpe-medal-item.locked {
+  opacity: 0.5;
+}
+
+.mcpe-medal-name {
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.2;
+}
+body.dark-theme .mcpe-medal-name {
+  color: #94a3b8;
+}
+
+/* Большая зелёная кнопка Просмотр профиля */
+.mcpe-btn-view-profile {
+  width: 100%;
+  background: #059669;
+  color: #ffffff;
+  border: none;
+  border-radius: 16px;
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+  transition: all 0.15s ease;
+}
+.mcpe-btn-view-profile:active {
+  transform: scale(0.98);
+  background: #047857;
+}
+
+/* Закрепленная промо-карточка в чате со скриншота 2 */
+.mcpe-pinned-promo-card {
+  display: flex;
+  align-items: center;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 14px;
+  padding: 8px 10px;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+body.dark-theme .mcpe-pinned-promo-card {
+  background: #13241b;
+  border-color: #166534;
+}
+
+.mcpe-promo-thumb {
+  width: 60px;
+  height: 44px;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  background: #334155;
+  flex-shrink: 0;
+}
+.mcpe-promo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mcpe-promo-tag {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  font-size: 7px;
+  font-weight: 800;
+  background: #059669;
+  color: #fff;
+  padding: 1px 3px;
+  border-radius: 2px;
+}
+
+.mcpe-promo-info {
+  flex: 1;
+  min-width: 0;
+}
+.mcpe-promo-topline {
+  display: flex;
+  gap: 6px;
+  font-size: 10px;
+  margin-bottom: 2px;
+}
+.mcpe-promo-category {
+  color: #059669;
+  font-weight: 700;
+}
+body.dark-theme .mcpe-promo-category {
+  color: #4ade80;
+}
+.mcpe-promo-time {
+  color: #94a3b8;
+}
+.mcpe-promo-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.dark-theme .mcpe-promo-title {
+  color: #f1f5f9;
+}
+
+.mcpe-promo-btn {
+  background: #059669;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Опции отправки (Закрепить на час / Выделить) */
+.mcpe-pill-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #192230;
+  border: 1px solid #2d3a4f;
+  border-radius: 16px;
+  padding: 5px 10px;
+  font-size: 11px;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+.mcpe-pill-checkbox input { display: none; }
+.mcpe-checkbox-box {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #475569;
+  border-radius: 4px;
+  display: inline-block;
+  position: relative;
+}
+.mcpe-pill-checkbox input:checked + .mcpe-checkbox-box {
+  background: #059669;
+  border-color: #10b981;
+}
+.mcpe-pill-checkbox input:checked + .mcpe-checkbox-box::after {
+  content: "✓";
+  color: #fff;
+  font-size: 10px;
+  position: absolute;
+  top: -2px;
+  left: 1px;
+  font-weight: 900;
+}
+
+/* Круглая зеленая кнопка отправки */
+.mc-chat-btn-send.green-send {
+  background: #059669;
+  border: none;
+  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.4);
+}
+.mc-chat-btn-send.green-send svg {
+  fill: #ffffff;
+}
+
+/* Зеленый ник в сообщениях */
+.mc-user-name.mcpe-green-name {
+  color: #10b981;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* Поля в модалке редактирования */
+.mcpe-input-field {
+  width: 100%;
+  box-sizing: border-box;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+}
+body.dark-theme .mcpe-input-field {
+  background: #10151f;
+  border-color: #2b3749;
+  color: #f1f5f9;
+}
+.mcpe-input-field:focus {
+  border-color: #059669;
+}
+
+.mcpe-avatar-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.mcpe-avatar-opt {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+body.dark-theme .mcpe-avatar-opt {
+  background: #232c3d;
+}
+.mcpe-avatar-opt.selected {
+  border-color: #059669;
+  background: #dcfce7;
+  transform: scale(1.08);
+}
+body.dark-theme .mcpe-avatar-opt.selected {
+  background: #13241b;
+}
+
 </style>
 </head>
 <body>
@@ -1425,13 +1914,13 @@
     </div>
   </div>
 
-    <!-- ЧАТ В СТИЛЕ MCPEHUB / MINECRAFT -->
+      <!-- ЧАТ В СТИЛЕ MCPEHUB / MINECRAFT -->
   <div class="page" id="page-chat">
     <div class="mc-chat-container">
       <!-- Пиксельный бордюр Minecraft -->
       <div class="mc-pixel-border-top"></div>
       
-      <!-- Шапка чата -->
+      <!-- Шапка чата как на скриншотах 1, 2, 4 -->
       <div class="mc-chat-header">
         <div class="mc-chat-header-main">
           <div class="mc-chat-title-row">
@@ -1439,25 +1928,41 @@
             <span class="mc-chat-title">Чат GromMods</span>
             <span class="mc-pixel-badge-online">
               <span class="mc-online-dot"></span>
-              <span id="mc-online-count">831 онлайн</span>
+              <span id="mc-online-count">1 270 онлайн</span>
             </span>
           </div>
           <div class="mc-chat-header-actions">
             <button type="button" class="mc-btn-pixel mc-btn-rules" onclick="openChatRules()">
-              <span>📜 Правила</span>
+              <span>ⓘ Правила</span>
+            </button>
+            <button type="button" class="mc-btn-pixel" onclick="openMyProfileFromChat()" title="Мой профиль">
+              <span>👤 Профиль</span>
             </button>
             <button type="button" class="mc-btn-pixel mc-btn-sound" id="mc-sound-toggle" onclick="toggleChatSound()" title="Звук">
               <span id="mc-sound-icon">🔊</span>
-            </button>
-            <button type="button" class="mc-btn-pixel mc-btn-myprefix" onclick="openPrefixModal()" title="Префикс">
-              <span>🏷️ Префикс</span>
             </button>
           </div>
         </div>
       </div>
 
       <!-- Лента сообщений -->
-      <div class="mc-chat-messages" id="mc-chat-messages"></div>
+      <div class="mc-chat-messages" id="mc-chat-messages">
+        <!-- Закрепленная карточка постройки как на скриншоте 2 -->
+        <div class="mcpe-pinned-promo-card">
+          <div class="mcpe-promo-thumb">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='70'%3E%3Crect width='120' height='70' fill='%23334155'/%3E%3Crect x='20' y='25' width='80' height='35' fill='%2378350f'/%3E%3Cpolygon points='10,25 60,5 110,25' fill='%23b45309'/%3E%3Ctext x='60' y='50' font-size='10' fill='%23fef08a' font-family='sans-serif' text-anchor='middle'%3EHOUSE 3D%3C/text%3E%3C/svg%3E" alt="thumb">
+            <span class="mcpe-promo-tag">ПОСТРОЙКА</span>
+          </div>
+          <div class="mcpe-promo-info">
+            <div class="mcpe-promo-topline">
+              <span class="mcpe-promo-category">Новая постройка</span>
+              <span class="mcpe-promo-time">21:05</span>
+            </div>
+            <div class="mcpe-promo-title">Постройка: Дом с сеном под навесом</div>
+          </div>
+          <button type="button" class="mcpe-promo-btn" onclick="openPromoModal()">Открыть</button>
+        </div>
+      </div>
 
       <!-- Панель ответа на сообщение -->
       <div class="mc-reply-preview" id="mc-reply-preview" style="display:none;">
@@ -1469,28 +1974,25 @@
         <button type="button" class="mc-reply-close" onclick="cancelReply()">✕</button>
       </div>
 
-      <!-- Опции (Закрепить / Выделить) -->
+      <!-- Опции (Закрепить на час · 149 / Выделить · 39) как на скриншотах 1, 2, 4 -->
       <div class="mc-chat-options-bar">
-        <label class="mc-checkbox-label">
-          <input type="checkbox" id="mc-opt-highlight">
-          <span class="mc-pixel-check"></span>
-          <span class="mc-opt-text">✨ Выделить</span>
-        </label>
-        <label class="mc-checkbox-label">
+        <label class="mcpe-pill-checkbox">
           <input type="checkbox" id="mc-opt-pin">
-          <span class="mc-pixel-check"></span>
-          <span class="mc-opt-text">📌 Закрепить (5✦)</span>
+          <span class="mcpe-checkbox-box"></span>
+          <span>Закрепить на час · 149 ✦</span>
         </label>
-        <div class="mc-chat-current-tag" id="mc-user-active-tag-preview" onclick="openPrefixModal()">
-          Префикс: <span id="mc-tag-badge-preview" class="mc-prefix-pill prefix-tiktok">TIKTOK</span>
-        </div>
+        <label class="mcpe-pill-checkbox">
+          <input type="checkbox" id="mc-opt-highlight">
+          <span class="mcpe-checkbox-box"></span>
+          <span>Выделить · 39 ✦</span>
+        </label>
       </div>
 
-      <!-- Поле ввода -->
+      <!-- Поле ввода с круглой зелёной кнопкой отправки -->
       <div class="mc-chat-input-wrapper">
-        <button type="button" class="mc-chat-btn-emoji" onclick="toggleEmojiPicker()" title="Эмодзи">😀</button>
-        <textarea id="mc-input-text" class="mc-chat-input" rows="1" placeholder="Написать в чат..." onkeydown="handleChatKeyDown(event)"></textarea>
-        <button type="button" class="mc-chat-btn-send" onclick="sendChatMessage()" title="Отправить">
+        <button type="button" class="mc-chat-btn-emoji" onclick="toggleEmojiPicker()" title="Эмодзи">😊</button>
+        <input type="text" id="mc-input-text" class="mc-chat-input" placeholder="Сообщение" onkeydown="handleChatKeyDown(event)">
+        <button type="button" class="mc-chat-btn-send green-send" onclick="sendChatMessage()" title="Отправить">
           <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
         </button>
       </div>
@@ -1510,83 +2012,6 @@
       </div>
     </div>
   </div>
-
-  <!-- МОДАЛКА ПРАВИЛ ЧАТА (MCPEHUB STYLE) -->
-  <div class="mc-modal-overlay" id="mc-rules-modal" style="display:none;" onclick="if(event.target===this) closeChatRules()">
-    <div class="mc-modal-card mc-pixel-box">
-      <div class="mc-modal-header">
-        <div class="mc-modal-title">
-          <span class="mc-pixel-icon">📜</span> Правила чата
-        </div>
-        <button type="button" class="mc-modal-close-btn" onclick="closeChatRules()">✕</button>
-      </div>
-      <div class="mc-modal-body">
-        <ul class="mc-rules-list">
-          <li><strong>1.</strong> Не оскорбляй и не трави других</li>
-          <li><strong>2.</strong> Без мата, капса и угроз</li>
-          <li><strong>3.</strong> Не спамь и не флуди одинаковыми сообщениями</li>
-          <li><strong>4.</strong> Без рекламы: серверов, каналов, сайтов и продаж</li>
-          <li><strong>5.</strong> Не пиши пароли, телефон, адрес и личные данные</li>
-          <li><strong>6.</strong> Не зови в подозрительные мессенджеры и не проси фото</li>
-          <li><strong>7.</strong> Не продавай и не выпрашивай чужие аккаунты и звезды</li>
-        </ul>
-        <div class="mc-rules-footer-note">
-          ⚠️ <em>За нарушение — удаление сообщения, молчанка или блокировка в чате. Видишь нарушение — нажми на сообщение и выбери «Пожаловаться».</em>
-        </div>
-      </div>
-      <div class="mc-modal-actions">
-        <button type="button" class="mc-pixel-button" onclick="closeChatRules()">Понятно, соблюдаю!</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- МОДАЛКА ВЫБОРА ПРЕФИКСОВ (Better Prefixes) -->
-  <div class="mc-modal-overlay" id="mc-prefix-modal" style="display:none;" onclick="if(event.target===this) closePrefixModal()">
-    <div class="mc-modal-card mc-pixel-box">
-      <div class="mc-modal-header">
-        <div class="mc-modal-title">
-          <span class="mc-pixel-icon">🏷️</span> Выбор префикса
-        </div>
-        <button type="button" class="mc-modal-close-btn" onclick="closePrefixModal()">✕</button>
-      </div>
-      <div class="mc-modal-body">
-        <p style="font-size:12px; color:#a0aec0; margin-bottom:12px;">
-          Выберите префикс для отображения рядом с вашим ником в чате:
-        </p>
-        <div class="mc-prefix-grid" id="mc-prefix-list"></div>
-      </div>
-      <div class="mc-modal-actions">
-        <button type="button" class="mc-pixel-button" onclick="closePrefixModal()">Готово</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- КОНТЕКСТНОЕ МЕНЮ СООБЩЕНИЯ -->
-  <div class="mc-context-menu" id="mc-context-menu" style="display:none;">
-    <div class="mc-context-reactions">
-      <span onclick="triggerReactionFromMenu('👍')">👍</span>
-      <span onclick="triggerReactionFromMenu('❤️')">❤️</span>
-      <span onclick="triggerReactionFromMenu('🔥')">🔥</span>
-      <span onclick="triggerReactionFromMenu('😂')">😂</span>
-      <span onclick="triggerReactionFromMenu('🗿')">🗿</span>
-      <span onclick="triggerReactionFromMenu('💀')">💀</span>
-    </div>
-    <div class="mc-context-actions">
-      <div class="mc-context-item" onclick="replyFromContext()">
-        <span class="mc-ctx-icon">↩️</span> Ответить
-      </div>
-      <div class="mc-context-item" onclick="copyFromContext()">
-        <span class="mc-ctx-icon">📋</span> Скопировать
-      </div>
-      <div class="mc-context-item" onclick="profileFromContext()">
-        <span class="mc-ctx-icon">👤</span> Профиль игрока
-      </div>
-      <div class="mc-context-item danger" onclick="reportFromContext()">
-        <span class="mc-ctx-icon">🚩</span> Пожаловаться
-      </div>
-    </div>
-  </div>
-
   <!-- БАЛАНС -->
   <div class="page" id="page-balance">
     <div class="list-head"><div class="list-head-title">Баланс</div></div>
@@ -1662,6 +2087,16 @@
     <div class="profile-bg-layer" id="profile-bg">
       <div class="profile-stars"></div>
       <div class="profile-card">
+        <div class="avatar" id="user-avatar" onclick="openEditProfileModal()" style="cursor:pointer;" title="Нажмите, чтобы сменить аватарку">G</div>
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="username" id="user-name">@Kirill_667766</div>
+            <span onclick="openEditProfileModal()" style="cursor:pointer; font-size:14px;" title="Редактировать">✏️</span>
+          </div>
+          <div class="bot-tag">🤖 @grommods_bot</div>
+          <div class="profile-pill">✦ <span id="profile-balance">0</span> ›</div>
+        </div>
+      </div>
         <div class="avatar" id="user-avatar">G</div>
         <div style="flex:1; min-width:0;">
           <div class="username" id="user-name">@Kirill_667766</div>
@@ -3588,7 +4023,10 @@ function renderChatMessages() {
   const container = document.getElementById('mc-chat-messages');
   if (!container) return;
 
+  // Сохраняем промо-карточку
+  const promoCard = container.querySelector('.mcpe-pinned-promo-card');
   container.innerHTML = '';
+  if (promoCard) container.appendChild(promoCard);
 
   mcMessages.forEach((msg, idx) => {
     if (idx === 2) {
@@ -3602,9 +4040,10 @@ function renderChatMessages() {
     row.className = 'mc-msg-row' + (msg.pinned ? ' pinned' : '') + (msg.highlighted ? ' highlighted' : '');
     row.id = 'mc-msg-' + msg.id;
 
+    // Клик по сообщению открывает профиль пользователя как на скриншотах 1, 2, 4!
     row.onclick = (e) => {
       if (e.target.closest('.mc-reaction-badge') || e.target.closest('.mc-prefix-pill')) return;
-      openContextMenu(e, msg);
+      openMcpeProfileModal(msg);
     };
 
     const pfx = MC_PREFIXES[msg.prefix] || MC_PREFIXES.novice;
@@ -3636,14 +4075,19 @@ function renderChatMessages() {
       reactionsHtml += '</div>';
     }
 
+    const avaContent = (msg.avatar && msg.avatar.startsWith('http')) 
+      ? `<img src="${msg.avatar}">` 
+      : (msg.avatar || '👤');
+
     row.innerHTML = `
-      <div class="mc-avatar">
-        ${msg.avatar}
+      <div class="mc-avatar" onclick="event.stopPropagation(); openMcpeProfileModal(${JSON.stringify(msg).replace(/"/g, '&quot;')})">
+        ${avaContent}
       </div>
       <div class="mc-msg-content">
         <div class="mc-msg-header">
-          <span class="mc-user-name">${escapeChatHtml(msg.user)}</span>
-          <span class="mc-user-tag">${escapeChatHtml(msg.tag)}</span>
+          <span class="mc-user-name mcpe-green-name">${escapeChatHtml(msg.user)}</span>
+          <span class="mcpe-pill-level" style="font-size:10px; padding:1px 5px;">🥩 ${msg.level || 1}</span>
+          <span style="font-size:11px;" title="Медаль">🌲</span>
           <span class="mc-prefix-pill ${pfx.class}">
             ${pfx.icon} ${pfx.label}
           </span>
@@ -3704,18 +4148,27 @@ function sendChatMessage() {
   const now = new Date();
   const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 
+  const senderName = myCustomName || (window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'Вы');
+  const userPfx = getActiveChatPrefix();
+
   const newMsg = {
     id: Date.now(),
-    user: 'Вы',
+    user: senderName,
+    fullName: senderName,
     tag: '#1',
-    prefix: mcUserPrefix,
+    prefix: userPfx,
+    level: 1,
     time: timeStr,
     text: text,
-    avatar: '💎',
+    avatar: myCustomAvatar || '👤',
     reactions: {},
     userReactions: [],
     highlighted: isHighlighted,
-    pinned: isPinned
+    pinned: isPinned,
+    regDate: 'Сегодня',
+    posts: 0,
+    comments: 1,
+    likes: 0
   };
 
   if (mcActiveReplyMsg) {
@@ -3925,7 +4378,169 @@ setTimeout(() => {
   updateUserPrefixPreview();
 }, 200);
 
+
+
+/* ========================================================
+   MCPEHUB PROFILE & CHAT ADVANCED LOGIC
+   ======================================================== */
+let myCustomName = localStorage.getItem('grom_custom_name') || '';
+let myCustomAvatar = localStorage.getItem('grom_custom_avatar') || '👤';
+
+function getActiveChatPrefix() {
+  if (isPremiumNow) return 'premium';
+  return 'novice';
+}
+
+function openMcpeProfileModal(userObj) {
+  const modal = document.getElementById('mcpe-profile-modal');
+  if (!modal) return;
+
+  const ava = document.getElementById('mcpe-card-avatar');
+  const title = document.getElementById('mcpe-card-title');
+  const role = document.getElementById('mcpe-card-role');
+  const level = document.getElementById('mcpe-card-level');
+  const fullname = document.getElementById('mcpe-card-fullname');
+  const regdate = document.getElementById('mcpe-card-regdate');
+  const posts = document.getElementById('mcpe-card-posts');
+  const comments = document.getElementById('mcpe-card-comments');
+  const likes = document.getElementById('mcpe-card-likes');
+
+  const pfxKey = userObj.prefix || 'novice';
+  const pfxInfo = MC_PREFIXES[pfxKey] || MC_PREFIXES.novice;
+
+  if (ava) {
+    if (userObj.avatar && userObj.avatar.startsWith('http')) {
+      ava.innerHTML = `<img src="${userObj.avatar}">`;
+    } else {
+      ava.innerText = userObj.avatar || '👤';
+    }
+  }
+
+  if (title) title.innerText = userObj.user || 'Игрок';
+  if (fullname) fullname.innerText = userObj.fullName || (userObj.user + ' ' + (userObj.tag || '#1'));
+  if (role) {
+    role.innerText = pfxInfo.name || 'Посетитель';
+    role.className = 'mcpe-pill-role ' + pfxInfo.class;
+  }
+  if (level) level.innerText = '🥩 Уровень ' + (userObj.level || 1);
+  if (regdate) regdate.innerText = userObj.regDate || '6 декабря 2026, 00:03';
+  if (posts) posts.innerText = userObj.posts || 0;
+  if (comments) comments.innerText = userObj.comments || 12;
+  if (likes) likes.innerText = userObj.likes || 8;
+
+  modal.style.display = 'flex';
+  playMinecraftClickSound();
+}
+
+function closeMcpeProfileModal() {
+  const modal = document.getElementById('mcpe-profile-modal');
+  if (modal) modal.style.display = 'none';
+  playMinecraftClickSound();
+}
+
+function viewFullProfileFromCard() {
+  closeMcpeProfileModal();
+  switchTab('profile');
+}
+
+function openMyProfileFromChat() {
+  const uName = myCustomName || (window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'Вы');
+  openMcpeProfileModal({
+    user: uName,
+    fullName: uName + ' (Вы)',
+    tag: '#1',
+    avatar: myCustomAvatar,
+    prefix: getActiveChatPrefix(),
+    level: 1,
+    regDate: 'Сегодня',
+    posts: 0,
+    comments: 5,
+    likes: 14
+  });
+}
+
+function openEditProfileModal() {
+  const modal = document.getElementById('mcpe-edit-profile-modal');
+  if (!modal) return;
+  const nameInput = document.getElementById('edit-display-name-input');
+  const urlInput = document.getElementById('edit-avatar-url-input');
+
+  if (nameInput) {
+    const curName = myCustomName || (window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || '');
+    nameInput.value = curName;
+  }
+  if (urlInput) {
+    urlInput.value = myCustomAvatar.startsWith('http') ? myCustomAvatar : '';
+  }
+
+  modal.style.display = 'flex';
+  playMinecraftClickSound();
+}
+
+function closeEditProfileModal() {
+  const modal = document.getElementById('mcpe-edit-profile-modal');
+  if (modal) modal.style.display = 'none';
+  playMinecraftClickSound();
+}
+
+function selectAvatarOption(em, el) {
+  document.querySelectorAll('.mcpe-avatar-opt').forEach(opt => opt.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  myCustomAvatar = em;
+  const urlInput = document.getElementById('edit-avatar-url-input');
+  if (urlInput) urlInput.value = '';
+}
+
+async function saveUserProfile() {
+  const nameInput = document.getElementById('edit-display-name-input');
+  const urlInput = document.getElementById('edit-avatar-url-input');
+
+  const valName = nameInput ? nameInput.value.trim() : '';
+  const valUrl = urlInput ? urlInput.value.trim() : '';
+
+  if (valUrl) {
+    myCustomAvatar = valUrl;
+  }
+
+  if (valName) {
+    myCustomName = valName;
+    localStorage.setItem('grom_custom_name', valName);
+  }
+  localStorage.setItem('grom_custom_avatar', myCustomAvatar);
+
+  // Обновляем в шапке профиля и навигации
+  const uNameEl = document.getElementById('user-name');
+  if (uNameEl && valName) uNameEl.innerText = valName;
+
+  const avEl = document.getElementById('user-avatar');
+  const navAv = document.getElementById('nav-avatar');
+  if (avEl) {
+    if (myCustomAvatar.startsWith('http')) avEl.innerHTML = `<img src="${myCustomAvatar}">`;
+    else avEl.innerText = myCustomAvatar;
+  }
+  if (navAv) {
+    if (myCustomAvatar.startsWith('http')) navAv.innerHTML = `<img src="${myCustomAvatar}">`;
+    else navAv.innerText = myCustomAvatar;
+  }
+
+  // Синхронизация с сервером
+  try {
+    await apiFetch(API_URL + "/api/user/update_profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ display_name: valName, avatar: myCustomAvatar })
+    });
+  } catch(e) {}
+
+  closeEditProfileModal();
+  showToast('Профиль успешно обновлен!');
+  renderChatMessages();
+}
+
+function openPromoModal() {
+  alert('Постройка: Дом с сеном под навесом\n\nВерсия: Minecraft PE 1.26\nСкачивание доступно внутри раздела модулей!');
+}
+
 </script>
 </body>
 </html>
-
