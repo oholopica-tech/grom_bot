@@ -321,9 +321,9 @@
   .thanks-arrow { color: #4da3ff; font-size: 18px; }
   #snow-canvas { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
 
-  /* ===== ПИКСЕЛЬНЫЙ ЧАТ (НА ВЕСЬ ЭКРАН ДО НИЖНЕГО МЕНЮ) ===== */
+  /* ===== ПИКСЕЛЬНЫЙ ЧАТ (НА ВЕСЬ ЭКРАН, ПОДНЯТ ВЫШЕ МЕНЮ) ===== */
   .chat-px-wrap {
-    padding: 0;
+    padding: 0 0 98px;
     height: calc(100vh - 20px);
     display: flex;
     flex-direction: column;
@@ -400,6 +400,23 @@
   body.chat-open .chat-px-input-row {
     padding-bottom: 10px;
   }
+
+  /* ===== КОСМЕТИКА (MINE APP) ===== */
+  .cosmetic-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; scrollbar-width: none; }
+  .cosmetic-tabs::-webkit-scrollbar { display: none; }
+  .cosmetic-tab { padding: 7px 12px; border-radius: 12px; background: #232b35; color: #9aaab9; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; border: 1px solid transparent; }
+  .cosmetic-tab.active { background: #22c55e; color: #052e16; border-color: #14532d; }
+  .cosmetic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .cosmetic-item { background: #131a21; border: 2px solid #2b3a4a; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; transition: .15s; }
+  .cosmetic-item:active { transform: scale(.96); }
+  .cosmetic-item.selected { border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34,197,94,0.25); }
+  .cosmetic-preview { height: 42px; display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 4px; }
+  .cosmetic-name { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+  .cosmetic-price { font-size: 10.5px; color: #f59e0b; margin-top: 2px; }
+  .cosmetic-color-dot { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; }
+  .cosmetic-pet-preview { font-size: 26px; }
+  .cosmetic-banner { height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px; font-weight: 800; }
+  .cosmetic-empty { text-align: center; color: #708499; font-size: 13px; padding: 24px 0; }
 </style>
 </head>
 <body>
@@ -563,7 +580,7 @@
     </div>
   </div>
 
-  <!-- ЧАТ (НА ВЕСЬ ЭКРАН) -->
+  <!-- ЧАТ (НА ВЕСЬ ЭКРАН, ПОДНЯТ) -->
   <div class="page" id="page-chat">
     <div class="chat-px-wrap">
       <div class="chat-px-panel">
@@ -575,6 +592,7 @@
           <button class="chat-px-tool" onclick="openChatProfileModal()">⚙️ Профиль</button>
           <button class="chat-px-tool" onclick="openChatRulesModal()">📜 Правила</button>
           <button class="chat-px-tool" onclick="toggleEmojiBar()">😀 Эмоции</button>
+          <button class="chat-px-tool" onclick="openCosmeticsModal()">✨ Косметика</button>
         </div>
         <div class="chat-px-msgs" id="chat-msgs"></div>
         <div class="chat-px-emoji-bar" id="chat-emoji-bar"></div>
@@ -1064,7 +1082,7 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
-<!-- МОДАЛКА ПРОФИЛЯ ЧАТА -->
+<!-- МОДАЛКА ПРОФИЛЯ ЧАТА (БЕЗ ЭМОЦИЙ) -->
 <div class="center-modal" id="chat-profile-modal" onclick="if(event.target===this) closeCenter('chat-profile-modal')">
   <div class="center-card">
     <div class="center-head"><div class="center-head-title">Профиль в чате</div><button class="center-close" onclick="closeCenter('chat-profile-modal')">✕</button></div>
@@ -1076,8 +1094,6 @@ m — минуты, h — часы, d — дни, w — недели
     <button class="chat-px-btn" onclick="document.getElementById('chat-ava-file').click()">🖼 Выбрать аватарку</button>
     <div class="settings-title" style="margin-top:6px;">Имя в чате</div>
     <input id="chat-name-input" class="chat-px-field" maxlength="20" placeholder="Ваш ник">
-    <div class="settings-title">Эмоция / статус</div>
-    <div id="chat-emoji-pick" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
     <button class="chat-px-btn" onclick="saveChatProfile()">💾 Сохранить</button>
     <button class="chat-px-btn secondary" onclick="closeCenter('chat-profile-modal')">Отмена</button>
   </div>
@@ -1097,6 +1113,16 @@ m — минуты, h — часы, d — дни, w — недели
       <b>7.</b> Антиспам работает автоматически.
     </div>
     <button class="chat-px-btn" style="margin-top:12px;" onclick="closeCenter('chat-rules-modal')">Понятно</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА КОСМЕТИКИ MINE APP -->
+<div class="center-modal" id="cosmetics-modal" onclick="if(event.target===this) closeCenter('cosmetics-modal')">
+  <div class="center-card" style="max-width:380px;">
+    <div class="center-head"><div class="center-head-title">✨ Mine App — Косметика</div><button class="center-close" onclick="closeCenter('cosmetics-modal')">✕</button></div>
+    <div class="cosmetic-tabs" id="cosmetic-tabs"></div>
+    <div class="cosmetic-grid" id="cosmetic-grid"></div>
+    <button class="chat-px-btn" style="margin-top:12px;" onclick="closeCenter('cosmetics-modal')">Готово</button>
   </div>
 </div>
 
@@ -1746,21 +1772,16 @@ m — минуты, h — часы, d — дни, w — недели
   function renderEmojiBars() {
     const bar = document.getElementById('chat-emoji-bar');
     if (bar) bar.innerHTML = CHAT_EMOJIS.map(e => `<span class="chat-px-emoji" onclick="insertEmoji('${e}')">${e}</span>`).join('');
-    const pick = document.getElementById('chat-emoji-pick');
-    if (pick) pick.innerHTML = CHAT_EMOJIS.map(e => `<span class="chat-px-emoji" onclick="selectChatEmoji('${e}')">${e}</span>`).join('');
   }
   function toggleEmojiBar() { document.getElementById('chat-emoji-bar').classList.toggle('open'); playPixelSound('click'); }
   function insertEmoji(e) { const inp = document.getElementById('chat-input'); inp.value += e; inp.focus(); playPixelSound('click'); }
-  let pendingEmoji = '😀';
-  function selectChatEmoji(e) { pendingEmoji = e; document.getElementById('chat-profile-ava').innerText = e; playPixelSound('click'); }
 
   function openChatProfileModal() {
     document.getElementById('chat-profile-modal').classList.add('open');
     const ava = document.getElementById('chat-profile-ava');
     if (chatOwnProfile.avatar) ava.innerHTML = `<img src="${chatOwnProfile.avatar}" style="width:100%;height:100%;object-fit:cover;">`;
-    else ava.innerText = chatOwnProfile.emoji || '😀';
+    else ava.innerText = (chatOwnProfile.name || 'И')[0].toUpperCase();
     document.getElementById('chat-name-input').value = chatOwnProfile.name || '';
-    pendingEmoji = chatOwnProfile.emoji || '😀';
   }
   function handleChatAvatarUpload(e) {
     const file = e.target.files && e.target.files[0]; if (!file) return;
@@ -1776,7 +1797,6 @@ m — минуты, h — часы, d — дни, w — недели
   function saveChatProfile() {
     const name = document.getElementById('chat-name-input').value.trim();
     if (name) chatOwnProfile.name = name;
-    chatOwnProfile.emoji = pendingEmoji || '😀';
     localStorage.setItem('grom_chat_profile', JSON.stringify(chatOwnProfile));
     closeCenter('chat-profile-modal');
     showToast('✅ Профиль чата сохранён');
@@ -1835,6 +1855,116 @@ m — минуты, h — часы, d — дни, w — недели
   }, 2000);
 
   document.getElementById('chat-input').addEventListener('focus', () => playPixelSound('click'));
+
+  /* ============================================================
+     КОСМЕТИКА MINE APP
+  ============================================================ */
+  let cosmetics = JSON.parse(localStorage.getItem('grom_cosmetics') || 'null') || {
+    nickColor: '#0f172a',
+    banner: 'none',
+    pet: 'none',
+    frame: 'none'
+  };
+  let cosmeticTab = 'color';
+  const NICK_COLORS = [
+    { id:'#0f172a', name:'Чёрный' },
+    { id:'#22c55e', name:'Зелёный' },
+    { id:'#3b82f6', name:'Синий' },
+    { id:'#ef4444', name:'Красный' },
+    { id:'#f59e0b', name:'Золото' },
+    { id:'#a855f7', name:'Фиолет' },
+    { id:'#ec4899', name:'Розовый' },
+    { id:'#06b6d4', name:'Бирюза' }
+  ];
+  const BANNERS = [
+    { id:'none', name:'Нет', emoji:'🚫' },
+    { id:'fire', name:'Огонь', emoji:'🔥' },
+    { id:'ice', name:'Лёд', emoji:'❄️' },
+    { id:'gold', name:'Золото', emoji:'👑' },
+    { id:'neon', name:'Неон', emoji:'⚡' },
+    { id:'rainbow', name:'Радуга', emoji:'🌈' }
+  ];
+  const PETS = [
+    { id:'none', name:'Нет', emoji:'🚫' },
+    { id:'dog', name:'Собака', emoji:'🐶' },
+    { id:'cat', name:'Кот', emoji:'🐱' },
+    { id:'dragon', name:'Дракон', emoji:'🐉' },
+    { id:'fox', name:'Лиса', emoji:'🦊' },
+    { id:'panda', name:'Панда', emoji:'🐼' },
+    { id:'robot', name:'Робот', emoji:'🤖' }
+  ];
+  const FRAMES = [
+    { id:'none', name:'Нет', emoji:'🚫' },
+    { id:'gold', name:'Золото', emoji:'🟡' },
+    { id:'neon', name:'Неон', emoji:'🟣' },
+    { id:'fire', name:'Огонь', emoji:'🔴' },
+    { id:'ice', name:'Лёд', emoji:'🔵' },
+    { id:'rainbow', name:'Радуга', emoji:'🌈' }
+  ];
+
+  function openCosmeticsModal() {
+    document.getElementById('cosmetics-modal').classList.add('open');
+    renderCosmeticTabs();
+    renderCosmeticGrid();
+  }
+  function renderCosmeticTabs() {
+    const tabs = [
+      { id:'color', name:'🎨 Цвет ника' },
+      { id:'banner', name:'🚩 Шапки' },
+      { id:'pet', name:'🐾 Питомцы' },
+      { id:'frame', name:'🖼 Украшения' }
+    ];
+    document.getElementById('cosmetic-tabs').innerHTML = tabs.map(t =>
+      `<div class="cosmetic-tab ${cosmeticTab === t.id ? 'active' : ''}" onclick="setCosmeticTab('${t.id}')">${t.name}</div>`
+    ).join('');
+  }
+  function setCosmeticTab(id) { cosmeticTab = id; renderCosmeticTabs(); renderCosmeticGrid(); playPixelSound('click'); }
+  function renderCosmeticGrid() {
+    const grid = document.getElementById('cosmetic-grid');
+    if (cosmeticTab === 'color') {
+      grid.innerHTML = NICK_COLORS.map(c =>
+        `<div class="cosmetic-item ${cosmetics.nickColor === c.id ? 'selected' : ''}" onclick="selectCosmetic('nickColor', '${c.id}')">
+          <div class="cosmetic-preview"><div class="cosmetic-color-dot" style="background:${c.id}"></div></div>
+          <div class="cosmetic-name">${c.name}</div>
+        </div>`
+      ).join('');
+    } else if (cosmeticTab === 'banner') {
+      grid.innerHTML = BANNERS.map(b =>
+        `<div class="cosmetic-item ${cosmetics.banner === b.id ? 'selected' : ''}" onclick="selectCosmetic('banner', '${b.id}')">
+          <div class="cosmetic-preview"><div class="cosmetic-banner" style="background:${bannerColor(b.id)}">${b.emoji}</div></div>
+          <div class="cosmetic-name">${b.name}</div>
+        </div>`
+      ).join('');
+    } else if (cosmeticTab === 'pet') {
+      grid.innerHTML = PETS.map(p =>
+        `<div class="cosmetic-item ${cosmetics.pet === p.id ? 'selected' : ''}" onclick="selectCosmetic('pet', '${p.id}')">
+          <div class="cosmetic-preview"><div class="cosmetic-pet-preview">${p.emoji}</div></div>
+          <div class="cosmetic-name">${p.name}</div>
+        </div>`
+      ).join('');
+    } else {
+      grid.innerHTML = FRAMES.map(f =>
+        `<div class="cosmetic-item ${cosmetics.frame === f.id ? 'selected' : ''}" onclick="selectCosmetic('frame', '${f.id}')">
+          <div class="cosmetic-preview">${f.emoji}</div>
+          <div class="cosmetic-name">${f.name}</div>
+        </div>`
+      ).join('');
+    }
+  }
+  function bannerColor(id) {
+    return { none:'#334155', fire:'#dc2626', ice:'#0ea5e9', gold:'#eab308', neon:'#a855f7', rainbow:'linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)' }[id] || '#334155';
+  }
+  function selectCosmetic(key, val) {
+    cosmetics[key] = val;
+    localStorage.setItem('grom_cosmetics', JSON.stringify(cosmetics));
+    renderCosmeticGrid();
+    applyCosmeticsToChat();
+    playPixelSound('send');
+    showToast('✨ Косметика применена');
+  }
+  function applyCosmeticsToChat() {
+    if (chatOwnProfile) chatOwnProfile.emoji = '😀';
+  }
 
   renderEmojiBars();
   renderChatMessages();
