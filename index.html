@@ -14,8 +14,6 @@
   body.light-theme { background-color: #eef2f7; color: #111; }
   body.light-theme::before { background: rgba(238,242,247,0.85); }
   body.light-theme .top-bar .brand-name { color: #111; }
-  body.light-theme .balance-pill { background: #dfe6ef; }
-  body.light-theme .balance-val { color: #111; }
   body.light-theme .item-card, body.light-theme .settings-group, body.light-theme .profile-card, body.light-theme .cmd-card, body.light-theme .settings-box, body.light-theme .search-box, body.light-theme .filter-chip { background: #ffffff; color: #111; border-color: #d8e0ea; }
   body.light-theme .item-desc, body.light-theme .settings-item-sub, body.light-theme .cmd-desc, body.light-theme .settings-item-right, body.light-theme .item-meta { color: #5b6b7d; }
   body.light-theme .settings-item { border-color: #e6ecf3; }
@@ -49,6 +47,9 @@
   .balance-val { font-size: 15px; font-weight: 700; }
   .balance-star { color: #8ab4f8; font-size: 14px; }
   .balance-plus { width: 28px; height: 28px; border-radius: 50%; background: #4da3ff; color: #fff; border: none; font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+  /* Скрываем баланс в верхней шапке */
+  .top-bar .balance-pill { display: none !important; }
 
   #login-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(13,20,27,0.9); display: flex; flex-direction: column; padding: 18px 20px; backdrop-filter: blur(8px); }
   .login-top { display: flex; justify-content: flex-end; margin-bottom: 10px; }
@@ -320,14 +321,21 @@
   .thanks-arrow { color: #4da3ff; font-size: 18px; }
   #snow-canvas { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
 
-  /* ===== ПИКСЕЛЬНЫЙ ЧАТ ===== */
-  .chat-px-wrap { padding: 0 14px 100px; }
+  /* ===== ПИКСЕЛЬНЫЙ ЧАТ (НА ВЕСЬ ЭКРАН) ===== */
+  .chat-px-wrap {
+    padding: 0 0 86px;
+    height: calc(100vh - 78px);
+    display: flex;
+    flex-direction: column;
+  }
   .chat-px-panel {
     background: #f0fdf4; color: #0f172a;
     border: 3px solid #22c55e;
     box-shadow: 0 0 0 3px #052e16, 4px 4px 0 #000;
     display: flex; flex-direction: column;
-    height: 480px; overflow: hidden;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
     font-family: 'Pixelify Sans', monospace;
     border-radius: 4px;
   }
@@ -343,7 +351,7 @@
   .chat-px-tools { display: flex; gap: 6px; padding: 6px 10px; background: #dcfce7; border-bottom: 2px solid #86efac; flex-wrap: wrap; }
   .chat-px-tool { background: #fff; border: 2px solid #22c55e; box-shadow: 0 2px 0 #15803d; padding: 4px 8px; font-family: 'Pixelify Sans', monospace; font-size: 12px; cursor: pointer; color: #14532d; font-weight: 700; }
   .chat-px-tool:active { transform: translateY(2px); box-shadow: none; }
-  .chat-px-msgs { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; scroll-behavior: smooth; }
+  .chat-px-msgs { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; scroll-behavior: smooth; min-height: 0; }
   .chat-px-msgs::-webkit-scrollbar { width: 6px; }
   .chat-px-msgs::-webkit-scrollbar-thumb { background: #22c55e; }
   .chat-px-msg { display: flex; gap: 8px; align-items: flex-start; background: #fff; border: 2px solid #cbd5e1; box-shadow: 2px 2px 0 #94a3b8; padding: 6px 8px; animation: pxpop .15s ease-out; cursor: pointer; }
@@ -371,6 +379,9 @@
   .chat-px-btn { width: 100%; background: #22c55e; border: 2px solid #14532d; box-shadow: 0 3px 0 #14532d; color: #fff; font-family: 'Press Start 2P', monospace; font-size: 8px; padding: 10px; cursor: pointer; margin-bottom: 8px; }
   .chat-px-btn:active { transform: translateY(3px); box-shadow: none; }
   .chat-px-btn.secondary { background: #334155; border-color: #0f172a; box-shadow: 0 3px 0 #0f172a; }
+
+  body.chat-open { overflow: hidden; }
+  body.chat-open #page-chat { padding-bottom: 0; }
 </style>
 </head>
 <body>
@@ -534,7 +545,7 @@
     </div>
   </div>
 
-  <!-- ЧАТ (МЕЖДУ КОМАНДАМИ И БАЛАНСОМ) -->
+  <!-- ЧАТ (НА ВЕСЬ ЭКРАН) -->
   <div class="page" id="page-chat">
     <div class="chat-px-wrap">
       <div class="chat-px-panel">
@@ -1086,14 +1097,9 @@ m — минуты, h — часы, d — дни, w — недели
   tg.setBackgroundColor('#0d141b');
 
   (function buildGarland() {
-    const wrap = document.getElementById('garland-bulbs');
-    if (!wrap) return;
+    const wrap = document.getElementById('garland-bulbs'); if (!wrap) return;
     const N = 18; const colors = ['r','y','g','b']; const points = [];
-    for (let i = 0; i < N; i++) {
-      const t = i / (N - 1); const x = t * 100;
-      const y = 12 + Math.sin(t * Math.PI * 4) * 7 + Math.sin(t * Math.PI) * 9;
-      points.push({ x, y });
-    }
+    for (let i = 0; i < N; i++) { const t = i / (N - 1); const x = t * 100; const y = 12 + Math.sin(t * Math.PI * 4) * 7 + Math.sin(t * Math.PI) * 9; points.push({ x, y }); }
     wrap.innerHTML = points.map((p, i) => `<span class="gb ${colors[i % colors.length]}" style="left:${p.x}%; top:${p.y}px;"></span>`).join('');
   })();
 
@@ -1211,6 +1217,7 @@ m — минуты, h — часы, d — дни, w — недели
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     document.getElementById('top-shell').style.display = 'block';
     document.body.classList.remove('scrolled');
+    document.body.classList.toggle('chat-open', tab === 'chat');
     if (tab === 'gifts') { document.getElementById('page-gifts').classList.add('active'); document.getElementById('nav-gifts').classList.add('active'); }
     else if (tab === 'chat') { document.getElementById('page-chat').classList.add('active'); document.getElementById('nav-chat').classList.add('active'); loadChatMessages(); }
     else if (tab === 'balance') { document.getElementById('page-balance').classList.add('active'); document.getElementById('nav-balance').classList.add('active'); }
@@ -1672,10 +1679,6 @@ m — минуты, h — часы, d — дни, w — недели
     if (isPremiumNow) return 'premium';
     return 'newcomer';
   }
-  function rankBadgeHtml() {
-    const r = CHAT_RANKS[getRankKey()];
-    return `<span class="chat-px-badge" style="background:${r.bg};color:${r.color}">${r.label}</span>`;
-  }
   function renderChatMessages() {
     const box = document.getElementById('chat-msgs'); if (!box) return;
     if (!chatMessages.length) {
@@ -1789,7 +1792,6 @@ m — минуты, h — часы, d — дни, w — недели
     renderChatMessages();
     playPixelSound('send');
 
-    // Отправка на сервер (если эндпоинт существует)
     try {
       await apiFetch(API_URL + "/api/chat", {
         method: "POST", headers: {"Content-Type": "application/json"},
@@ -1806,26 +1808,15 @@ m — минуты, h — часы, d — дни, w — недели
     try {
       const r = await apiFetch(API_URL + "/api/chat");
       const d = await r.json();
-      if (d && Array.isArray(d.messages)) {
-        chatMessages = d.messages;
-        renderChatMessages();
-      }
-      if (d && typeof d.online !== 'undefined') {
-        chatOnline = d.online;
-        const el = document.getElementById('chat-online-count');
-        if (el) el.innerText = chatOnline;
-      }
+      if (d && Array.isArray(d.messages)) { chatMessages = d.messages; renderChatMessages(); }
+      if (d && typeof d.online !== 'undefined') { chatOnline = d.online; const el = document.getElementById('chat-online-count'); if (el) el.innerText = chatOnline; }
     } catch (e) {}
   }
 
-  // Периодическое обновление чата и онлайна
   setInterval(() => {
-    if (document.getElementById('page-chat').classList.contains('active')) {
-      loadChatMessages();
-    }
+    if (document.getElementById('page-chat').classList.contains('active')) loadChatMessages();
   }, 2000);
 
-  // Обработка Enter и звука при вводе
   document.getElementById('chat-input').addEventListener('focus', () => playPixelSound('click'));
 
   renderEmojiBars();
