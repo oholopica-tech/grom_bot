@@ -5,209 +5,315 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>GromMods — Панель владельца</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel2: #172033;
+    --border: #334155;
+    --green: #22c55e;
+    --green-dark: #15803d;
+    --blue: #4da3ff;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --px: 'Pixelify Sans', monospace;
+    --title: 'Press Start 2P', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
-    background: radial-gradient(circle at top left, #1f2c3a 0%, #131c25 60%, #0d141b 100%);
-    color: #fff; padding: 16px; padding-bottom: 70px; min-height: 100vh;
+    font-family: var(--px);
+    background: #0b1120;
+    background-image:
+      linear-gradient(45deg, rgba(34,197,94,.05) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(34,197,94,.05) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(34,197,94,.05) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(34,197,94,.05) 75%);
+    background-size: 24px 24px;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 14px 14px 90px;
+    image-rendering: pixelated;
   }
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 16px; padding: 14px 16px;
-    background: linear-gradient(135deg, #2b3a4a, #1c2735);
-    border-radius: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-    border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 14px; padding: 14px 16px;
+    background: linear-gradient(135deg, #166534, #14532d);
+    border: 3px solid #4ade80;
+    box-shadow: 0 0 0 3px #052e16, 4px 4px 0 #000;
   }
-  .topbar h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
-  .topbar .sub { font-size: 11px; color: #8aa0b5; margin-top: 2px; }
+  .topbar h1 {
+    font-family: var(--title);
+    font-size: 12px; color: #fff;
+    text-shadow: 2px 2px 0 #000;
+    line-height: 1.5;
+  }
+  .topbar .sub { font-size: 12px; color: #bbf7d0; margin-top: 4px; }
   .topbar .crown {
-    width: 44px; height: 44px; border-radius: 14px;
+    width: 44px; height: 44px;
     background: linear-gradient(135deg, #f5a623, #b8791a);
+    border: 3px solid #fff;
+    box-shadow: 3px 3px 0 #000;
     display: flex; align-items: center; justify-content: center;
-    font-size: 22px; box-shadow: 0 4px 14px rgba(245,166,35,0.45);
+    font-size: 22px;
   }
+
+  /* Табы */
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto;
+    padding-bottom: 4px; margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    font-family: var(--px);
+    font-size: 13px; font-weight: 700;
+    padding: 8px 12px;
+    background: var(--panel);
+    color: var(--muted);
+    border: 2px solid var(--border);
+    box-shadow: 0 3px 0 #000;
+    cursor: pointer; white-space: nowrap;
+    transition: .12s;
+  }
+  .tab:active { transform: translateY(3px); box-shadow: none; }
+  .tab.active {
+    background: var(--green);
+    color: #052e16;
+    border-color: #14532d;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
   .card {
-    background: linear-gradient(160deg, #253140 0%, #1c2735 100%);
-    border-radius: 18px; padding: 16px; margin-bottom: 14px;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.28);
-    border: 1px solid rgba(255,255,255,0.05);
-    position: relative; overflow: hidden;
-  }
-  .card::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(77,163,255,0.55), transparent);
+    background: var(--panel);
+    border: 3px solid var(--border);
+    box-shadow: 0 0 0 3px #0b1120, 4px 4px 0 #000;
+    padding: 14px;
+    margin-bottom: 14px;
   }
   .card-title {
     display: flex; align-items: center; gap: 10px;
-    font-size: 16px; font-weight: 800; margin-bottom: 12px;
+    font-size: 15px; font-weight: 800;
+    margin-bottom: 12px;
+    color: #fff;
   }
   .card-title .ico {
-    width: 34px; height: 34px; border-radius: 11px;
+    width: 34px; height: 34px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 17px; flex-shrink: 0;
+    font-size: 17px;
+    border: 2px solid #000;
+    box-shadow: 2px 2px 0 #000;
   }
-  .ico.prem { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #f5a623; }
-  .ico.red { background: linear-gradient(135deg, #3a1f1f, #2a1414); color: #ff6b6b; }
-  .ico.own { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #ff9d3b; }
-  .ico.pref { background: linear-gradient(135deg, #2a2f3a, #1e222b); color: #4da3ff; }
-  .ico.stat { background: linear-gradient(135deg, #1d3b2a, #142a1e); color: #34c759; }
-  .ico.acc { background: linear-gradient(135deg, #1e2a4a, #14203a); color: #4da3ff; }
+  .ico.prem { background: #3a2f1a; color: #f5a623; }
+  .ico.red  { background: #3a1f1f; color: #ff6b6b; }
+  .ico.own  { background: #3a2f1a; color: #ff9d3b; }
+  .ico.pref { background: #1e2a4a; color: #4da3ff; }
+  .ico.stat { background: #1d3b2a; color: #34c759; }
+  .ico.acc  { background: #1e2a4a; color: #4da3ff; }
+
   .field {
-    width: 100%; padding: 14px 16px; border-radius: 13px;
-    border: 1.5px solid #2b3a4a;
-    background: #141d27;
-    color: #fff; font-size: 15px; margin-bottom: 12px; outline: none;
-    transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+    width: 100%; padding: 12px 14px;
+    border: 2px solid var(--border);
+    background: #0b1120;
+    color: #fff; font-size: 14px;
+    font-family: var(--px);
+    margin-bottom: 10px; outline: none;
   }
   .field::placeholder { color: #5f7386; }
   .field:focus {
-    border-color: #4da3ff; background: #16222e;
-    box-shadow: 0 0 0 4px rgba(77,163,255,0.18);
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(34,197,94,.25);
   }
+  .status-select {
+    width: 100%; padding: 12px 14px;
+    border: 2px solid var(--border);
+    background: #0b1120;
+    color: #fff; font-size: 14px;
+    font-family: var(--px);
+    margin-bottom: 10px; outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%2394a3b8' d='M1 1l5 5 5-5'/></svg>");
+    background-repeat: no-repeat; background-position: right 14px center;
+  }
+  .status-select:focus { border-color: var(--green); }
+
   .btn {
-    width: 100%; padding: 14px 16px; border: none; border-radius: 13px;
-    color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
-    margin-bottom: 10px; position: relative; overflow: hidden;
-    transition: transform 0.12s, box-shadow 0.2s, filter 0.2s;
-    letter-spacing: 0.2px;
+    width: 100%; padding: 12px 14px;
+    border: 2px solid #000;
+    box-shadow: 0 4px 0 #000;
+    color: #fff; font-size: 13px; font-weight: 800;
+    font-family: var(--px);
+    cursor: pointer; margin-bottom: 10px;
+    transition: .1s;
   }
-  .btn:active { transform: scale(0.97); filter: brightness(0.95); }
-  .btn.green { background: linear-gradient(135deg, #25c26e, #148a4c); box-shadow: 0 6px 18px rgba(37,194,110,0.35); }
-  .btn.orange { background: linear-gradient(135deg, #f0a423, #b8791a); box-shadow: 0 6px 18px rgba(240,164,35,0.35); }
-  .btn.red { background: linear-gradient(135deg, #e05252, #b83a3a); box-shadow: 0 6px 18px rgba(224,82,82,0.35); }
-  .btn.blue { background: linear-gradient(135deg, #4da3ff, #2b6cb0); box-shadow: 0 6px 18px rgba(77,163,255,0.35); }
-  .btn.purple { background: linear-gradient(135deg, #8b5cf6, #6a3fb5); box-shadow: 0 6px 18px rgba(139,92,246,0.35); }
-  .btn::after {
-    content: ''; position: absolute; top: 0; left: -60%;
-    width: 50%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
-    transform: skewX(-20deg);
-    animation: shine 4s infinite;
-  }
-  @keyframes shine { 0% { left: -60%; } 40% { left: 120%; } 100% { left: 120%; } }
-  .result { font-size: 12px; color: #8aa0b5; margin-top: 4px; min-height: 16px; }
-  .result.ok { color: #34c759; font-weight: 600; }
-  .result.err { color: #ff6b6b; font-weight: 600; }
+  .btn:active { transform: translateY(4px); box-shadow: none; }
+  .btn.green  { background: var(--green); border-color: var(--green-dark); }
+  .btn.orange { background: var(--orange); border-color: #92400e; }
+  .btn.red    { background: var(--red); border-color: #7f1d1d; }
+  .btn.blue   { background: var(--blue); border-color: #1e40af; }
+  .btn.purple { background: var(--purple); border-color: #581c87; }
+
+  .result { font-size: 12px; color: var(--muted); margin-top: 2px; min-height: 16px; }
+  .result.ok { color: #4ade80; font-weight: 700; }
+  .result.err { color: #ff6b6b; font-weight: 700; }
+
   .user-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 12px; margin-bottom: 8px; border-radius: 14px;
-    background: #141d27; border: 1px solid #1f2c3a;
-    transition: border-color 0.18s;
+    padding: 10px 12px; margin-bottom: 8px;
+    background: #0b1120;
+    border: 2px solid var(--border);
+    box-shadow: 2px 2px 0 #000;
   }
-  .user-row:hover { border-color: #2b5278; }
   .user-row:last-child { margin-bottom: 0; }
   .u-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .u-id { font-weight: 800; font-size: 14px; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .u-prefix { font-size: 11.5px; color: #34c759; }
+  .u-id { font-weight: 800; font-size: 13px; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .u-prefix { font-size: 11px; color: #4ade80; }
+  .u-sub { font-size: 10.5px; color: var(--muted); }
+
   .badge {
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 9px; border-radius: 9px; font-size: 10.5px; font-weight: 700;
-    letter-spacing: 0.2px;
+    padding: 2px 7px; font-size: 10px; font-weight: 800;
+    border: 1px solid #000;
   }
-  .badge.prem { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #f5a623; }
+  .badge.prem { background: #3a2f1a; color: #f5a623; }
   .badge.free { background: #1d2b3a; color: #708499; }
-  .badge.owner { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #ff9d3b; }
-  .status-select {
-    width: 100%; padding: 13px 16px; border-radius: 13px;
-    border: 1.5px solid #2b3a4a; background: #141d27;
-    color: #fff; font-size: 15px; outline: none; margin-bottom: 12px;
-    appearance: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%238aa0b5' d='M1 1l5 5 5-5'/></svg>");
-    background-repeat: no-repeat; background-position: right 16px center;
-  }
-  .status-select:focus { border-color: #4da3ff; box-shadow: 0 0 0 4px rgba(77,163,255,0.18); }
-  .status-badge {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 4px 10px; border-radius: 10px;
-    font-size: 11px; font-weight: 800; letter-spacing: 0.2px;
-  }
-  .status-Global { background: linear-gradient(135deg, #1d3b2a, #142a1e); color: #34c759; }
-  .status-Администратор { background: linear-gradient(135deg, #3a1f1f, #2a1414); color: #ff6b6b; }
-  .status-Разработчик { background: linear-gradient(135deg, #1e2a4a, #14203a); color: #4da3ff; }
-  .status-Тестер { background: linear-gradient(135deg, #3a2f1a, #2a2112); color: #f5a623; }
-  .status-BETA { background: linear-gradient(135deg, #2a1f4a, #1e143a); color: #af92ff; }
-  .empty { color: #708499; font-size: 13px; text-align: center; padding: 10px; }
-  .access-state { font-size: 12px; color: #8aa0b5; margin-top: 6px; min-height: 16px; }
-  .access-state.open { color: #34c759; font-weight: 700; }
+  .badge.owner { background: #3a2f1a; color: #ff9d3b; }
+  .badge.status { background: #1e293b; color: #93c5fd; }
+
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 10px; }
+  .access-state { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 16px; }
+  .access-state.open { color: #4ade80; font-weight: 700; }
   .access-state.closed { color: #ff6b6b; font-weight: 700; }
+
+  .search-box { margin-bottom: 10px; }
+  .search-box input {
+    width: 100%; padding: 10px 12px;
+    border: 2px solid var(--border);
+    background: #0b1120; color: #fff; font-family: var(--px);
+  }
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <div>
-    <h1>Панель владельца</h1>
-    <div class="sub">ID главного владельца: <span id="owner-id">6111945252</span></div>
+    <h1>👑 GromMods<br>Владелец</h1>
+    <div class="sub">ID: <span id="owner-id">6111945252</span></div>
   </div>
   <div class="crown">👑</div>
 </div>
 
-<!-- ДОСТУП К БОТУ -->
-<div class="card">
-  <div class="card-title"><div class="ico acc"></div> Доступ к боту</div>
-  <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
-    <b>Открыто</b> — бот доступен всем (Global), включая новых пользователей.<br>
-    <b>Закрыто</b> — бот на BETA-тестировании, доступ только тем, кому выдан статус.
+<!-- ТАБЫ -->
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="home">🏠 Главная</div>
+  <div class="tab" data-tab="users">👤 Пользователи</div>
+  <div class="tab" data-tab="status">🎖 Статусы</div>
+  <div class="tab" data-tab="premium">💎 Premium</div>
+  <div class="tab" data-tab="owners">👑 Владельцы</div>
+  <div class="tab" data-tab="prefix">⚙️ Префикс</div>
+  <div class="tab" data-tab="access">🔐 Доступ</div>
+</div>
+
+<!-- ГЛАВНАЯ -->
+<div class="page active" id="page-home">
+  <div class="card">
+    <div class="card-title"><div class="ico acc">🔐</div> Статус доступа</div>
+    <div class="access-state" id="access-state">Загрузка...</div>
   </div>
-  <button class="btn green" onclick="setAccess(true)">🌍 Открыть доступ всем (Global)</button>
-  <button class="btn red" onclick="setAccess(false)">🚧 Закрыть на BETA-тестирование</button>
-  <div class="access-state" id="access-state">Загрузка...</div>
-</div>
-
-<!-- СТАТУС ОДНОМУ -->
-<div class="card">
-  <div class="card-title"><div class="ico stat"></div> Выдать статус пользователю</div>
-  <input id="status-user" class="field" type="number" placeholder="ID пользователя">
-  <select id="status-select" class="status-select">
-    <option value="BETA">BETA тестирование</option>
-    <option value="Тестер">Тестер</option>
-    <option value="Разработчик">Разработчик</option>
-    <option value="Администратор">Администратор</option>
-  </select>
-  <input id="status-days" class="field" type="number" placeholder="На сколько дней (пусто = бессрочно)" min="1">
-  <button class="btn purple" onclick="setStatus()">Применить статус</button>
-  <button class="btn red" onclick="removeStatus()">Снять статус</button>
-  <div class="result" id="status-result"></div>
-</div>
-
-<!-- ПРЕМИУМ -->
-<div class="card">
-  <div class="card-title"><div class="ico prem"></div> Выдать Premium</div>
-  <input id="prem-user" class="field" type="number" placeholder="ID пользователя">
-  <input id="prem-days" class="field" type="number" placeholder="Дней (30, 60, 90, 120)" value="30">
-  <button class="btn green" onclick="givePremium()">Выдать Premium</button>
-  <div class="result" id="prem-result"></div>
-</div>
-
-<div class="card">
-  <div class="card-title"><div class="ico red"></div> Забрать Premium</div>
-  <input id="remove-user" class="field" type="number" placeholder="ID пользователя">
-  <button class="btn red" onclick="removePremium()">Забрать Premium</button>
-  <div class="result" id="remove-result"></div>
-</div>
-
-<!-- ВЛАДЕЛЬЦЫ -->
-<div class="card">
-  <div class="card-title"><div class="ico own"></div> Владельцы</div>
-  <input id="owner-user" class="field" type="number" placeholder="ID пользователя">
-  <button class="btn green" onclick="setOwner(true)">Сделать владельцем</button>
-  <button class="btn red" onclick="setOwner(false)">Снять владельца</button>
-  <div class="result" id="owner-result"></div>
-</div>
-
-<!-- ПРЕФИКС -->
-<div class="card">
-  <div class="card-title"><div class="ico pref"></div> Сменить префикс</div>
-  <input id="prefix-user" class="field" type="number" placeholder="ID пользователя">
-  <input id="prefix-new" class="field" type="text" placeholder="Новый префикс (например -GromMod)">
-  <button class="btn orange" onclick="setPrefix()">Сохранить префикс</button>
-  <div class="result" id="prefix-result"></div>
+  <div class="card">
+    <div class="card-title"><div class="ico stat">📊</div> Быстрые действия</div>
+    <button class="btn green" onclick="switchTab('users')">👤 Список пользователей</button>
+    <button class="btn blue" onclick="switchTab('status')">🎖 Выдать статус</button>
+    <button class="btn orange" onclick="switchTab('premium')">💎 Управление Premium</button>
+  </div>
 </div>
 
 <!-- ПОЛЬЗОВАТЕЛИ -->
-<div class="card">
-  <div class="card-title"><div class="ico pref"></div> Пользователи</div>
-  <div id="users-list" class="empty">Загрузка...</div>
+<div class="page" id="page-users">
+  <div class="card">
+    <div class="card-title"><div class="ico pref">👤</div> Пользователи</div>
+    <div class="search-box">
+      <input id="user-search" type="text" placeholder="Поиск по ID или юзернейму..." oninput="renderUsers()">
+    </div>
+    <button class="btn blue" onclick="loadUsers()">🔄 Обновить</button>
+    <div id="users-list" class="empty">Загрузка...</div>
+  </div>
+</div>
+
+<!-- СТАТУСЫ -->
+<div class="page" id="page-status">
+  <div class="card">
+    <div class="card-title"><div class="ico stat">🎖</div> Выдать статус</div>
+    <input id="status-user" class="field" type="number" placeholder="ID пользователя">
+    <select id="status-select" class="status-select">
+      <option value="BETA">BETA тестирование</option>
+      <option value="Тестер">Тестер</option>
+      <option value="Разработчик">Разработчик</option>
+      <option value="Администратор">Администратор</option>
+    </select>
+    <input id="status-days" class="field" type="number" placeholder="На сколько дней (пусто = бессрочно)" min="1">
+    <button class="btn purple" onclick="setStatus()">Применить статус</button>
+    <button class="btn red" onclick="removeStatus()">Снять статус</button>
+    <div class="result" id="status-result"></div>
+  </div>
+</div>
+
+<!-- PREMIUM -->
+<div class="page" id="page-premium">
+  <div class="card">
+    <div class="card-title"><div class="ico prem">💎</div> Выдать Premium</div>
+    <input id="prem-user" class="field" type="number" placeholder="ID пользователя">
+    <input id="prem-days" class="field" type="number" placeholder="Дней (30, 60, 90, 120)" value="30">
+    <button class="btn green" onclick="givePremium()">Выдать Premium</button>
+    <div class="result" id="prem-result"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="ico red">🚫</div> Забрать Premium</div>
+    <input id="remove-user" class="field" type="number" placeholder="ID пользователя">
+    <button class="btn red" onclick="removePremium()">Забрать Premium</button>
+    <div class="result" id="remove-result"></div>
+  </div>
+</div>
+
+<!-- ВЛАДЕЛЬЦЫ -->
+<div class="page" id="page-owners">
+  <div class="card">
+    <div class="card-title"><div class="ico own">👑</div> Владельцы</div>
+    <input id="owner-user" class="field" type="number" placeholder="ID пользователя">
+    <button class="btn green" onclick="setOwner(true)">Сделать владельцем</button>
+    <button class="btn red" onclick="setOwner(false)">Снять владельца</button>
+    <div class="result" id="owner-result"></div>
+  </div>
+</div>
+
+<!-- ПРЕФИКС -->
+<div class="page" id="page-prefix">
+  <div class="card">
+    <div class="card-title"><div class="ico pref">⚙️</div> Сменить префикс</div>
+    <input id="prefix-user" class="field" type="number" placeholder="ID пользователя">
+    <input id="prefix-new" class="field" type="text" placeholder="Новый префикс (например -GromMod)">
+    <button class="btn orange" onclick="setPrefix()">Сохранить префикс</button>
+    <div class="result" id="prefix-result"></div>
+  </div>
+</div>
+
+<!-- ДОСТУП -->
+<div class="page" id="page-access">
+  <div class="card">
+    <div class="card-title"><div class="ico acc">🔐</div> Доступ к боту</div>
+    <div style="font-size:12px; color:#9aaab9; line-height:1.5; margin-bottom:10px;">
+      <b>Открыто</b> — бот доступен всем (Global), включая новых пользователей.<br>
+      <b>Закрыто</b> — бот на BETA-тестировании, доступ только тем, кому выдан статус.
+    </div>
+    <button class="btn green" onclick="setAccess(true)">🌍 Открыть доступ всем (Global)</button>
+    <button class="btn red" onclick="setAccess(false)">🚧 Закрыть на BETA-тестирование</button>
+    <div class="access-state" id="access-state-2">Загрузка...</div>
+  </div>
 </div>
 
 <script>
@@ -223,11 +329,29 @@
 
   const tg = window.Telegram.WebApp;
   tg.expand();
-  tg.setHeaderColor('#131c25');
-  tg.setBackgroundColor('#131c25');
+  tg.setHeaderColor('#0b1120');
+  tg.setBackgroundColor('#0b1120');
+
+  const ALL_USERS = [];
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const tabEl = document.querySelector(`.tab[data-tab="${tab}"]`);
+    if (tabEl) tabEl.classList.add('active');
+    const pageEl = document.getElementById('page-' + tab);
+    if (pageEl) pageEl.classList.add('active');
+    if (tab === 'users') loadUsers();
+    if (tab === 'home' || tab === 'access') loadAccess();
+  }
+
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => switchTab(t.dataset.tab));
+  });
 
   function setResult(id, text, ok) {
     const el = document.getElementById(id);
+    if (!el) return;
     el.innerText = text;
     el.className = 'result ' + (ok === true ? 'ok' : ok === false ? 'err' : '');
   }
@@ -236,18 +360,22 @@
     try {
       const r = await apiFetch(API_URL + "/api/owner/access");
       const d = await r.json();
-      const el = document.getElementById('access-state');
-      if (d.ok) {
-        if (d.access_open) {
-          el.innerText = '🌍 Доступ открыт всем (Global)';
-          el.className = 'access-state open';
-        } else {
-          el.innerText = '🚧 Доступ закрыт — бот на BETA-тестировании';
-          el.className = 'access-state closed';
+      const els = [document.getElementById('access-state'), document.getElementById('access-state-2')];
+      els.forEach(el => {
+        if (!el) return;
+        if (d.ok) {
+          if (d.access_open) {
+            el.innerText = '🌍 Доступ открыт всем (Global)';
+            el.className = 'access-state open';
+          } else {
+            el.innerText = '🚧 Доступ закрыт — бот на BETA-тестировании';
+            el.className = 'access-state closed';
+          }
         }
-      }
+      });
     } catch (e) {
-      document.getElementById('access-state').innerText = 'Не удалось загрузить статус доступа';
+      const el = document.getElementById('access-state');
+      if (el) el.innerText = 'Не удалось загрузить статус доступа';
     }
   }
 
@@ -382,40 +510,55 @@
       const d = await r.json();
       const list = document.getElementById('users-list');
       if (!d.ok) { list.innerHTML = `<div class="empty">${d.error || 'Нет доступа'}</div>`; return; }
-      if (!d.users || !d.users.length) { list.innerHTML = 'Пока никто не зарегистрирован.'; return; }
-      list.innerHTML = d.users.map(u => {
-        const prem = u.premium_until > Date.now()/1000;
-        let premStr = `<span class="badge free">Бесплатный</span>`;
-        if (prem) {
-          const diff = Math.floor(u.premium_until - Date.now()/1000);
-          const days = Math.floor(diff / 86400);
-          const hours = Math.floor((diff % 86400) / 3600);
-          const mins = Math.floor((diff % 3600) / 60);
-          let timeStr = '';
-          if (days > 0) timeStr += `${days}д `;
-          if (hours > 0) timeStr += `${hours}ч `;
-          if (days === 0 && mins > 0) timeStr += `${mins}м`;
-          premStr = `<span class="badge prem">PREMIUM · ${timeStr.trim() || '≤1м'}</span>`;
-        }
-        const statusDisplay = u.status_display || u.status || 'Global';
-        const statusTime = u.status_time_left ? ` · ${u.status_time_left}` : '';
-        const statusClass = 'status-badge status-' + (u.status || 'Global').replace(/[^a-zA-ZА-Яа-яЁё]/g, '');
-        return `
-          <div class="user-row">
-            <div class="u-left">
-              <div class="u-id">
-                ID: ${u.user_id}
-                ${u.is_owner ? '<span class="badge owner">ВЛАДЕЛЕЦ</span>' : ''}
-                <span class="${statusClass}">${statusDisplay}${statusTime}</span>
-              </div>
-              <div class="u-prefix">Префикс: ${u.prefix || '-GromMod'}</div>
-            </div>
-            <div>${premStr}</div>
-          </div>`;
-      }).join('');
+      ALL_USERS.length = 0;
+      (d.users || []).forEach(u => ALL_USERS.push(u));
+      renderUsers();
     } catch (e) {
       document.getElementById('users-list').innerText = 'Ошибка загрузки пользователей';
     }
+  }
+
+  function renderUsers() {
+    const list = document.getElementById('users-list');
+    if (!list) return;
+    const q = (document.getElementById('user-search')?.value || '').trim().toLowerCase();
+    const users = ALL_USERS.filter(u => {
+      if (!q) return true;
+      return String(u.user_id).includes(q) || (u.username || '').toLowerCase().includes(q);
+    });
+    if (!users.length) { list.innerHTML = '<div class="empty">Никого не найдено.</div>'; return; }
+    list.innerHTML = users.map(u => {
+      const prem = u.premium_until > Date.now()/1000;
+      let premStr = `<span class="badge free">Бесплатный</span>`;
+      if (prem) {
+        const diff = Math.floor(u.premium_until - Date.now()/1000);
+        const days = Math.floor(diff / 86400);
+        const hours = Math.floor((diff % 86400) / 3600);
+        const mins = Math.floor((diff % 3600) / 60);
+        let timeStr = '';
+        if (days > 0) timeStr += `${days}д `;
+        if (hours > 0) timeStr += `${hours}ч `;
+        if (days === 0 && mins > 0) timeStr += `${mins}м`;
+        premStr = `<span class="badge prem">PREMIUM · ${timeStr.trim() || '≤1м'}</span>`;
+      }
+      const statusDisplay = u.status_display || u.status || 'Global';
+      const statusTime = u.status_time_left ? ` · ${u.status_time_left}` : '';
+      const started = u.started ? '✅ зашёл в бота' : '⏳ не заходил';
+      const bio = u.bio_ok ? '📝 Bio OK' : '❌ Bio нет';
+      return `
+        <div class="user-row">
+          <div class="u-left">
+            <div class="u-id">
+              ID: ${u.user_id}
+              ${u.is_owner ? '<span class="badge owner">ВЛАДЕЛЕЦ</span>' : ''}
+              <span class="badge status">${statusDisplay}${statusTime}</span>
+            </div>
+            <div class="u-prefix">Префикс: ${u.prefix || '-GromMod'}</div>
+            <div class="u-sub">${started} · ${bio}${u.username ? ' · @' + u.username : ''}</div>
+          </div>
+          <div>${premStr}</div>
+        </div>`;
+    }).join('');
   }
 
   loadAccess();
