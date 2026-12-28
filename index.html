@@ -321,36 +321,12 @@
   .thanks-arrow { color: #4da3ff; font-size: 18px; }
   #snow-canvas { position: fixed; inset: 0; z-index: 9998; pointer-events: none; }
 
-  /* ===== ПИКСЕЛЬНЫЙ ЧАТ (НА ВЕСЬ ЭКРАН, ПОДНЯТ ВЫШЕ МЕНЮ) ===== */
-  .chat-px-wrap {
-    padding: 0 0 98px;
-    height: calc(100vh - 20px);
-    display: flex;
-    flex-direction: column;
-  }
-  body.chat-open .chat-px-wrap {
-    height: calc(100vh - 20px);
-    padding-top: 8px;
-  }
-  body.chat-open #page-chat {
-    padding-bottom: 0 !important;
-  }
-  .chat-px-panel {
-    background: #f0fdf4; color: #0f172a;
-    border: 3px solid #22c55e;
-    box-shadow: 0 0 0 3px #052e16, 4px 4px 0 #000;
-    display: flex; flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-    font-family: 'Pixelify Sans', monospace;
-    border-radius: 4px;
-  }
-  .chat-px-header {
-    background: linear-gradient(90deg, #bbf7d0, #dcfce7);
-    border-bottom: 3px solid #22c55e;
-    padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;
-  }
+  /* ===== ПИКСЕЛЬНЫЙ ЧАТ ===== */
+  .chat-px-wrap { padding: 0 0 98px; height: calc(100vh - 20px); display: flex; flex-direction: column; }
+  body.chat-open .chat-px-wrap { height: calc(100vh - 20px); padding-top: 8px; }
+  body.chat-open #page-chat { padding-bottom: 0 !important; }
+  .chat-px-panel { background: #f0fdf4; color: #0f172a; border: 3px solid #22c55e; box-shadow: 0 0 0 3px #052e16, 4px 4px 0 #000; display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; font-family: 'Pixelify Sans', monospace; border-radius: 4px; }
+  .chat-px-header { background: linear-gradient(90deg, #bbf7d0, #dcfce7); border-bottom: 3px solid #22c55e; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; }
   .chat-px-title { font-family: 'Press Start 2P', monospace; font-size: 8px; color: #14532d; }
   .chat-px-online { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #15803d; }
   .chat-px-dot { width: 10px; height: 10px; background: #22c55e; border: 1px solid #14532d; border-radius: 50%; animation: pxpulse 1.5s infinite; }
@@ -361,17 +337,18 @@
   .chat-px-msgs { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; scroll-behavior: smooth; min-height: 0; }
   .chat-px-msgs::-webkit-scrollbar { width: 6px; }
   .chat-px-msgs::-webkit-scrollbar-thumb { background: #22c55e; }
-  .chat-px-msg { display: flex; gap: 8px; align-items: flex-start; background: #fff; border: 2px solid #cbd5e1; box-shadow: 2px 2px 0 #94a3b8; padding: 6px 8px; animation: pxpop .15s ease-out; cursor: pointer; }
+  .chat-px-msg { position: relative; display: flex; gap: 8px; align-items: flex-start; background: #fff; border: 2px solid #cbd5e1; box-shadow: 2px 2px 0 #94a3b8; padding: 6px 8px; animation: pxpop .15s ease-out; cursor: pointer; overflow: hidden; }
   @keyframes pxpop { from{transform:scale(.95);opacity:0} to{transform:scale(1);opacity:1} }
   .chat-px-msg.own { background: #f0fdf4; border-color: #22c55e; box-shadow: 2px 2px 0 #16a34a; }
-  .chat-px-ava { width: 38px; height: 38px; border: 2px solid #22c55e; background: #cbd5e1; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #14532d; image-rendering: pixelated; }
+  .chat-px-ava { width: 38px; height: 38px; border: 2px solid #22c55e; background: #cbd5e1; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #14532d; image-rendering: pixelated; position: relative; z-index: 2; }
   .chat-px-ava img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-  .chat-px-body { flex: 1; min-width: 0; }
+  .chat-px-body { flex: 1; min-width: 0; position: relative; z-index: 2; }
   .chat-px-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; }
   .chat-px-nick { font-weight: 700; color: #0f172a; }
   .chat-px-badge { font-family: 'Press Start 2P', monospace; font-size: 6px; padding: 3px 5px; color: #fff; text-shadow: 1px 1px 0 #000; border: 1px solid #000; }
   .chat-px-time { margin-left: auto; font-size: 10px; color: #64748b; }
   .chat-px-text { font-size: 13px; color: #0f172a; margin-top: 4px; line-height: 1.35; word-break: break-word; }
+  .chat-px-pet { position: absolute; right: 6px; bottom: 4px; font-size: 26px; z-index: 3; image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
   .chat-px-input-row { display: flex; gap: 6px; padding: 8px; background: #dcfce7; border-top: 3px solid #22c55e; align-items: center; }
   .chat-px-input { flex: 1; border: 2px solid #22c55e; background: #fff; padding: 8px 10px; font-family: 'Pixelify Sans', monospace; font-size: 14px; color: #0f172a; outline: none; border-radius: 2px; }
   .chat-px-send { background: #22c55e; border: 2px solid #14532d; box-shadow: 0 3px 0 #14532d; color: #fff; padding: 8px 12px; font-family: 'Press Start 2P', monospace; font-size: 8px; cursor: pointer; }
@@ -386,37 +363,38 @@
   .chat-px-btn { width: 100%; background: #22c55e; border: 2px solid #14532d; box-shadow: 0 3px 0 #14532d; color: #fff; font-family: 'Press Start 2P', monospace; font-size: 8px; padding: 10px; cursor: pointer; margin-bottom: 8px; }
   .chat-px-btn:active { transform: translateY(3px); box-shadow: none; }
   .chat-px-btn.secondary { background: #334155; border-color: #0f172a; box-shadow: 0 3px 0 #0f172a; }
+  .chat-pet-walker { position: absolute; bottom: 92px; left: 10px; font-size: 28px; z-index: 20; animation: walkPet 6s linear infinite alternate; pointer-events: none; }
+  @keyframes walkPet { 0%{left:8px;} 100%{left:calc(100% - 48px);} }
+  body.chat-open { overflow: hidden; padding-bottom: 0 !important; }
+  body.chat-open #page-chat { padding-bottom: 0 !important; }
+  body.chat-open .bottom-nav { bottom: 8px; }
+  body.chat-open .chat-px-input-row { padding-bottom: 10px; }
 
-  body.chat-open {
-    overflow: hidden;
-    padding-bottom: 0 !important;
-  }
-  body.chat-open #page-chat {
-    padding-bottom: 0 !important;
-  }
-  body.chat-open .bottom-nav {
-    bottom: 8px;
-  }
-  body.chat-open .chat-px-input-row {
-    padding-bottom: 10px;
-  }
-
-  /* ===== КОСМЕТИКА (MINE APP) ===== */
+  /* ===== КОСМЕТИКА ===== */
   .cosmetic-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; scrollbar-width: none; }
   .cosmetic-tabs::-webkit-scrollbar { display: none; }
   .cosmetic-tab { padding: 7px 12px; border-radius: 12px; background: #232b35; color: #9aaab9; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; border: 1px solid transparent; }
   .cosmetic-tab.active { background: #22c55e; color: #052e16; border-color: #14532d; }
-  .cosmetic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .cosmetic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 50vh; overflow-y: auto; padding-right: 2px; }
   .cosmetic-item { background: #131a21; border: 2px solid #2b3a4a; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; transition: .15s; }
   .cosmetic-item:active { transform: scale(.96); }
   .cosmetic-item.selected { border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34,197,94,0.25); }
-  .cosmetic-preview { height: 42px; display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 4px; }
-  .cosmetic-name { font-size: 11px; color: #cbd5e1; font-weight: 600; }
-  .cosmetic-price { font-size: 10.5px; color: #f59e0b; margin-top: 2px; }
+  .cosmetic-preview { height: 48px; display: flex; align-items: center; justify-content: center; font-size: 30px; margin-bottom: 4px; }
+  .cosmetic-name { font-size: 11.5px; color: #cbd5e1; font-weight: 600; }
+  .cosmetic-tier { font-size: 10.5px; margin-top: 2px; font-weight: 700; }
+  .tier-prem { color: #a855f7; }
+  .tier-legend { color: #f97316; }
+  .tier-free { color: #22c55e; }
   .cosmetic-color-dot { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; }
-  .cosmetic-pet-preview { font-size: 26px; }
-  .cosmetic-banner { height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px; font-weight: 800; }
-  .cosmetic-empty { text-align: center; color: #708499; font-size: 13px; padding: 24px 0; }
+  .cosmetic-gradient { width: 90px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 12px; }
+  .cosmetic-frame-box { width: 48px; height: 48px; border-radius: 8px; border: 4px solid #22c55e; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .cosmetic-bg-box { width: 100%; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #0f172a; }
+  .cosmetic-pet-img { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; background: transparent; }
+  .cosmetic-frame-img { width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+  .chat-px-pet-img { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; background: transparent; }
+  .chat-pet-walker img { width: 38px; height: 38px; object-fit: contain; image-rendering: pixelated; background: transparent; }
+  .chat-px-ava-frame { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); object-fit: contain; image-rendering: pixelated; pointer-events: none; z-index: 5; }
+  .chat-px-bg-layer { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .9; }
 </style>
 </head>
 <body>
@@ -580,10 +558,10 @@
     </div>
   </div>
 
-  <!-- ЧАТ (НА ВЕСЬ ЭКРАН, ПОДНЯТ) -->
+  <!-- ЧАТ -->
   <div class="page" id="page-chat">
     <div class="chat-px-wrap">
-      <div class="chat-px-panel">
+      <div class="chat-px-panel" style="position:relative;">
         <div class="chat-px-header">
           <div class="chat-px-title">ЧАТ GromMods</div>
           <div class="chat-px-online"><span class="chat-px-dot"></span><span id="chat-online-count">1</span> онлайн</div>
@@ -600,6 +578,7 @@
           <input id="chat-input" class="chat-px-input" placeholder="Сообщение..." maxlength="300" onkeydown="if(event.key==='Enter') sendChatMessage()">
           <button class="chat-px-send" onclick="sendChatMessage()">▶</button>
         </div>
+        <div class="chat-pet-walker" id="chat-pet-walker" style="display:none;"></div>
       </div>
     </div>
   </div>
@@ -1082,7 +1061,7 @@ m — минуты, h — часы, d — дни, w — недели
   </div>
 </div>
 
-<!-- МОДАЛКА ПРОФИЛЯ ЧАТА (БЕЗ ЭМОЦИЙ) -->
+<!-- МОДАЛКА ПРОФИЛЯ ЧАТА -->
 <div class="center-modal" id="chat-profile-modal" onclick="if(event.target===this) closeCenter('chat-profile-modal')">
   <div class="center-card">
     <div class="center-head"><div class="center-head-title">Профиль в чате</div><button class="center-close" onclick="closeCenter('chat-profile-modal')">✕</button></div>
@@ -1118,7 +1097,7 @@ m — минуты, h — часы, d — дни, w — недели
 
 <!-- МОДАЛКА КОСМЕТИКИ MINE APP -->
 <div class="center-modal" id="cosmetics-modal" onclick="if(event.target===this) closeCenter('cosmetics-modal')">
-  <div class="center-card" style="max-width:380px;">
+  <div class="center-card" style="max-width:390px;">
     <div class="center-head"><div class="center-head-title">✨ Mine App — Косметика</div><button class="center-close" onclick="closeCenter('cosmetics-modal')">✕</button></div>
     <div class="cosmetic-tabs" id="cosmetic-tabs"></div>
     <div class="cosmetic-grid" id="cosmetic-grid"></div>
@@ -1722,37 +1701,6 @@ m — минуты, h — часы, d — дни, w — недели
     if (isPremiumNow) return 'premium';
     return 'newcomer';
   }
-  function renderChatMessages() {
-    const box = document.getElementById('chat-msgs'); if (!box) return;
-    if (!chatMessages.length) {
-      box.innerHTML = '<div style="text-align:center; color:#64748b; font-size:12px; padding:20px;">Пока нет сообщений. Напишите первым! 👋</div>';
-      return;
-    }
-    box.innerHTML = chatMessages.map(m => {
-      const own = String(m.user_id) === String(TG_USER_ID) || m.own;
-      const rankKey = m.rank || (own ? getRankKey() : 'newcomer');
-      const r = CHAT_RANKS[rankKey] || CHAT_RANKS.newcomer;
-      const ava = m.avatar ? `<img src="${m.avatar}">` : (m.name || '?')[0].toUpperCase();
-      const time = m.time || '';
-      return `<div class="chat-px-msg ${own ? 'own' : ''}" onclick="openChatUserCard('${m.user_id || 0}', '${(m.name || '').replace(/'/g, '')}', '${rankKey}')">
-        <div class="chat-px-ava">${ava}</div>
-        <div class="chat-px-body">
-          <div class="chat-px-meta">
-            <span class="chat-px-nick">${(m.name || 'Игрок')}</span>
-            <span class="chat-px-badge" style="background:${r.bg};color:${r.color}">${r.label}</span>
-            <span class="chat-px-time">${time}</span>
-          </div>
-          <div class="chat-px-text">${m.emoji ? m.emoji + ' ' : ''}${(m.text || '').replace(/</g, '&lt;')}</div>
-        </div>
-      </div>`;
-    }).join('');
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function openChatUserCard(uid, name, rankKey) {
-    const r = CHAT_RANKS[rankKey] || CHAT_RANKS.newcomer;
-    tg.showPopup({ title: name || 'Игрок', message: `Статус: ${r.label}\nID: ${uid}`, buttons: [{ type:'cancel', text:'Закрыть' }] });
-  }
 
   function checkChatAntiSpam(text) {
     const now = Date.now();
@@ -1857,50 +1805,74 @@ m — минуты, h — часы, d — дни, w — недели
   document.getElementById('chat-input').addEventListener('focus', () => playPixelSound('click'));
 
   /* ============================================================
-     КОСМЕТИКА MINE APP
+     КОСМЕТИКА MINE APP (ПИТОМЦЫ PNG, РАМКИ, ЦВЕТА, ФОНЫ)
   ============================================================ */
-  let cosmetics = JSON.parse(localStorage.getItem('grom_cosmetics') || 'null') || {
-    nickColor: '#0f172a',
-    banner: 'none',
-    pet: 'none',
-    frame: 'none'
-  };
-  let cosmeticTab = 'color';
+  const PETS_BASE = ''; // если файлы в папке pets/, поменяй на 'pets/'
+
+  const PETS_ALL = [
+    { id:'p01', file:'01_belyj_shchenok.png',   name:'Белый щенок',      tier:'premium' },
+    { id:'p02', file:'02_ryzhaya_koshka.png',   name:'Рыжая кошка',      tier:'premium' },
+    { id:'p03', file:'03_pchyolka.png',         name:'Пчёлка',           tier:'premium' },
+    { id:'p04', file:'04_krasnyj_popugaj.png',  name:'Красный попугай',  tier:'premium' },
+    { id:'p05', file:'05_enot.png',             name:'Енот',             tier:'premium' },
+    { id:'p06', file:'06_kapibara.png',         name:'Капибара',         tier:'premium' },
+    { id:'p07', file:'07_lisa.png',             name:'Лиса',             tier:'premium' },
+    { id:'p08', file:'08_svinka.png',           name:'Свинка',           tier:'premium' },
+    { id:'p09', file:'09_ryzhij_shchenok.png',  name:'Рыжий щенок',      tier:'legend' },
+    { id:'p10', file:'10_shokoladnyj_shchenok.png', name:'Шоколадный щенок', tier:'legend' },
+    { id:'p11', file:'11_shchenok_haski.png',   name:'Щенок хаски',      tier:'legend' },
+    { id:'p12', file:'12_belaya_koshka.png',    name:'Белая кошка',      tier:'legend' },
+    { id:'p13', file:'13_dymchataya_koshka.png', name:'Дымчатая кошка',  tier:'legend' },
+    { id:'p14', file:'14_chornaya_koshka.png',  name:'Чёрная кошка',     tier:'legend' },
+    { id:'p15', file:'15_goluboj_popugaj.png',  name:'Голубой попугай',  tier:'legend' },
+    { id:'p16', file:'16_zelyonyj_popugaj.png', name:'Зелёный попугай',  tier:'legend' },
+    { id:'p17', file:'17_lilovyj_popugaj.png',  name:'Лиловый попугай',  tier:'legend' }
+  ];
+
   const NICK_COLORS = [
-    { id:'#0f172a', name:'Чёрный' },
-    { id:'#22c55e', name:'Зелёный' },
-    { id:'#3b82f6', name:'Синий' },
-    { id:'#ef4444', name:'Красный' },
-    { id:'#f59e0b', name:'Золото' },
-    { id:'#a855f7', name:'Фиолет' },
-    { id:'#ec4899', name:'Розовый' },
-    { id:'#06b6d4', name:'Бирюза' }
+    { id:'#22c55e', name:'Зелёный' }, { id:'#ef4444', name:'Красный' },
+    { id:'#f97316', name:'Оранжевый' }, { id:'#eab308', name:'Золото' },
+    { id:'#3b82f6', name:'Синий' }, { id:'#14b8a6', name:'Бирюза' },
+    { id:'#a855f7', name:'Фиолет' }, { id:'#ec4899', name:'Розовый' },
+    { id:'#92400e', name:'Коричневый' }, { id:'#475569', name:'Серый' },
+    { id:'#166534', name:'Тёмно-зелёный' }, { id:'#0f172a', name:'Чёрный' }
   ];
-  const BANNERS = [
-    { id:'none', name:'Нет', emoji:'🚫' },
-    { id:'fire', name:'Огонь', emoji:'🔥' },
-    { id:'ice', name:'Лёд', emoji:'❄️' },
-    { id:'gold', name:'Золото', emoji:'👑' },
-    { id:'neon', name:'Неон', emoji:'⚡' },
-    { id:'rainbow', name:'Радуга', emoji:'🌈' }
+  const NICK_GRADIENTS = [
+    { id:'ocean', name:'Океан', css:'linear-gradient(90deg,#3b82f6,#06b6d4)', tier:'premium' },
+    { id:'sunset', name:'Закат', css:'linear-gradient(90deg,#f97316,#ec4899)', tier:'premium' },
+    { id:'amethyst', name:'Аметист', css:'linear-gradient(90deg,#a855f7,#ec4899)', tier:'premium' },
+    { id:'lava', name:'Лава', css:'linear-gradient(90deg,#dc2626,#f59e0b)', tier:'premium' },
+    { id:'rainbow', name:'Переливается', css:'linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)', tier:'legend' }
   ];
-  const PETS = [
-    { id:'none', name:'Нет', emoji:'🚫' },
-    { id:'dog', name:'Собака', emoji:'🐶' },
-    { id:'cat', name:'Кот', emoji:'🐱' },
-    { id:'dragon', name:'Дракон', emoji:'🐉' },
-    { id:'fox', name:'Лиса', emoji:'🦊' },
-    { id:'panda', name:'Панда', emoji:'🐼' },
-    { id:'robot', name:'Робот', emoji:'🤖' }
+  const MSG_BACKGROUNDS = [
+    { id:'none', name:'Нет', css:'#ffffff', tier:'free' },
+    { id:'amethyst', name:'Аметист', css:'#f3e8ff', tier:'premium' },
+    { id:'prismarine', name:'Призмарин', css:'#d1fae5', tier:'premium' },
+    { id:'ice', name:'Лёд', css:'#dbeafe', tier:'premium' },
+    { id:'cherry', name:'Вишня', css:'#fce7f3', tier:'premium' },
+    { id:'sunset', name:'Закат', css:'#ffedd5', tier:'premium' },
+    { id:'stone', name:'Камень', css:'#e2e8f0', tier:'premium' },
+    { id:'portal', name:'Портал', css:'linear-gradient(135deg,#ede9fe,#c4b5fd)', tier:'legend' },
+    { id:'fire', name:'Огонь', css:'linear-gradient(135deg,#fef3c7,#fb923c)', tier:'legend' }
   ];
   const FRAMES = [
-    { id:'none', name:'Нет', emoji:'🚫' },
-    { id:'gold', name:'Золото', emoji:'🟡' },
-    { id:'neon', name:'Неон', emoji:'🟣' },
-    { id:'fire', name:'Огонь', emoji:'🔴' },
-    { id:'ice', name:'Лёд', emoji:'🔵' },
-    { id:'rainbow', name:'Радуга', emoji:'🌈' }
+    { id:'none', name:'Нет', tier:'free', css:'' },
+    { id:'tree', name:'Дерево', tier:'premium', css:'#92400e', price:60 },
+    { id:'stone', name:'Камень', tier:'premium', css:'#64748b', price:60 },
+    { id:'gold', name:'Золото', tier:'premium', css:'#eab308' },
+    { id:'amethyst', name:'Аметист', tier:'premium', css:'#a855f7' },
+    { id:'prismarine', name:'Призмарин', tier:'premium', css:'#14b8a6' },
+    { id:'ice', name:'Лёд', tier:'premium', css:'#3b82f6' },
+    { id:'magma', name:'Магма', tier:'premium', css:'#ea580c' },
+    { id:'end', name:'Энд', tier:'premium', css:'#0f766e' },
+    { id:'portal', name:'Портал', tier:'legend', css:'linear-gradient(135deg,#7c3aed,#22d3ee)' },
+    { id:'fire', name:'Огонь', tier:'legend', css:'linear-gradient(135deg,#f59e0b,#dc2626)' }
   ];
+
+  let cosmetics = JSON.parse(localStorage.getItem('grom_cosmetics') || 'null') || {
+    nickColor: '#0f172a', nickGradient: 'none', msgBg: 'none', pet: 'none', frame: 'none'
+  };
+  let cosmeticTab = 'nick';
 
   function openCosmeticsModal() {
     document.getElementById('cosmetics-modal').classList.add('open');
@@ -1909,65 +1881,151 @@ m — минуты, h — часы, d — дни, w — недели
   }
   function renderCosmeticTabs() {
     const tabs = [
-      { id:'color', name:'🎨 Цвет ника' },
-      { id:'banner', name:'🚩 Шапки' },
+      { id:'nick', name:'🎨 Ник' },
+      { id:'msgBg', name:'💬 Фоны' },
       { id:'pet', name:'🐾 Питомцы' },
-      { id:'frame', name:'🖼 Украшения' }
+      { id:'frame', name:'🖼 Рамки' }
     ];
     document.getElementById('cosmetic-tabs').innerHTML = tabs.map(t =>
       `<div class="cosmetic-tab ${cosmeticTab === t.id ? 'active' : ''}" onclick="setCosmeticTab('${t.id}')">${t.name}</div>`
     ).join('');
   }
   function setCosmeticTab(id) { cosmeticTab = id; renderCosmeticTabs(); renderCosmeticGrid(); playPixelSound('click'); }
+
   function renderCosmeticGrid() {
     const grid = document.getElementById('cosmetic-grid');
-    if (cosmeticTab === 'color') {
-      grid.innerHTML = NICK_COLORS.map(c =>
-        `<div class="cosmetic-item ${cosmetics.nickColor === c.id ? 'selected' : ''}" onclick="selectCosmetic('nickColor', '${c.id}')">
+    if (!grid) return;
+
+    if (cosmeticTab === 'nick') {
+      let html = '<div style="grid-column:1/-1; font-size:12px; color:#9aaab9; margin-bottom:4px;">12 цветов</div>';
+      html += NICK_COLORS.map(c => `
+        <div class="cosmetic-item ${cosmetics.nickColor === c.id && cosmetics.nickGradient === 'none' ? 'selected' : ''}" onclick="selectNickColor('${c.id}')">
           <div class="cosmetic-preview"><div class="cosmetic-color-dot" style="background:${c.id}"></div></div>
           <div class="cosmetic-name">${c.name}</div>
-        </div>`
-      ).join('');
-    } else if (cosmeticTab === 'banner') {
-      grid.innerHTML = BANNERS.map(b =>
-        `<div class="cosmetic-item ${cosmetics.banner === b.id ? 'selected' : ''}" onclick="selectCosmetic('banner', '${b.id}')">
-          <div class="cosmetic-preview"><div class="cosmetic-banner" style="background:${bannerColor(b.id)}">${b.emoji}</div></div>
+          <div class="cosmetic-tier tier-prem">«Премиум»</div>
+        </div>`).join('');
+      html += '<div style="grid-column:1/-1; font-size:12px; color:#9aaab9; margin:8px 0 4px;">Градиент</div>';
+      html += NICK_GRADIENTS.map(g => `
+        <div class="cosmetic-item ${cosmetics.nickGradient === g.id ? 'selected' : ''}" onclick="selectNickGradient('${g.id}')">
+          <div class="cosmetic-preview"><div class="cosmetic-gradient" style="background:${g.css}">Данил</div></div>
+          <div class="cosmetic-name">${g.name}</div>
+          <div class="cosmetic-tier ${g.tier === 'legend' ? 'tier-legend' : 'tier-prem'}">${g.tier === 'legend' ? '«Легенда»' : '«Премиум»'}</div>
+        </div>`).join('');
+      grid.innerHTML = html;
+    }
+    else if (cosmeticTab === 'msgBg') {
+      grid.innerHTML = MSG_BACKGROUNDS.map(b => `
+        <div class="cosmetic-item ${cosmetics.msgBg === b.id ? 'selected' : ''}" onclick="selectMsgBg('${b.id}')">
+          <div class="cosmetic-bg-box" style="background:${b.css}">Привет!</div>
           <div class="cosmetic-name">${b.name}</div>
-        </div>`
-      ).join('');
-    } else if (cosmeticTab === 'pet') {
-      grid.innerHTML = PETS.map(p =>
-        `<div class="cosmetic-item ${cosmetics.pet === p.id ? 'selected' : ''}" onclick="selectCosmetic('pet', '${p.id}')">
-          <div class="cosmetic-preview"><div class="cosmetic-pet-preview">${p.emoji}</div></div>
+          <div class="cosmetic-tier ${b.tier === 'legend' ? 'tier-legend' : b.tier === 'premium' ? 'tier-prem' : 'tier-free'}">
+            ${b.tier === 'legend' ? '«Легенда»' : b.tier === 'premium' ? '«Премиум»' : 'Бесплатно'}
+          </div>
+        </div>`).join('');
+    }
+    else if (cosmeticTab === 'pet') {
+      grid.innerHTML = PETS_ALL.map(p => `
+        <div class="cosmetic-item ${cosmetics.pet === p.id ? 'selected' : ''}" onclick="selectPet('${p.id}')">
+          <div class="cosmetic-preview"><img class="cosmetic-pet-img" src="${PETS_BASE}${p.file}" alt="${p.name}"></div>
           <div class="cosmetic-name">${p.name}</div>
-        </div>`
-      ).join('');
-    } else {
-      grid.innerHTML = FRAMES.map(f =>
-        `<div class="cosmetic-item ${cosmetics.frame === f.id ? 'selected' : ''}" onclick="selectCosmetic('frame', '${f.id}')">
-          <div class="cosmetic-preview">${f.emoji}</div>
+          <div class="cosmetic-tier ${p.tier === 'legend' ? 'tier-legend' : 'tier-prem'}">${p.tier === 'legend' ? '«Легенда»' : '«Премиум»'}</div>
+        </div>`).join('');
+    }
+    else {
+      grid.innerHTML = FRAMES.map(f => `
+        <div class="cosmetic-item ${cosmetics.frame === f.id ? 'selected' : ''}" onclick="selectFrame('${f.id}')">
+          <div class="cosmetic-preview"><div class="cosmetic-frame-box" style="border-color:${f.css || '#64748b'}; background:${f.css && f.css.includes('gradient') ? f.css : 'transparent'}">🖼</div></div>
           <div class="cosmetic-name">${f.name}</div>
-        </div>`
-      ).join('');
+          <div class="cosmetic-tier ${f.tier === 'legend' ? 'tier-legend' : f.tier === 'premium' ? 'tier-prem' : 'tier-free'}">
+            ${f.tier === 'legend' ? '«Легенда»' : f.tier === 'premium' ? (f.price ? f.price + ' ✦ / 7д' : '«Премиум»') : 'Бесплатно'}
+          </div>
+        </div>`).join('');
     }
   }
-  function bannerColor(id) {
-    return { none:'#334155', fire:'#dc2626', ice:'#0ea5e9', gold:'#eab308', neon:'#a855f7', rainbow:'linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)' }[id] || '#334155';
-  }
-  function selectCosmetic(key, val) {
-    cosmetics[key] = val;
-    localStorage.setItem('grom_cosmetics', JSON.stringify(cosmetics));
-    renderCosmeticGrid();
-    applyCosmeticsToChat();
-    playPixelSound('send');
-    showToast('✨ Косметика применена');
-  }
+
+  function saveCosmetics() { localStorage.setItem('grom_cosmetics', JSON.stringify(cosmetics)); applyCosmeticsToChat(); renderChatMessages(); }
+  function selectNickColor(c) { cosmetics.nickColor = c; cosmetics.nickGradient = 'none'; saveCosmetics(); renderCosmeticGrid(); playPixelSound('send'); showToast('🎨 Цвет ника выбран'); }
+  function selectNickGradient(g) { cosmetics.nickGradient = g; saveCosmetics(); renderCosmeticGrid(); playPixelSound('send'); showToast('🌈 Градиент ника выбран'); }
+  function selectMsgBg(b) { cosmetics.msgBg = b; saveCosmetics(); renderCosmeticGrid(); playPixelSound('send'); showToast('💬 Фон сообщений выбран'); }
+  function selectPet(p) { cosmetics.pet = p; saveCosmetics(); renderCosmeticGrid(); playPixelSound('send'); showToast('🐾 Питомец выбран'); }
+  function selectFrame(f) { cosmetics.frame = f; saveCosmetics(); renderCosmeticGrid(); playPixelSound('send'); showToast('🖼 Рамка выбрана'); }
+
   function applyCosmeticsToChat() {
-    if (chatOwnProfile) chatOwnProfile.emoji = '😀';
+    const walker = document.getElementById('chat-pet-walker');
+    if (walker) {
+      const pet = PETS_ALL.find(p => p.id === cosmetics.pet);
+      if (pet) {
+        walker.style.display = 'block';
+        walker.innerHTML = `<img src="${PETS_BASE}${pet.file}" style="width:38px;height:38px;object-fit:contain;image-rendering:pixelated;">`;
+      } else {
+        walker.style.display = 'none';
+      }
+    }
+  }
+
+  function getNickStyle(m) {
+    const rankKey = m.rank || 'newcomer';
+    const isOwn = String(m.user_id) === String(TG_USER_ID) || m.own;
+    if (isOwn && cosmetics.nickGradient && cosmetics.nickGradient !== 'none') {
+      const g = NICK_GRADIENTS.find(x => x.id === cosmetics.nickGradient);
+      if (g) return `background:${g.css};-webkit-background-clip:text;background-clip:text;color:transparent;`;
+    }
+    if (isOwn && cosmetics.nickColor) return `color:${cosmetics.nickColor};`;
+    const r = CHAT_RANKS[rankKey] || CHAT_RANKS.newcomer;
+    return `color:${r.bg};`;
+  }
+  function getMsgBgStyle(m) {
+    const isOwn = String(m.user_id) === String(TG_USER_ID) || m.own;
+    if (!isOwn || !cosmetics.msgBg || cosmetics.msgBg === 'none') return '';
+    const b = MSG_BACKGROUNDS.find(x => x.id === cosmetics.msgBg);
+    return b ? `background:${b.css};` : '';
+  }
+
+  function renderChatMessages() {
+    const box = document.getElementById('chat-msgs'); if (!box) return;
+    if (!chatMessages.length) {
+      box.innerHTML = '<div style="text-align:center; color:#64748b; font-size:12px; padding:20px;">Пока нет сообщений. Напишите первым! 👋</div>';
+      return;
+    }
+    box.innerHTML = chatMessages.map(m => {
+      const own = String(m.user_id) === String(TG_USER_ID) || m.own;
+      const rankKey = m.rank || (own ? getRankKey() : 'newcomer');
+      const r = CHAT_RANKS[rankKey] || CHAT_RANKS.newcomer;
+      const ava = m.avatar ? `<img src="${m.avatar}">` : (m.name || '?')[0].toUpperCase();
+      const time = m.time || '';
+      const nickStyle = getNickStyle(m);
+      const bgStyle = getMsgBgStyle(m);
+      const ownPet = own && cosmetics.pet !== 'none' ? PETS_ALL.find(p => p.id === cosmetics.pet) : null;
+      const petHtml = ownPet ? `<img class="chat-px-pet chat-px-pet-img" src="${PETS_BASE}${ownPet.file}">` : '';
+      let frameHtml = '';
+      if (own && cosmetics.frame && cosmetics.frame !== 'none') {
+        const f = FRAMES.find(x => x.id === cosmetics.frame);
+        if (f && f.css) frameHtml = `<div style="position:absolute;inset:-4px;border:3px solid ${f.css};border-radius:6px;pointer-events:none;z-index:4;"></div>`;
+      }
+      return `<div class="chat-px-msg ${own ? 'own' : ''}" style="${bgStyle}" onclick="openChatUserCard('${m.user_id || 0}', '${(m.name || '').replace(/'/g, '')}', '${rankKey}')">
+        <div class="chat-px-ava" style="position:relative;">${ava}${frameHtml}</div>
+        <div class="chat-px-body">
+          <div class="chat-px-meta">
+            <span class="chat-px-nick" style="${nickStyle}">${(m.name || 'Игрок')}</span>
+            <span class="chat-px-badge" style="background:${r.bg};color:${r.color}">${r.label}</span>
+            <span class="chat-px-time">${time}</span>
+          </div>
+          <div class="chat-px-text">${m.emoji ? m.emoji + ' ' : ''}${(m.text || '').replace(/</g, '&lt;')}</div>
+        </div>
+        ${petHtml}
+      </div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function openChatUserCard(uid, name, rankKey) {
+    const r = CHAT_RANKS[rankKey] || CHAT_RANKS.newcomer;
+    tg.showPopup({ title: name || 'Игрок', message: `Статус: ${r.label}\nID: ${uid}`, buttons: [{ type:'cancel', text:'Закрыть' }] });
   }
 
   renderEmojiBars();
   renderChatMessages();
+  applyCosmeticsToChat();
 
   applyTheme();
   setLang(currentLang);
