@@ -342,7 +342,11 @@
   .chat-px-msg.own { background: #f0fdf4; border-color: #22c55e; box-shadow: 2px 2px 0 #16a34a; }
   .chat-px-ava { width: 38px; height: 38px; border: 2px solid #22c55e; background: #cbd5e1; flex-shrink: 0; overflow: visible; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #14532d; image-rendering: pixelated; position: relative; z-index: 2; }
   .chat-px-ava img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-  .chat-px-ava-frame { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); object-fit: contain; image-rendering: pixelated; pointer-events: none; z-index: 5; }
+  .chat-px-ava-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; pointer-events: none; z-index: 5; }
+  .chat-px-ava-frame.frame-fire { animation: frameFirePulse 0.9s infinite alternate; filter: drop-shadow(0 0 3px #ff7a00) drop-shadow(0 0 6px #ff3d00); }
+  @keyframes frameFirePulse { 0% { filter: drop-shadow(0 0 2px #ff7a00) drop-shadow(0 0 4px #ff3d00) brightness(1); } 100% { filter: drop-shadow(0 0 5px #ffb300) drop-shadow(0 0 10px #ff3d00) brightness(1.25); } }
+  .chat-px-ava-frame.frame-portal { animation: framePortalPulse 1.2s infinite alternate; filter: drop-shadow(0 0 3px #a855f7) drop-shadow(0 0 7px #6d28d9); }
+  @keyframes framePortalPulse { 0% { filter: drop-shadow(0 0 2px #a855f7) drop-shadow(0 0 5px #6d28d9) brightness(1); } 100% { filter: drop-shadow(0 0 6px #d8b4fe) drop-shadow(0 0 12px #7c3aed) brightness(1.3); } }
   .chat-px-body { flex: 1; min-width: 0; position: relative; z-index: 2; }
   .chat-px-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; }
   .chat-px-nick { font-weight: 700; color: #0f172a; }
@@ -369,14 +373,8 @@
   body.chat-open .bottom-nav { bottom: 8px; }
   body.chat-open .chat-px-input-row { padding-bottom: 10px; }
 
-  /* ===== ПОЛНОЕ МЕНЮ ПРОФИЛЯ ЧАТА ===== */
-  .chat-profile-menu {
-    position: fixed; inset: 0; z-index: 9500;
-    background: rgba(5, 10, 15, 0.82);
-    backdrop-filter: blur(8px);
-    display: none; flex-direction: column;
-    padding: 14px; overflow-y: auto;
-  }
+  /* ===== МЕНЮ ПРОФИЛЯ ЧАТА ===== */
+  .chat-profile-menu { position: fixed; inset: 0; z-index: 9500; background: rgba(5, 10, 15, 0.82); backdrop-filter: blur(8px); display: none; flex-direction: column; padding: 14px; overflow-y: auto; }
   .chat-profile-menu.open { display: flex; }
   .cpm-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .cpm-title { font-family: 'Press Start 2P', monospace; font-size: 11px; color: #4ade80; text-shadow: 2px 2px 0 #000; }
@@ -386,13 +384,14 @@
   .cpm-ava-wrap { text-align: center; margin-bottom: 10px; }
   .cpm-ava { width: 84px; height: 84px; margin: 0 auto 8px; border: 3px solid #22c55e; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; color: #4ade80; overflow: visible; image-rendering: pixelated; position: relative; }
   .cpm-ava img { width: 100%; height: 100%; object-fit: cover; }
-  .cpm-ava-frame { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); object-fit: contain; image-rendering: pixelated; pointer-events: none; z-index: 5; }
+  .cpm-ava-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; pointer-events: none; z-index: 5; }
+  .cpm-ava-frame.frame-fire { animation: frameFirePulse 0.9s infinite alternate; filter: drop-shadow(0 0 3px #ff7a00) drop-shadow(0 0 6px #ff3d00); }
+  .cpm-ava-frame.frame-portal { animation: framePortalPulse 1.2s infinite alternate; filter: drop-shadow(0 0 3px #a855f7) drop-shadow(0 0 7px #6d28d9); }
   .cpm-hint { font-size: 11px; color: #94a3b8; }
   .cpm-btn { width: 100%; padding: 10px; background: #22c55e; border: 2px solid #14532d; box-shadow: 0 3px 0 #14532d; color: #fff; font-family: 'Press Start 2P', monospace; font-size: 8px; cursor: pointer; margin-bottom: 8px; }
   .cpm-btn:active { transform: translateY(3px); box-shadow: none; }
   .cpm-btn.secondary { background: #334155; border-color: #0f172a; box-shadow: 0 3px 0 #0f172a; }
   .cpm-btn.gold { background: #f59e0b; border-color: #92400e; box-shadow: 0 3px 0 #92400e; color:#111; }
-
   .cpm-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; }
   .cpm-tabs::-webkit-scrollbar { display: none; }
   .cpm-tab { padding: 7px 11px; background: #1e293b; border: 2px solid #334155; color: #94a3b8; font-family: 'Pixelify Sans', monospace; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -410,7 +409,6 @@
   .tier-free { color: #22c55e; }
   .cpm-color-dot { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; }
   .cpm-gradient { width: 90px; height: 32px; border-radius: 6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px; color:#fff; }
-
   .unicodes-balance { display: flex; align-items: center; justify-content: space-between; background: #131a21; border: 2px solid #2b3a4a; padding: 10px 12px; margin-bottom: 10px; }
   .unicodes-balance .uc-val { font-family: 'Press Start 2P', monospace; font-size: 13px; color: #facc15; text-shadow: 1px 1px 0 #000; }
 </style>
@@ -1936,6 +1934,8 @@ m — минуты, h — часы, d — дни, w — недели
       if (f && f.file) {
         const img = document.createElement('img');
         img.className = 'cpm-ava-frame';
+        if (f.id === 'fire') img.classList.add('frame-fire');
+        if (f.id === 'portal') img.classList.add('frame-portal');
         img.src = FRAMES_BASE + f.file;
         ava.appendChild(img);
       }
@@ -2056,7 +2056,12 @@ m — минуты, h — часы, d — дни, w — недели
       let frameHtml = '';
       if (own && cosmetics.frame && cosmetics.frame !== 'none') {
         const f = FRAMES.find(x => x.id === cosmetics.frame);
-        if (f && f.file) frameHtml = `<img class="chat-px-ava-frame" src="${FRAMES_BASE}${f.file}">`;
+        if (f && f.file) {
+          let fcls = 'chat-px-ava-frame';
+          if (f.id === 'fire') fcls += ' frame-fire';
+          if (f.id === 'portal') fcls += ' frame-portal';
+          frameHtml = `<img class="${fcls}" src="${FRAMES_BASE}${f.file}">`;
+        }
       }
       const ownPet = own && cosmetics.pet !== 'none' ? PETS_ALL.find(p => p.id === cosmetics.pet) : null;
       const petHtml = ownPet ? `<img class="chat-px-pet" src="${PETS_BASE}${ownPet.file}">` : '';
