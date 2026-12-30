@@ -1780,7 +1780,8 @@ m — минуты, h — часы, d — дни, w — недели
       time: new Date().toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' }),
       rank: getRankKey(),
       own: true,
-      ts: Date.now()
+      ts: Date.now(),
+      cosmetics: cosmetics
     };
     chatMessages.push(msg);
     renderChatMessages();
@@ -1893,6 +1894,7 @@ m — минуты, h — часы, d — дни, w — недели
     unicodes = Math.max(0, unicodes + delta);
     localStorage.setItem('grom_unicodes', String(unicodes));
     renderUnicodesBalance();
+    pushChatProfile();
   }
   function openUnicodesTopup() {
     tg.showPopup({
@@ -1911,9 +1913,23 @@ m — минуты, h — часы, d — дни, w — недели
     });
   }
 
-  function openChatMenu() {
+  async function openChatMenu() {
     const menu = document.getElementById('chat-profile-menu');
     menu.classList.add('open');
+    try {
+      const r = await apiFetch(API_URL + "/api/chat/profile");
+      const d = await r.json();
+      if (d.ok && d.profile) {
+        chatOwnProfile.name = d.profile.name || chatOwnProfile.name;
+        chatOwnProfile.avatar = d.profile.avatar || chatOwnProfile.avatar;
+        chatOwnProfile.emoji = d.profile.emoji || '😀';
+        cosmetics = d.profile.cosmetics || cosmetics;
+        unicodes = d.profile.unicodes || unicodes;
+        localStorage.setItem('grom_cosmetics', JSON.stringify(cosmetics));
+        localStorage.setItem('grom_unicodes', String(unicodes));
+        localStorage.setItem('grom_chat_profile', JSON.stringify(chatOwnProfile));
+      }
+    } catch (e) {}
     const ava = document.getElementById('cpm-ava');
     if (chatOwnProfile.avatar) ava.innerHTML = `<img src="${chatOwnProfile.avatar}">`;
     else ava.innerText = (chatOwnProfile.name || 'И')[0].toUpperCase();
@@ -1924,6 +1940,20 @@ m — минуты, h — часы, d — дни, w — недели
     applyFramePreview();
   }
   function closeChatMenu() { document.getElementById('chat-profile-menu').classList.remove('open'); }
+
+  async function pushChatProfile() {
+    try {
+      await apiFetch(API_URL + "/api/chat/profile", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          name: chatOwnProfile.name || "",
+          avatar: chatOwnProfile.avatar || "",
+          emoji: chatOwnProfile.emoji || "😀",
+          cosmetics, unicodes
+        })
+      });
+    } catch (e) {}
+  }
 
   function applyFramePreview() {
     const ava = document.getElementById('cpm-ava');
@@ -2013,6 +2043,7 @@ m — минуты, h — часы, d — дни, w — недели
     localStorage.setItem('grom_cosmetics', JSON.stringify(cosmetics));
     renderChatMessages();
     applyFramePreview();
+    pushChatProfile();
   }
   function selectFrame(id) { cosmetics.frame = id; saveCosmetics(); renderCpmGrid(); playPixelSound('send'); showToast('🖼 Рамка выбрана'); }
   function selectNickColor(c) { cosmetics.nickColor = c; cosmetics.nickGradient = 'none'; saveCosmetics(); renderCpmGrid(); playPixelSound('send'); showToast('🎨 Цвет ника выбран'); }
@@ -2022,19 +2053,21 @@ m — минуты, h — часы, d — дни, w — недели
 
   function getNickStyle(m) {
     const rankKey = m.rank || 'newcomer';
-    const isOwn = String(m.user_id) === String(TG_USER_ID) || m.own;
-    if (isOwn && cosmetics.nickGradient && cosmetics.nickGradient !== 'none') {
-      const g = NICK_GRADIENTS.find(x => x.id === cosmetics.nickGradient);
+    const own = String(m.user_id) === String(TG_USER_ID) || m.own;
+    const cos = own ? cosmetics : (m.cosmetics || {});
+    if (own && cos.nickGradient && cos.nickGradient !== 'none') {
+      const g = NICK_GRADIENTS.find(x => x.id === cos.nickGradient);
       if (g) return `background:${g.css};-webkit-background-clip:text;background-clip:text;color:transparent;`;
     }
-    if (isOwn && cosmetics.nickColor) return `color:${cosmetics.nickColor};`;
+    if (own && cos.nickColor) return `color:${cos.nickColor};`;
     const r = CHAT_RANKS[rankKey] || CHAT_RANKS.newcomer;
     return `color:${r.bg};`;
   }
   function getMsgBgStyle(m) {
-    const isOwn = String(m.user_id) === String(TG_USER_ID) || m.own;
-    if (!isOwn || !cosmetics.msgBg || cosmetics.msgBg === 'none') return '';
-    const b = MSG_BACKGROUNDS.find(x => x.id === cosmetics.msgBg);
+    const own = String(m.user_id) === String(TG_USER_ID) || m.own;
+    const cos = own ? cosmetics : (m.cosmetics || {});
+    if (!cos.msgBg || cos.msgBg === 'none') return '';
+    const b = MSG_BACKGROUNDS.find(x => x.id === cos.msgBg);
     return b ? `background:${b.css};` : '';
   }
 
@@ -2052,10 +2085,11 @@ m — минуты, h — часы, d — дни, w — недели
       const time = m.time || '';
       const nickStyle = getNickStyle(m);
       const bgStyle = getMsgBgStyle(m);
+      const cos = own ? cosmetics : (m.cosmetics || {});
 
       let frameHtml = '';
-      if (own && cosmetics.frame && cosmetics.frame !== 'none') {
-        const f = FRAMES.find(x => x.id === cosmetics.frame);
+      if (cos.frame && cos.frame !== 'none') {
+        const f = FRAMES.find(x => x.id === cos.frame);
         if (f && f.file) {
           let fcls = 'chat-px-ava-frame';
           if (f.id === 'fire') fcls += ' frame-fire';
@@ -2063,7 +2097,8 @@ m — минуты, h — часы, d — дни, w — недели
           frameHtml = `<img class="${fcls}" src="${FRAMES_BASE}${f.file}">`;
         }
       }
-      const ownPet = own && cosmetics.pet !== 'none' ? PETS_ALL.find(p => p.id === cosmetics.pet) : null;
+      const petId = cos.pet;
+      const ownPet = petId && petId !== 'none' ? PETS_ALL.find(p => p.id === petId) : null;
       const petHtml = ownPet ? `<img class="chat-px-pet" src="${PETS_BASE}${ownPet.file}">` : '';
 
       return `<div class="chat-px-msg ${own ? 'own' : ''}" style="${bgStyle}" onclick="openChatUserCard('${m.user_id || 0}', '${(m.name || '').replace(/'/g, '')}', '${rankKey}')">
@@ -2096,6 +2131,7 @@ m — минуты, h — часы, d — дни, w — недели
       ava.innerHTML = `<img src="${ev.target.result}">`;
       applyFramePreview();
       playPixelSound('click');
+      pushChatProfile();
     };
     reader.readAsDataURL(file);
   }
@@ -2105,6 +2141,7 @@ m — минуты, h — часы, d — дни, w — недели
     localStorage.setItem('grom_chat_profile', JSON.stringify(chatOwnProfile));
     showToast('✅ Имя сохранено');
     playPixelSound('send');
+    pushChatProfile();
   }
 
   renderEmojiBars();
